@@ -10,8 +10,8 @@
 <meta name="theme-color" content="#1a1c2c">
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<title>Hungries of the Menu — v4 Crafting Edition (Ellie's Game)</title>
-<meta name="description" content="Hungries of the Menu (v4): 3D pixel-art cooking & 3-stage crafting game! Combine Core -> Stage 2 -> Stage 3 ingredients to build 4-8 item VIP & Boss dishes.">
+<title>Hungries Off the Menu — v4 Crafting Edition (Ellie's Game)</title>
+<meta name="description" content="Hungries Off the Menu (v4): 3D pixel-art cooking & 3-stage crafting game! Combine Core -> Stage 2 -> Stage 3 ingredients to build 4-8 item VIP & Boss dishes.">
 <style>
   :root {
     --dark: #1a1c2c;
@@ -671,6 +671,31 @@
     width: 240px; height: 176px; border-radius: 7px; border: 3px solid var(--gld-l);
     box-shadow: 0 4px 14px rgba(0,0,0,0.5); image-rendering: pixelated; background: #2b2a42;
   }
+  .tray-head-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; }
+  .tray-clr {
+    padding: 1px 6px; border-radius: 4px; border: 1px solid var(--red-l); background: var(--red-d);
+    color: var(--cream-l); font-size: 9px; font-weight: 900; cursor: pointer;
+  }
+  .tray-clr:hover { background: var(--red-b); }
+  .tray-clr:disabled { opacity: 0.35; cursor: default; }
+  .tray-slot .xrm {
+    position: absolute; top: 1px; right: 1px; width: 13px; height: 13px; border-radius: 3px;
+    background: var(--red-d); border: 1px solid var(--red-l); color: var(--cream-l);
+    font-size: 9px; font-weight: 900; line-height: 11px; text-align: center; pointer-events: none;
+  }
+  .shelf-item .minus-btn {
+    position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 5px;
+    border: 2px solid var(--red-l); background: var(--red-d); color: var(--cream-l);
+    font-size: 14px; font-weight: 900; line-height: 1; display: flex; align-items: center;
+    justify-content: center; cursor: pointer; padding: 0; z-index: 2;
+  }
+  .shelf-item .minus-btn:hover { background: var(--red-b); }
+  .bag-chip .bx {
+    margin-left: 3px; width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--red-l);
+    background: var(--red-d); color: var(--cream-l); font-size: 11px; font-weight: 900;
+    line-height: 1; display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer;
+  }
+  .bag-chip .bx:hover { background: var(--red-b); }
   .st-pick span { font-size: 8.5px; font-weight: 800; text-align: center; }
 
   .ellie-bubble {
@@ -727,7 +752,7 @@
   <div id="shell">
     <div id="hud">
       <div class="brand-wrap">
-        <div class="brand">HUNGRIES OF THE MENU</div>
+        <div class="brand">HUNGRIES OFF THE MENU</div>
         <span class="ver-tag">v4 &bull; Crafting</span>
       </div>
       <div class="hud-group">
@@ -767,7 +792,10 @@
     <div id="bottom-bar">
       <div class="seq-wrap" id="seq-wrap"></div>
       <div class="tray-box">
-        <span class="tray-title" id="tray-title">Chef Ellie's Tray (0 / 8)</span>
+        <div class="tray-head-row">
+          <span class="tray-title" id="tray-title">Tray (0/8)</span>
+          <button type="button" class="tray-clr" id="btn-hud-clear-tray" title="Put all tray items back">Clear</button>
+        </div>
         <div class="tray-slots" id="tray-slots"></div>
       </div>
     </div>
@@ -777,7 +805,7 @@
 <!-- Title Overlay -->
 <div class="overlay show" id="ov-title">
   <div class="title-card">
-    <div class="title-sign">HUNGRIES OF THE MENU</div>
+    <div class="title-sign">HUNGRIES OFF THE MENU</div>
     <div class="title-sub">ELLIE'S GAME &bull; VERSION 4 &bull; 3-STAGE CRAFTING EDITION</div>
     <div class="title-cast" id="title-cast"></div>
     <p class="title-desc">
@@ -814,8 +842,9 @@
       <div class="shelf-grid" id="drawer-grid"></div>
     </div>
     <div class="drawer-note">
-      <span id="drawer-tray-status">Tray: 0 / 6 items</span>
-      <span><span class="kcap">Arrows</span> + <span class="kcap">Enter</span> or click &bull; <span class="kcap">Esc</span> close</span>
+      <span id="drawer-tray-status">Tray: 0 / 8 items</span>
+      <button type="button" class="close-btn" id="btn-drawer-clear">Clear Tray</button>
+      <span>Tap item to add &bull; tap <strong>&minus;</strong> to remove</span>
     </div>
   </div>
 </div>
@@ -842,6 +871,7 @@
         <div class="stove-actions">
           <button class="btn-cook" id="btn-do-craft" disabled>✨ Craft Item!</button>
           <button class="btn-secondary" id="btn-craft-clear">Clear Slots</button>
+          <button class="btn-secondary" id="btn-stove-clear-tray">Clear Tray</button>
           <button class="btn-secondary" id="btn-stove-restart">↺ Restart Order</button>
           <button class="btn-secondary" id="btn-stove-hint">[H] Hint</button>
         </div>
@@ -2286,9 +2316,10 @@ function renderHud() {
   seqWrap.appendChild(chips);
 
   const craftedCount = Object.values(craftedBag).reduce((a, b) => a + b, 0);
-  $('tray-title').textContent = `Tray (${tray.length}/8) • Crafted (${craftedCount})`;
+  $('tray-title').textContent = `Tray (${tray.length}/8) • Craft (${craftedCount})`;
+  $('btn-hud-clear-tray').disabled = tray.length === 0;
   const ts = $('tray-slots'); ts.innerHTML = '';
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 8; i++) {
     const id = tray[i];
     const btn = document.createElement('button');
     btn.className = 'tray-slot' + (id ? ' filled' : '');
@@ -2296,13 +2327,16 @@ function renderHud() {
     const num = document.createElement('span'); num.className = 'slot-num'; num.textContent = String(i + 1);
     btn.appendChild(num);
     if (id) {
+      const xr = document.createElement('span'); xr.className = 'xrm'; xr.textContent = '×';
+      btn.appendChild(xr);
       const im = document.createElement('img'); im.className = 'px'; im.src = ATLAS.items_ui[id]; im.alt = ITEMS[id].label;
       btn.title = `${ITEMS[id].label} — tap to put back`;
       btn.appendChild(im);
       btn.onclick = () => {
-        if (mode !== 'playing') return;
+        if (mode !== 'playing' && mode !== 'drawer') return;
         tray.splice(i, 1); sfx.putBack();
         showToast(`Put ${ITEMS[id].label} back on the shelf.`, 'good', 2.0);
+        if (mode === 'drawer') renderDrawer();
         renderHud();
       };
     }
@@ -2351,6 +2385,7 @@ function renderDrawer() {
   $('drawer-title').textContent = titles[id][0];
   $('drawer-sub').textContent = titles[id][1];
   $('drawer-tray-status').textContent = `Tray: ${tray.length} / 8 items`;
+  $('btn-drawer-clear').disabled = tray.length === 0;
   const grid = $('drawer-grid'); grid.innerHTML = '';
   STATION_SHELVES[id].forEach((itemId, idx) => {
     const cnt = tray.filter(x => x === itemId).length;
@@ -2358,6 +2393,11 @@ function renderDrawer() {
     btn.type = 'button';
     btn.className = 'shelf-item' + (cnt > 0 ? ' in-tray' : '') + (idx === drawerCursor ? ' cursor' : '');
     if (cnt > 0) {
+      const mb = document.createElement('button');
+      mb.type = 'button'; mb.className = 'minus-btn'; mb.textContent = '−';
+      mb.title = `Remove 1 ${ITEMS[itemId].label} from tray`;
+      mb.onclick = e => { e.stopPropagation(); removeOneFromTray(itemId); };
+      btn.appendChild(mb);
       const b = document.createElement('span'); b.className = 'badge'; b.textContent = `×${cnt}`;
       btn.appendChild(b);
     }
@@ -2370,10 +2410,28 @@ function renderDrawer() {
   });
 }
 
+function removeOneFromTray(itemId) {
+  const pos = tray.lastIndexOf(itemId);
+  if (pos === -1) return;
+  tray.splice(pos, 1); sfx.putBack();
+  if (mode === 'drawer') renderDrawer();
+  else if (mode === 'stove') renderStove();
+  renderHud();
+}
+
+function clearCarryTray() {
+  if (tray.length === 0) return;
+  tray = []; sfx.putBack();
+  showToast('Cleared your Carry Tray! All items put back on the shelves.', 'hint', 2.4);
+  if (mode === 'drawer') renderDrawer();
+  else if (mode === 'stove') { setStoveBubble('Cleared your Carry Tray! (Crafted Stage 2/3 items are still safe.)', 'hint', 'Tray Cleared'); renderStove(); }
+  renderHud();
+}
+
 function toggleShelfItem(itemId) {
   if (tray.length >= 8) {
     sfx.oops();
-    showToast('Tray full (8/8)! Head to the Crafting Bench & Stove to craft some items!', 'warn', 3.4);
+    showToast('Tray full (8/8)! Tap − on any item or Clear Tray to make room!', 'warn', 3.4);
     return;
   }
   tray.push(itemId); sfx.pick();
@@ -2481,9 +2539,16 @@ function renderStove() {
     const sp = document.createElement('span'); sp.textContent = it.label;
     chip.appendChild(sp);
     if (count > 1) { const cn = document.createElement('span'); cn.className = 'cnt'; cn.textContent = `×${count}`; chip.appendChild(cn); }
+    const rm = document.createElement('span'); rm.className = 'bx'; rm.textContent = '×'; rm.title = `Put 1 ${it.label} back`;
+    rm.onclick = e => {
+      e.stopPropagation();
+      if (consumeOne(id)) { sfx.putBack(); setStoveBubble(`Removed 1 ${it.label} from your bag.`, 'hint', 'Removed'); renderStove(); renderHud(); }
+    };
+    chip.appendChild(rm);
     chip.onclick = () => onBagChipClick(id);
     bg.appendChild(chip);
   });
+  if ($('btn-stove-clear-tray')) $('btn-stove-clear-tray').disabled = tray.length === 0;
 }
 
 function onBagChipClick(id) {
@@ -3046,6 +3111,9 @@ $('tab-craft').onclick = () => { wbTab = 'craft'; renderStove(); };
 $('tab-dish').onclick = () => { wbTab = 'dish'; renderStove(); };
 $('btn-do-craft').onclick = () => doCraft();
 $('btn-craft-clear').onclick = () => clearCraftSlots();
+$('btn-stove-clear-tray').onclick = () => clearCarryTray();
+$('btn-drawer-clear').onclick = () => clearCarryTray();
+$('btn-hud-clear-tray').onclick = () => clearCarryTray();
 $('btn-dish-clear').onclick = () => clearDishSlots();
 $('btn-stove-restart').onclick = () => restartCurrentOrder();
 $('btn-dish-restart').onclick = () => restartCurrentOrder();

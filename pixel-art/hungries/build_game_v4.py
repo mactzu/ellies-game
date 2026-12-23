@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bundle atlas_payload.json + crafting_payload.json + game_v4_template.html -> hungries-of-the-menu.html.
+"""Bundle atlas_payload.json + crafting_payload.json + game_v4_template.html -> hungries-off-the-menu.html.
 Leaves v1, v2, and v3 (including index.html) completely untouched!
 """
 from __future__ import annotations
@@ -11,7 +11,7 @@ PROJECT_ROOT = HERE.parent.parent
 TEMPLATE = HERE / "game_v4_template.html"
 PAYLOAD = HERE / "atlas_payload.json"
 CRAFT_PAYLOAD = HERE / "crafting_payload.json"
-OUT_V4 = PROJECT_ROOT / "hungries-of-the-menu.html"
+OUT_V4 = PROJECT_ROOT / "hungries-off-the-menu.html"
 
 
 def main() -> None:

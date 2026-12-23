@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Additive 24x24 pixel-art crafting icon atlas for Hungries of the Menu (v4).
+"""Additive 24x24 pixel-art crafting icon atlas for Hungries Off the Menu (v4).
 Leaves v1, v2, and v3 assets completely untouched.
 """
 from __future__ import annotations
@@ -392,7 +392,7 @@ def png_b64(img: Image.Image, scale: int = 1) -> str:
 
 
 def main() -> None:
-    print(f"Building {len(CRAFT_ICONS)} crafting icons for Hungries of the Menu (v4)...")
+    print(f"Building {len(CRAFT_ICONS)} crafting icons for Hungries Off the Menu (v4)...")
     s = bm.new_sprite(24, 24)
     out: dict[str, Image.Image] = {}
     for i, name in enumerate(CRAFT_ICONS):
