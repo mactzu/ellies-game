@@ -696,6 +696,68 @@
     line-height: 1; display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer;
   }
   .bag-chip .bx:hover { background: var(--red-b); }
+
+  /* v4.4 Color-Coded Ingredient Families, Live Pairing Glow & Recipe Memory */
+  .fam-legend {
+    display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-bottom: 6px;
+    font-size: 9.5px; font-weight: 800; color: var(--cream-d);
+  }
+  .fam-pill {
+    padding: 2px 7px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.22);
+    color: var(--cream-l); font-size: 9px; font-weight: 900;
+  }
+  .fam-bakery { background: linear-gradient(180deg, #5c4622, #433217) !important; border-color: #d9a74a !important; }
+  .fam-dairy  { background: linear-gradient(180deg, #2d445e, #203146) !important; border-color: #7eb3d9 !important; }
+  .fam-sweet  { background: linear-gradient(180deg, #5a2a4d, #401d37) !important; border-color: #d47cb8 !important; }
+  .fam-savory { background: linear-gradient(180deg, #254a39, #1a3529) !important; border-color: #63bd8a !important; }
+  .fam-fiery  { background: linear-gradient(180deg, #5e272c, #441b1f) !important; border-color: #df6c63 !important; }
+  .fam-ocean  { background: linear-gradient(180deg, #1d4b55, #14363e) !important; border-color: #5cc3cf !important; }
+  .bag-chip.pair-fixed {
+    box-shadow: 0 0 0 2px var(--gld-l), 0 0 10px rgba(250,229,136,0.55);
+    transform: translateY(-1px);
+  }
+  .bag-chip.pair-good {
+    box-shadow: 0 0 0 1.5px rgba(255,255,255,0.65);
+  }
+  .pair-star {
+    background: var(--gld-l); color: var(--dark); font-size: 8px; font-weight: 900;
+    padding: 0 4px; border-radius: 3px;
+  }
+  .craft-slot { width: 68px; height: 74px; }
+  .craft-slot.out { width: 118px; padding: 3px; text-align: center; }
+  .craft-slot.out.q-rich { border-color: var(--gld-l); background: linear-gradient(180deg, rgba(240,190,70,0.34), rgba(168,110,20,0.28)); box-shadow: 0 0 10px rgba(250,229,136,0.35); }
+  .craft-slot.out.q-bad  { border-color: var(--red-l); background: rgba(168,55,57,0.32); }
+  .q-tag { font-size: 8px; font-weight: 900; padding: 1px 5px; border-radius: 4px; margin-top: 1px; }
+  .q-tag.rich { background: var(--gld-l); color: #1a1c2c; }
+  .q-tag.good { background: #36ab6e; color: #f7f3e8; }
+  .q-tag.bad  { background: #cf4e41; color: #f7f3e8; }
+  .mem-filters { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  .mem-fbtn {
+    padding: 4px 9px; border-radius: 6px; border: 2px solid var(--st-d); background: #202436;
+    color: var(--cream-d); font-size: 10px; font-weight: 900; cursor: pointer;
+  }
+  .mem-fbtn.active { border-color: var(--gld-l); color: var(--gld-l); background: #342c4c; }
+  .mem-list {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 6px; max-height: 215px; overflow-y: auto; padding-right: 4px;
+  }
+  .mem-card {
+    display: flex; flex-direction: column; gap: 5px; padding: 7px 8px; border-radius: 7px;
+    border: 2px solid var(--st-d); background: #202436; color: var(--cream-l); font-size: 10px;
+  }
+  .mem-card.pinned { border-color: var(--gld-l); box-shadow: 0 0 0 1px var(--gld-b); }
+  .mem-top { display: flex; align-items: center; gap: 6px; }
+  .mem-top img { width: 24px; height: 24px; flex-shrink: 0; }
+  .mem-inputs { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; font-size: 9px; color: var(--st-l); }
+  .mem-inputs img { width: 16px; height: 16px; }
+  .mem-btns { display: flex; gap: 5px; justify-content: flex-end; }
+  .mem-btn {
+    padding: 3px 7px; border-radius: 5px; border: 1px solid var(--st-m); background: #2c324a;
+    color: var(--cream-l); font-size: 9.5px; font-weight: 900; cursor: pointer;
+  }
+  .mem-btn.pin.on { background: var(--gld-b); color: #1a1c2c; border-color: var(--gld-l); }
+  .mem-btn.load { background: var(--grn-d); border-color: var(--grn-l); }
+  .mem-btn.load:hover { background: var(--grn-b); }
   .st-pick span { font-size: 8.5px; font-weight: 800; text-align: center; }
 
   .ellie-bubble {
@@ -838,6 +900,15 @@
       </div>
       <button class="close-btn" id="drawer-close">Close [Esc]</button>
     </div>
+    <div class="fam-legend">
+      <span>Color Pairs:</span>
+      <span class="fam-pill fam-bakery">🥐 Bakery</span>
+      <span class="fam-pill fam-dairy">🥛 Dairy</span>
+      <span class="fam-pill fam-sweet">🍓 Sweet</span>
+      <span class="fam-pill fam-savory">🌿 Savory</span>
+      <span class="fam-pill fam-fiery">🌶️ Fiery</span>
+      <span class="fam-pill fam-ocean">🐟 Ocean</span>
+    </div>
     <div class="shelf-bg" id="drawer-bg">
       <div class="shelf-grid" id="drawer-grid"></div>
     </div>
@@ -861,20 +932,43 @@
     </div>
 
     <div class="wb-tabs">
-      <button type="button" class="wb-tab active" id="tab-craft">⚗ Craft Ingredient (2&ndash;3 items)</button>
+      <button type="button" class="wb-tab active" id="tab-craft">⚗ Craft (2&ndash;4 items)</button>
       <button type="button" class="wb-tab" id="tab-dish">🍳 Build Dish (4&ndash;8 items)</button>
+      <button type="button" class="wb-tab" id="tab-memory">🧠 Memory (<span id="mem-tab-count">0</span>)</button>
     </div>
 
     <div id="pane-craft">
+      <div class="fam-legend" style="margin-bottom:5px;">
+        <span>Matching colors pair well!</span>
+        <span class="fam-pill fam-bakery">🥐 Bakery</span>
+        <span class="fam-pill fam-dairy">🥛 Dairy</span>
+        <span class="fam-pill fam-sweet">🍓 Sweet</span>
+        <span class="fam-pill fam-savory">🌿 Savory</span>
+        <span class="fam-pill fam-fiery">🌶️ Fiery</span>
+        <span class="fam-pill fam-ocean">🐟 Ocean</span>
+      </div>
       <div class="stove-bench">
         <div class="craft-row" id="craft-row"></div>
         <div class="stove-actions">
           <button class="btn-cook" id="btn-do-craft" disabled>✨ Craft Item!</button>
           <button class="btn-secondary" id="btn-craft-clear">Clear Slots</button>
           <button class="btn-secondary" id="btn-stove-clear-tray">Clear Tray</button>
-          <button class="btn-secondary" id="btn-stove-restart">↺ Restart Order</button>
+          <button class="btn-secondary" id="btn-stove-restart">↺ Restart</button>
           <button class="btn-secondary" id="btn-stove-hint">[H] Hint</button>
         </div>
+      </div>
+    </div>
+
+    <div id="pane-memory" hidden>
+      <div class="stove-bench">
+        <div class="mem-filters" id="mem-filters">
+          <button type="button" class="mem-fbtn active" data-mf="all">All Remembered</button>
+          <button type="button" class="mem-fbtn" data-mf="pinned">⭐ Pinned (Boss Prep)</button>
+          <button type="button" class="mem-fbtn" data-mf="guest">❤️ Fits Current Guest</button>
+          <button type="button" class="mem-fbtn" data-mf="s2">Stage 2</button>
+          <button type="button" class="mem-fbtn" data-mf="s3">Stage 3</button>
+        </div>
+        <div class="mem-list" id="mem-list"></div>
       </div>
     </div>
 
@@ -921,7 +1015,9 @@
       <button class="close-btn" id="book-close">Close [Esc]</button>
     </div>
     <div class="cb-grid" id="cb-grid"></div>
-    <div class="book-sec" id="cb-s2-title">Stage 2 Crafting Recipes (2&ndash;3 Core &rarr; Crafted)</div>
+    <div class="book-sec" id="cb-mem-title">🧠 Your Remembered &amp; Pinned Recipes</div>
+    <div class="craft-book-grid" id="cb-mem"></div>
+    <div class="book-sec" id="cb-s2-title">Stage 2 Fixed Recipes (2&ndash;3 Core &rarr; Crafted)</div>
     <div class="craft-book-grid" id="cb-s2"></div>
     <div class="book-sec" id="cb-s3-title">Stage 3 Crafting Recipes (2&ndash;3 Core/Stage 2 &rarr; Final-Stage)</div>
     <div class="craft-book-grid" id="cb-s3"></div>
@@ -1218,6 +1314,209 @@ for (const cr of CRAFT_RECIPES) {
   CRAFT_BY_OUT.set(cr.out, cr);
 }
 
+// Color-coded culinary families (matching background tints hint what pairs well!)
+const ITEM_FAMILIES = {
+  bakery: ['flour','yeast','cornmeal','bread','batter','pastry_dough','taco_shell','toast','garlic_bread','golden_pancakes','crispy_waffle','tart_shell'],
+  dairy:  ['butter','eggs','milk','cream','cheese','water','whipped_cream','garlic_butter','chowder_base'],
+  sweet:  ['sugar','cocoa','honey','strawberry','chocolate','berry_jam','honey_glaze','berry_cream','choc_ganache'],
+  savory: ['tomato','garlic','herbs','oil','salt','rice','lettuce','mushroom','tomato_sauce','fresh_pasta','broth','pizza_base','herb_pasta','seasoned_rice'],
+  fiery:  ['beef','chili','spices','burger_patty','chili_oil','melted_patty','spicy_patty','fiesta_meat'],
+  ocean:  ['fish','lemon','fish_fillet','glazed_salmon'],
+};
+for (const [fam, list] of Object.entries(ITEM_FAMILIES)) {
+  for (const id of list) if (ITEMS[id]) ITEMS[id].family = fam;
+}
+const GOOD_FAMILY_PAIRS = {
+  bakery: ['bakery', 'dairy', 'sweet'],
+  dairy:  ['dairy', 'bakery', 'sweet', 'savory', 'ocean'],
+  sweet:  ['sweet', 'bakery', 'dairy'],
+  savory: ['savory', 'dairy', 'fiery', 'ocean', 'bakery'],
+  fiery:  ['fiery', 'savory', 'dairy', 'bakery'],
+  ocean:  ['ocean', 'savory', 'dairy'],
+};
+
+function hashStr(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0);
+}
+
+function registerDynamicItem(spec) {
+  if (!ITEMS[spec.id]) {
+    ITEMS[spec.id] = {
+      label: spec.label,
+      short: spec.short || spec.label.slice(0, 12),
+      stage: spec.stage,
+      tags: spec.tags,
+      family: spec.family,
+      quality: spec.quality,
+      icon: spec.icon,
+      dynamic: true,
+    };
+  }
+  if (ATLAS && ATLAS.items_ui && !ATLAS.items_ui[spec.id] && ATLAS.items_ui[spec.icon]) {
+    ATLAS.items_ui[spec.id] = ATLAS.items_ui[spec.icon];
+  }
+  if (ATLAS && ATLAS.items && !ATLAS.items[spec.id] && ATLAS.items[spec.icon]) {
+    ATLAS.items[spec.id] = ATLAS.items[spec.icon];
+  }
+  return ITEMS[spec.id];
+}
+
+// Universal 4-slot Crafting Engine:
+// 1. Retains ALL 30 Fixed Stage 2 & Stage 3 Recipes!
+// 2. Supports ratio/balance quality tiers (Flaky Pastry -> Rich Pastry -> Runny Pastry [Bad])
+// 3. Every 2-4 ingredient combo creates a named, usable Stage 2 or Stage 3 item!
+function resolveCraft(slotIds) {
+  if (!slotIds || slotIds.length < 2 || slotIds.length > 4) return null;
+  const key = recipeKey(slotIds);
+
+  // 1. Exact Fixed Stage 2 / Stage 3 Recipe (all 30 preserved 100%!)
+  const fixed = CRAFT_MAP.get(key);
+  if (fixed) {
+    const it = ITEMS[fixed.out];
+    return {
+      id: fixed.out, label: it.label, short: it.short, stage: it.stage,
+      quality: 'good', fixed: true, icon: fixed.out, family: it.family || 'savory',
+      tags: [...(it.tags || [])], reason: 'Fixed Signature Recipe!',
+    };
+  }
+
+  const counts = {};
+  for (const id of slotIds) counts[id] = (counts[id] || 0) + 1;
+  const uniq = Object.keys(counts);
+  const maxSame = Math.max(...Object.values(counts));
+  const hasAnyStage2Plus = slotIds.some(id => (ITEMS[id]?.stage || 1) >= 2);
+  const outStage = hasAnyStage2Plus ? 3 : 2;
+
+  const LIQUIDS = new Set(['water', 'oil', 'milk', 'broth']);
+  const RICH_SET = new Set(['butter', 'cream', 'cheese', 'honey', 'chocolate', 'garlic_butter', 'choc_ganache', 'honey_glaze', 'whipped_cream']);
+  const SWEET_SET = new Set(['sugar', 'cocoa', 'chocolate', 'strawberry', 'berry_jam', 'berry_cream', 'choc_ganache', 'whipped_cream']);
+  const CLASH_SAVORY = new Set(['fish', 'fish_fillet', 'garlic', 'garlic_butter', 'garlic_bread', 'chili', 'chili_oil', 'chowder_base']);
+
+  const liquidCnt = slotIds.filter(id => LIQUIDS.has(id)).length;
+  const richCnt = slotIds.filter(id => RICH_SET.has(id)).length;
+  const saltCnt = counts.salt || 0;
+  const chiliCnt = (counts.chili || 0) + (counts.chili_oil || 0) + (counts.spices || 0);
+  const hasSweetClash = slotIds.some(id => SWEET_SET.has(id)) && slotIds.some(id => CLASH_SAVORY.has(id));
+
+  // Combine tags & pick dominant family
+  const tagFreq = {};
+  const famFreq = {};
+  for (const id of slotIds) {
+    const it = ITEMS[id];
+    if (!it) continue;
+    if (it.family) famFreq[it.family] = (famFreq[it.family] || 0) + 1;
+    for (const t of (it.tags || [])) tagFreq[t] = (tagFreq[t] || 0) + 1;
+  }
+  const domFam = Object.entries(famFreq).sort((a, b) => b[1] - a[1])[0]?.[0] || 'savory';
+  const topTags = Object.entries(tagFreq).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]);
+
+  const FAM_ICONS = {
+    bakery: ['pastry_dough', 'bread', 'batter', 'crispy_waffle'],
+    dairy:  ['garlic_butter', 'whipped_cream', 'chowder_base', 'butter'],
+    sweet:  ['berry_cream', 'choc_ganache', 'berry_jam', 'honey_glaze'],
+    savory: ['tomato_sauce', 'broth', 'herb_pasta', 'seasoned_rice'],
+    fiery:  ['spicy_patty', 'chili_oil', 'fiesta_meat', 'burger_patty'],
+    ocean:  ['fish_fillet', 'glazed_salmon', 'chowder_base', 'fish'],
+  };
+  const h = hashStr(key);
+  const pickIcon = (fam) => {
+    const arr = FAM_ICONS[fam] || FAM_ICONS.savory;
+    return arr[h % arr.length];
+  };
+
+  const makeDyn = (label, stage, quality, icon, family, tags, reason) => {
+    const id = 'dyn_' + h.toString(36);
+    const short = label.length > 12 ? label.split(' ').map(w => w.slice(0, 5)).join(' ').slice(0, 12) : label;
+    const spec = { id, label, short, stage, quality, fixed: false, icon, family, tags: [...new Set(tags)], reason };
+    registerDynamicItem(spec);
+    return spec;
+  };
+
+  // 2A. Explicit Pastry & Dough Ratio Showcase (flour/pastry_dough + butter/water/oil)
+  const isPastryFamily = uniq.every(id => ['flour', 'pastry_dough', 'butter', 'water', 'oil', 'salt', 'sugar', 'cream'].includes(id))
+    && (counts.flour || counts.pastry_dough);
+  if (isPastryFamily) {
+    const fatCnt = (counts.butter || 0) + (counts.cream || 0);
+    if (liquidCnt >= 2) {
+      return makeDyn('Runny Pastry', outStage, 'bad', 'batter', 'bakery', ['bakery'], 'Too much liquid made it runny!');
+    }
+    if (saltCnt >= 2) {
+      return makeDyn('Salty Pastry', outStage, 'bad', 'pastry_dough', 'bakery', ['bakery', 'savory'], 'Way too salty!');
+    }
+    if (fatCnt >= 2) {
+      return makeDyn('Rich Pastry', outStage, 'rich', 'pastry_dough', 'bakery', ['bakery', 'rich', 'sweet', 'crunchy'], 'Extra butter made a rich, flaky pastry!');
+    }
+    if (fatCnt === 1) {
+      return makeDyn('Flaky Pastry', outStage, 'good', 'pastry_dough', 'bakery', ['bakery', 'rich', 'sweet'], 'Classic pastry balance!');
+    }
+  }
+
+  // 2B. Fixed recipe + 1 extra ingredient (Rich boost vs. Runny/Overload!)
+  if (slotIds.length >= 3) {
+    for (let i = 0; i < slotIds.length; i++) {
+      const sub = slotIds.filter((_, idx) => idx !== i);
+      const baseFixed = CRAFT_MAP.get(recipeKey(sub));
+      if (baseFixed) {
+        const extra = slotIds[i];
+        const baseItem = ITEMS[baseFixed.out];
+        if (LIQUIDS.has(extra) && (counts[extra] >= 2 || baseItem.family === 'bakery')) {
+          return makeDyn(`Runny ${baseItem.label}`, Math.max(outStage, baseItem.stage), 'bad', 'batter', baseItem.family, baseItem.tags || [], `Too much ${ITEMS[extra].label} watered it down!`);
+        }
+        if (extra === 'salt' && counts.salt >= 2) {
+          return makeDyn(`Oversalted ${baseItem.label}`, Math.max(outStage, baseItem.stage), 'bad', baseFixed.out, baseItem.family, baseItem.tags || [], 'Too much salt!');
+        }
+        if (RICH_SET.has(extra)) {
+          return makeDyn(`Rich ${baseItem.label}`, Math.max(outStage, baseItem.stage), 'rich', baseFixed.out, baseItem.family, [...(baseItem.tags || []), 'rich'], `Boosted with ${ITEMS[extra].label} for Rich quality!`);
+        }
+      }
+    }
+  }
+
+  // 2C. General Overload / Imbalance Detection (Bad quality!)
+  const BAD_NOUNS = { bakery: 'Dough', dairy: 'Curd', sweet: 'Syrup', savory: 'Mash', fiery: 'Paste', ocean: 'Slush' };
+  if (liquidCnt >= 3) {
+    return makeDyn(`Runny ${BAD_NOUNS[domFam] || 'Mix'}`, outStage, 'bad', 'broth', domFam, topTags.slice(0, 1), 'Too watery/runny — try balancing with solids!');
+  }
+  if (maxSame >= 4) {
+    return makeDyn(`Overloaded ${ITEMS[uniq[0]].short}`, outStage, 'bad', pickIcon(domFam), domFam, topTags.slice(0, 1), 'Too much of one ingredient!');
+  }
+  if (saltCnt >= 3) {
+    return makeDyn(`Oversalted ${BAD_NOUNS[domFam] || 'Mix'}`, outStage, 'bad', pickIcon(domFam), domFam, ['savory'], 'Way too salty!');
+  }
+  if (chiliCnt >= 3) {
+    return makeDyn(`Scorched ${BAD_NOUNS[domFam] || 'Mix'}`, outStage, 'bad', 'chili_oil', 'fiery', ['spicy'], 'Too much heat — scorched!');
+  }
+  if (hasSweetClash) {
+    return makeDyn(`Funky ${BAD_NOUNS[domFam] || 'Fusion'}`, outStage, 'bad', pickIcon(domFam), domFam, topTags.slice(0, 2), 'Sweet and fishy/garlicky flavors clashed!');
+  }
+
+  // 3. Universal Dynamic Creation (Balanced Tasty or Rich!)
+  const isRich = richCnt >= 2 && liquidCnt <= 1;
+  const ADJS = {
+    bakery: ['Golden', 'Toasted', 'Artisan', 'Flaky'],
+    dairy:  ['Velvet', 'Creamy', 'Silky', 'Melty'],
+    sweet:  ['Honeyed', 'Sparkling', 'Sweet', 'Glazed'],
+    savory: ['Garden', 'Savory', 'Herbed', 'Rustic'],
+    fiery:  ['Sizzling', 'Spiced', 'Smoky', 'Zesty'],
+    ocean:  ['Coastal', 'Zesty', 'Seaside', 'Fresh'],
+  };
+  const NOUNS = {
+    bakery: ['Bake', 'Crust', 'Pastry', 'Crisp'],
+    dairy:  ['Spread', 'Cream', 'Blend', 'Sauce'],
+    sweet:  ['Swirl', 'Compote', 'Treat', 'Glaze'],
+    savory: ['Medley', 'Relish', 'Base', 'Reduction'],
+    fiery:  ['Grill', 'Roast', 'Skillet', 'Filling'],
+    ocean:  ['Catch', 'Fillet', 'Bisque', 'Glaze'],
+  };
+  const adj = isRich ? 'Rich' : (ADJS[domFam] || ADJS.savory)[h % 4];
+  const noun = (NOUNS[domFam] || NOUNS.savory)[(h >> 3) % 4];
+  const tags = isRich ? [...topTags, 'rich'] : topTags;
+  return makeDyn(`${adj} ${noun}`, outStage, isRich ? 'rich' : 'good', pickIcon(domFam), domFam, tags, isRich ? 'Rich custom creation!' : 'Tasty custom craft!');
+}
+
+
 // VIP & Boss Guests: General Craving Profiles + Complexity Expectations!
 // VIPs love cozy dishes (4-5 items, 1-2 crafts); Bosses demand grand 6-8 item masterpieces!
 const RECIPES = [
@@ -1497,13 +1796,13 @@ const sfx = {
 // ===========================================================================
 const SAVE_KEY = 'ellies-game:hungries:v4';
 const SKIP_SAVE = location.hash.includes('seed=') || location.search.includes('nosave=1');
-const defaultSave = () => ({ orderIdx: 0, stars: {}, scores: {}, encore: 0, muted: false, discovered: [], hallOfFame: [] });
+const defaultSave = () => ({ orderIdx: 0, stars: {}, scores: {}, encore: 0, muted: false, discovered: [], hallOfFame: [], recipeMemory: [], customItems: {} });
 function loadSave() {
   if (SKIP_SAVE) return defaultSave();
   try {
     const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (!raw || typeof raw !== 'object') return defaultSave();
-    return {
+    const out = {
       orderIdx: Math.max(0, Math.min(RECIPES.length - 1, Number(raw.orderIdx) || 0)),
       stars: (raw.stars && typeof raw.stars === 'object') ? raw.stars : {},
       scores: (raw.scores && typeof raw.scores === 'object') ? raw.scores : {},
@@ -1511,7 +1810,13 @@ function loadSave() {
       muted: !!raw.muted,
       discovered: Array.isArray(raw.discovered) ? raw.discovered : [],
       hallOfFame: Array.isArray(raw.hallOfFame) ? raw.hallOfFame.slice(0, 10) : [],
+      recipeMemory: Array.isArray(raw.recipeMemory) ? raw.recipeMemory.slice(0, 40) : [],
+      customItems: (raw.customItems && typeof raw.customItems === 'object') ? raw.customItems : {},
     };
+    for (const spec of Object.values(out.customItems)) {
+      if (spec && spec.id) registerDynamicItem(spec);
+    }
+    return out;
   } catch { return defaultSave(); }
 }
 function persistSave() {
@@ -1533,7 +1838,8 @@ let craftSlots = []; // 0-3 items loaded into Crafting Bench
 let dishAdded = [];
 let lastTasting = null;
 let lastSnapshotUrl = null;  // items placed into current order's Dish Bowl (4-8)
-let wbTab = 'craft'; // 'craft' | 'dish'
+let wbTab = 'craft'; // 'craft' | 'dish' | 'memory'
+let memFilter = 'all';
 let completedSteps = [];
 let mistakes = 0;
 let dishReady = false;
@@ -2195,29 +2501,38 @@ function scoreDish(guest, ids) {
   const dislikes = new Set(guest.dislikes || []);
   let rawTaste = 0;
   const notes = [];
+  let extraComplex = 0;
   for (const id of ids) {
     const it = ITEMS[id];
     const tags = it?.tags || [];
     const likeHits = tags.filter(t => likes.has(t)).length;
     const badHits = tags.filter(t => dislikes.has(t)).length;
-    if (badHits > 0) {
+    if (it?.quality === 'bad') {
+      rawTaste -= 6;
+      notes.push({ id, kind: 'oops', text: `⚠️ ${it.short}` });
+    } else if (badHits > 0) {
       rawTaste -= 6 * badHits;
       notes.push({ id, kind: 'oops', text: `😅 ${it.short}` });
     } else if (likeHits >= 2) {
-      rawTaste += 11 + (it.stage - 1);
-      notes.push({ id, kind: 'love', text: `❤️ ${it.short}` });
+      const qBonus = it?.quality === 'rich' ? 3 : 0;
+      if (it?.quality === 'rich') extraComplex += 1;
+      rawTaste += 11 + (it.stage - 1) + qBonus;
+      notes.push({ id, kind: 'love', text: `${it?.quality === 'rich' ? '✨' : '❤️'} ${it.short}` });
     } else if (likeHits === 1) {
-      rawTaste += 8;
-      notes.push({ id, kind: 'love', text: `👍 ${it.short}` });
+      const qBonus = it?.quality === 'rich' ? 3 : 0;
+      if (it?.quality === 'rich') extraComplex += 1;
+      rawTaste += 8 + qBonus;
+      notes.push({ id, kind: 'love', text: `${it?.quality === 'rich' ? '✨' : '👍'} ${it.short}` });
     } else {
-      rawTaste += 2;
+      rawTaste += it?.quality === 'rich' ? 4 : 2;
       notes.push({ id, kind: 'ok', text: `• ${it.short}` });
     }
   }
   const idealTaste = Math.max(36, ids.length * 9.5);
   const tasteScore = Math.max(0, Math.min(50, Math.round((rawTaste / idealTaste) * 50)));
 
-  const { pts, s2, s3 } = calcComplexity(ids);
+  const { pts: basePts, s2, s3 } = calcComplexity(ids);
+  const pts = basePts + extraComplex;
   let complexityScore = Math.max(0, Math.min(50, Math.round((pts / guest.targetComplex) * 50)));
   let bossTip = '';
   if (guest.isBoss && s3 === 0) {
@@ -2391,7 +2706,7 @@ function renderDrawer() {
     const cnt = tray.filter(x => x === itemId).length;
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'shelf-item' + (cnt > 0 ? ' in-tray' : '') + (idx === drawerCursor ? ' cursor' : '');
+    const fam = ITEMS[itemId]?.family; btn.className = 'shelf-item' + (fam ? ` fam-${fam}` : '') + (cnt > 0 ? ' in-tray' : '') + (idx === drawerCursor ? ' cursor' : '');
     if (cnt > 0) {
       const mb = document.createElement('button');
       mb.type = 'button'; mb.className = 'minus-btn'; mb.textContent = '−';
@@ -2438,24 +2753,134 @@ function toggleShelfItem(itemId) {
   renderDrawer(); renderHud();
 }
 
+function getPairingHint(candidateId) {
+  if (wbTab !== 'craft' || craftSlots.length === 0 || craftSlots.length >= 4) return null;
+  const trial = [...craftSlots, candidateId];
+  if (CRAFT_MAP.has(recipeKey(trial))) return 'fixed';
+  // Check if it's a prefix of any fixed recipe
+  const trialSorted = [...trial].sort();
+  for (const cr of CRAFT_RECIPES) {
+    if (cr.in.length > trial.length) {
+      const rem = [...cr.in];
+      let ok = true;
+      for (const x of trialSorted) {
+        const idx = rem.indexOf(x);
+        if (idx === -1) { ok = false; break; }
+        rem.splice(idx, 1);
+      }
+      if (ok) return 'fixed';
+    }
+  }
+  const candFam = ITEMS[candidateId]?.family;
+  if (!candFam) return null;
+  const slotFams = craftSlots.map(id => ITEMS[id]?.family).filter(Boolean);
+  if (slotFams.every(f => (GOOD_FAMILY_PAIRS[f] || []).includes(candFam))) return 'good';
+  return null;
+}
+
+function renderMemoryTab() {
+  const g = currentRecipe();
+  const likes = new Set(g.likes || []);
+  const mem = saveData.recipeMemory || [];
+  $('mem-tab-count').textContent = String(mem.length);
+  document.querySelectorAll('#mem-filters .mem-fbtn').forEach(b => b.classList.toggle('active', b.dataset.mf === memFilter));
+  const listEl = $('mem-list'); listEl.innerHTML = '';
+
+  let filtered = mem.filter(m => {
+    if (memFilter === 'pinned') return !!m.pinned;
+    if (memFilter === 's2') return m.stage === 2;
+    if (memFilter === 's3') return m.stage === 3;
+    if (memFilter === 'guest') return (m.tags || []).some(t => likes.has(t));
+    return true;
+  });
+  filtered.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.quality === 'rich' ? 1 : 0) - (a.quality === 'rich' ? 1 : 0) || (b.usedCount || 0) - (a.usedCount || 0));
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:18px;color:var(--st-l);font-size:11.5px;">${
+      mem.length === 0
+        ? 'No recipes remembered yet! Craft any 2–4 ingredients on the Craft tab — every Good & Rich recipe is saved here automatically for later Bosses!'
+        : 'No remembered recipes match this filter yet — try "All Remembered" or craft a new combo!'
+    }</div>`;
+    return;
+  }
+
+  filtered.forEach(m => {
+    const it = ITEMS[m.outId] || m;
+    const fam = it.family ? ` fam-${it.family}` : '';
+    const card = document.createElement('div');
+    card.className = 'mem-card' + fam + (m.pinned ? ' pinned' : '');
+    const qBadge = m.quality === 'rich' ? '<span class="q-tag rich">✨ Rich</span>' : `<span class="q-tag good">S${m.stage}</span>`;
+    const iconUrl = ATLAS.items_ui[m.outId] || ATLAS.items_ui[m.icon] || '';
+    const inputsHtml = m.inputs.map(id => `<img class="px" src="${ATLAS.items_ui[id] || ''}" title="${ITEMS[id]?.label || id}"><span>${ITEMS[id]?.short || id}</span>`).join('<span>+</span>');
+    card.innerHTML =
+      `<div class="mem-top"><img class="px" src="${iconUrl}" alt="${m.label}"><strong style="flex:1;">${m.label}</strong>${qBadge}</div>` +
+      `<div class="mem-inputs">${inputsHtml}</div>`;
+    const btns = document.createElement('div'); btns.className = 'mem-btns';
+    const pinBtn = document.createElement('button');
+    pinBtn.type = 'button'; pinBtn.className = 'mem-btn pin' + (m.pinned ? ' on' : '');
+    pinBtn.textContent = m.pinned ? '⭐ Pinned' : '☆ Pin';
+    pinBtn.onclick = () => { m.pinned = !m.pinned; persistSave(); renderMemoryTab(); };
+    const loadBtn = document.createElement('button');
+    loadBtn.type = 'button'; loadBtn.className = 'mem-btn load';
+    loadBtn.textContent = '⚡ Load';
+    loadBtn.onclick = () => loadMemoryRecipe(m);
+    btns.appendChild(pinBtn); btns.appendChild(loadBtn);
+    card.appendChild(btns);
+    listEl.appendChild(card);
+  });
+}
+
+function loadMemoryRecipe(m) {
+  // Return any current craftSlots back to bag first
+  while (craftSlots.length > 0) returnOne(craftSlots.pop());
+  // Check availability of all required inputs
+  const needed = {};
+  for (const id of m.inputs) needed[id] = (needed[id] || 0) + 1;
+  const missing = [];
+  for (const [id, qty] of Object.entries(needed)) {
+    const have = hasItemCount(id);
+    if (have < qty) {
+      const it = ITEMS[id];
+      const where = it?.station ? stationTitle(it.station) : 'Craft first';
+      missing.push(`${qty - have}× ${it?.label || id} (${where})`);
+    }
+  }
+  if (missing.length > 0) {
+    sfx.oops();
+    setStoveBubble(`Need ${missing.join(', ')} to craft ${m.label}! Grab them from the kitchen first.`, 'warn', 'Missing Ingredients');
+    renderStove(); renderHud();
+    return;
+  }
+  for (const id of m.inputs) { consumeOne(id); craftSlots.push(id); }
+  wbTab = 'craft'; sfx.pick();
+  setStoveBubble(`Loaded ${m.label} from Recipe Memory! Tap "Craft ${m.label}!"`, 'good', 'Quick-Loaded!');
+  renderStove(); renderHud();
+}
+
 function renderStove() {
   const g = currentRecipe();
   $('stove-title').textContent = `Crafting Bench & Stove — Cooking for ${g.vipName}`;
   $('stove-sub').textContent = g.isBoss
     ? `★ BOSS! Expects high complexity (${g.complexityHint})`
-    : `VIP Guest! Craft Stage 2 & 3 items, then invent any 4–8 item dish!`;
+    : `VIP Guest! Every 2–4 item combo crafts a result — watch the tile colors & quality!`;
   $('tab-craft').classList.toggle('active', wbTab === 'craft');
   $('tab-dish').classList.toggle('active', wbTab === 'dish');
+  $('tab-memory').classList.toggle('active', wbTab === 'memory');
   $('pane-craft').hidden = wbTab !== 'craft';
   $('pane-dish').hidden = wbTab !== 'dish';
+  $('pane-memory').hidden = wbTab !== 'memory';
+  $('mem-tab-count').textContent = String((saveData.recipeMemory || []).length);
 
-  // Tab 1: Craft Ingredient (2-3 items)
+  if (wbTab === 'memory') renderMemoryTab();
+
+  // Tab 1: 4-Slot Universal Craft Bench (2-4 items -> Fixed / Rich / Tasty / Bad!)
   const crow = $('craft-row'); crow.innerHTML = '';
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 4; i++) {
     if (i > 0) { const op = document.createElement('span'); op.className = 'craft-op'; op.textContent = '+'; crow.appendChild(op); }
     const id = craftSlots[i];
     const sl = document.createElement('div');
-    sl.className = 'craft-slot' + (id ? ' filled' : '');
+    const fam = id && ITEMS[id]?.family ? ` fam-${ITEMS[id].family}` : '';
+    sl.className = 'craft-slot' + (id ? ' filled' + fam : '');
     if (id) {
       const xb = document.createElement('button'); xb.type = 'button'; xb.className = 'xrm'; xb.textContent = '×';
       xb.onclick = () => { craftSlots.splice(i, 1); returnOne(id); sfx.putBack(); renderStove(); renderHud(); };
@@ -2465,27 +2890,31 @@ function renderStove() {
       const sp = document.createElement('span'); sp.textContent = ITEMS[id].short;
       sl.appendChild(sp);
     } else {
-      sl.textContent = i === 2 ? '(opt)' : `Slot ${i + 1}`;
+      sl.textContent = i >= 2 ? '(opt)' : `Slot ${i + 1}`;
     }
     crow.appendChild(sl);
   }
   const eq = document.createElement('span'); eq.className = 'craft-op'; eq.textContent = '='; crow.appendChild(eq);
-  const match = craftSlots.length >= 2 ? CRAFT_MAP.get(recipeKey(craftSlots)) : null;
+  const res = craftSlots.length >= 2 ? resolveCraft(craftSlots) : null;
   const outEl = document.createElement('div');
-  outEl.className = 'craft-slot' + (match ? ' out' : '');
-  if (match) {
-    const im = document.createElement('img'); im.className = 'px'; im.src = ATLAS.items_ui[match.out]; im.alt = ITEMS[match.out].label;
+  outEl.className = 'craft-slot' + (res ? ` out q-${res.quality}` : '');
+  if (res) {
+    const im = document.createElement('img'); im.className = 'px'; im.src = ATLAS.items_ui[res.id] || ATLAS.items_ui[res.icon]; im.alt = res.label;
     outEl.appendChild(im);
-    const sp = document.createElement('span'); sp.textContent = `S${ITEMS[match.out].stage}: ${ITEMS[match.out].label}`;
+    const sp = document.createElement('span'); sp.textContent = res.label;
     outEl.appendChild(sp);
+    const qt = document.createElement('span');
+    qt.className = `q-tag ${res.quality}`;
+    qt.textContent = res.quality === 'rich' ? '✨ RICH' : (res.quality === 'bad' ? '⚠️ BAD' : (res.fixed ? `★ S${res.stage}` : `👍 S${res.stage}`));
+    outEl.appendChild(qt);
   } else {
-    outEl.textContent = craftSlots.length >= 2 ? 'No recipe' : 'Result';
+    outEl.textContent = 'Result';
   }
   crow.appendChild(outEl);
   const doCraftBtn = $('btn-do-craft');
-  doCraftBtn.disabled = !match;
-  doCraftBtn.className = 'btn-cook' + (match ? ' ready' : '');
-  doCraftBtn.textContent = match ? `✨ Craft ${ITEMS[match.out].label}!` : '✨ Craft Item!';
+  doCraftBtn.disabled = !res;
+  doCraftBtn.className = 'btn-cook' + (res ? ' ready' : '');
+  doCraftBtn.textContent = res ? `✨ Craft ${res.label}!` : '✨ Craft Item!';
 
   // Tab 2: Free-Form Dish Builder (ANY 4 to 8 ingredients!)
   const cx = calcComplexity(dishAdded);
@@ -2498,7 +2927,8 @@ function renderStove() {
   for (let i = 0; i < 8; i++) {
     const id = dishAdded[i];
     const el = document.createElement('div');
-    el.className = 'dish-slot' + (id ? ' got' : '');
+    const fam = id && ITEMS[id]?.family ? ` fam-${ITEMS[id].family}` : '';
+    el.className = 'dish-slot' + (id ? ' got' + fam : '');
     if (id) {
       const xb = document.createElement('button'); xb.type = 'button'; xb.className = 'xrm'; xb.textContent = '×';
       xb.onclick = e => {
@@ -2508,7 +2938,8 @@ function renderStove() {
       el.appendChild(xb);
       const im = document.createElement('img'); im.className = 'px'; im.src = ATLAS.items_ui[id]; im.alt = ITEMS[id].label;
       el.appendChild(im);
-      const sp = document.createElement('span'); sp.textContent = `${ITEMS[id].short} (S${ITEMS[id].stage})`;
+      const qMark = ITEMS[id]?.quality === 'rich' ? '✨' : (ITEMS[id]?.quality === 'bad' ? '⚠️' : '');
+      const sp = document.createElement('span'); sp.textContent = `${qMark}${ITEMS[id].short} (S${ITEMS[id].stage})`;
       el.appendChild(sp);
     } else {
       el.innerHTML = `<span style="opacity:0.65;">${i < 4 ? `Slot ${i + 1} (Req)` : `Slot ${i + 1} (Bonus)`}</span>`;
@@ -2523,7 +2954,7 @@ function renderStove() {
     ? `🔥 Cook & Serve (${dishAdded.length} items)!`
     : `Add ${4 - dishAdded.length} more item(s) to cook`;
 
-  // Shared Kitchen Bag (Tray + Crafted Bag)
+  // Shared Kitchen Bag (Tray + Crafted Bag) with Family Colors & Live Pairing Glow!
   const bg = $('bag-grid'); bg.innerHTML = '';
   const entries = allBagEntries();
   if (entries.length === 0) {
@@ -2531,13 +2962,18 @@ function renderStove() {
   }
   entries.forEach(([id, count]) => {
     const it = ITEMS[id];
+    const pair = getPairingHint(id);
     const chip = document.createElement('button');
     chip.type = 'button';
-    chip.className = 'bag-chip' + (it.stage === 2 ? ' s2' : (it.stage === 3 ? ' s3' : ''));
+    chip.className = 'bag-chip'
+      + (it.family ? ` fam-${it.family}` : '')
+      + (it.stage === 2 ? ' s2' : (it.stage === 3 ? ' s3' : ''))
+      + (pair === 'fixed' ? ' pair-fixed' : (pair === 'good' ? ' pair-good' : ''));
     const im = document.createElement('img'); im.className = 'px'; im.src = ATLAS.items_ui[id]; im.alt = it.label;
     chip.appendChild(im);
     const sp = document.createElement('span'); sp.textContent = it.label;
     chip.appendChild(sp);
+    if (pair === 'fixed') { const ps = document.createElement('span'); ps.className = 'pair-star'; ps.textContent = '★'; chip.appendChild(ps); }
     if (count > 1) { const cn = document.createElement('span'); cn.className = 'cnt'; cn.textContent = `×${count}`; chip.appendChild(cn); }
     const rm = document.createElement('span'); rm.className = 'bx'; rm.textContent = '×'; rm.title = `Put 1 ${it.label} back`;
     rm.onclick = e => {
@@ -2552,13 +2988,16 @@ function renderStove() {
 }
 
 function onBagChipClick(id) {
+  if (wbTab === 'memory') { wbTab = 'craft'; }
   if (wbTab === 'craft') {
-    if (craftSlots.length >= 3) { sfx.oops(); setStoveBubble('Crafting bowl holds up to 3 items! Remove one with × or tap Clear Slots.', 'warn', 'Full'); return; }
+    if (craftSlots.length >= 4) { sfx.oops(); setStoveBubble('Crafting bowl holds up to 4 items! Remove one with × or tap Clear Slots.', 'warn', 'Full (4/4)'); return; }
     if (!consumeOne(id)) return;
     craftSlots.push(id); sfx.pick();
-    const match = craftSlots.length >= 2 ? CRAFT_MAP.get(recipeKey(craftSlots)) : null;
-    if (match) setStoveBubble(`Awesome combo! Tap "Craft ${ITEMS[match.out].label}!"`, 'good', 'Recipe Found!');
-    else if (craftSlots.length >= 2) setStoveBubble('No recipe for those items yet — swap one, or open Crafting Book ([C])!', 'hint', 'Experiment');
+    const res = craftSlots.length >= 2 ? resolveCraft(craftSlots) : null;
+    if (res) {
+      const k = res.quality === 'bad' ? 'warn' : 'good';
+      setStoveBubble(`${res.label}: ${res.reason} Tap "Craft ${res.label}!" (or add another item!)`, k, res.quality === 'rich' ? '✨ Rich Combo!' : (res.quality === 'bad' ? '⚠️ Watch Out!' : 'Recipe Ready!'));
+    }
     renderStove(); renderHud();
   } else {
     if (dishAdded.length >= 8) { sfx.oops(); setStoveBubble('Dish holds up to 8 ingredients! Tap × to swap one, or Cook & Serve!', 'warn', 'Dish Full (8/8)'); return; }
@@ -2572,19 +3011,59 @@ function onBagChipClick(id) {
   }
 }
 
+function saveToRecipeMemory(inputs, res) {
+  if (res.quality === 'bad') return false; // Keep Memory clean & helpful for Boss prep!
+  const key = recipeKey(inputs);
+  if (!Array.isArray(saveData.recipeMemory)) saveData.recipeMemory = [];
+  const existing = saveData.recipeMemory.find(m => m.key === key);
+  if (existing) {
+    existing.usedCount = (existing.usedCount || 1) + 1;
+    return false;
+  }
+  saveData.recipeMemory.unshift({
+    key,
+    inputs: [...inputs],
+    outId: res.id,
+    label: res.label,
+    stage: res.stage,
+    quality: res.quality,
+    icon: res.icon,
+    family: res.family,
+    tags: res.tags,
+    pinned: false,
+    usedCount: 1,
+  });
+  if (saveData.recipeMemory.length > 40) saveData.recipeMemory.pop();
+  if (!res.fixed) {
+    saveData.customItems[res.id] = {
+      id: res.id, label: res.label, short: res.short, stage: res.stage,
+      quality: res.quality, icon: res.icon, family: res.family, tags: res.tags,
+    };
+  }
+  return true;
+}
+
 function doCraft() {
-  const match = craftSlots.length >= 2 ? CRAFT_MAP.get(recipeKey(craftSlots)) : null;
-  if (!match) return;
-  const outId = match.out;
+  const res = craftSlots.length >= 2 ? resolveCraft(craftSlots) : null;
+  if (!res) return;
+  const inputsUsed = [...craftSlots];
   craftSlots = [];
-  craftedBag[outId] = (craftedBag[outId] || 0) + 1;
-  const isNew = !saveData.discovered.includes(outId);
-  if (isNew) { saveData.discovered.push(outId); persistSave(); }
-  cookAnimTimer = 1.2; sfx.cook(); spawnBurst(38, 46, '#fae588', 12, 1.55);
-  setStoveBubble(
-    (isNew ? 'NEW DISCOVERY! ' : '') + `Crafted ${ITEMS[outId].label} (Stage ${ITEMS[outId].stage})! Saved to your Crafted Bag.`,
-    'good', isNew ? 'Sparkle Discovery!' : 'Crafted!'
-  );
+  craftedBag[res.id] = (craftedBag[res.id] || 0) + 1;
+  if (res.fixed && !saveData.discovered.includes(res.id)) saveData.discovered.push(res.id);
+  const newlyMemorized = saveToRecipeMemory(inputsUsed, res);
+  persistSave();
+
+  cookAnimTimer = 1.2;
+  if (res.quality === 'bad') {
+    sfx.oops();
+    setStoveBubble(`Oops! Crafted ${res.label} (Bad Quality) — ${res.reason} Careful putting it in a VIP dish!`, 'warn', '⚠️ Uh-oh!');
+  } else {
+    sfx.cook(); spawnBurst(38, 46, res.quality === 'rich' ? '#fae588' : '#88d47c', 12, 1.55);
+    setStoveBubble(
+      (newlyMemorized ? 'REMEMBERED! ' : '') + `Crafted ${res.label} (Stage ${res.stage}${res.quality === 'rich' ? ' • ✨ Rich' : ''})! Saved in your 🧠 Memory tab for later Bosses.`,
+      'good', res.quality === 'rich' ? '✨ Rich Craft!' : (newlyMemorized ? 'Saved to Memory!' : 'Crafted!')
+    );
+  }
   renderStove(); renderHud();
 }
 
@@ -2953,6 +3432,19 @@ function openCookbook() {
       el.appendChild(d);
     });
   };
+  const memEl = $('cb-mem'); memEl.innerHTML = '';
+  const memList = [...(saveData.recipeMemory || [])].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+  if (memList.length === 0) {
+    memEl.innerHTML = '<div style="grid-column:1/-1;font-size:10px;color:var(--st-l);">Craft items at the Stove to build your Recipe Memory!</div>';
+  } else {
+    memList.slice(0, 16).forEach(m => {
+      const d = document.createElement('div');
+      d.className = 'cb-craft' + (m.pinned ? ' disc' : '');
+      const iconUrl = ATLAS.items_ui[m.outId] || ATLAS.items_ui[m.icon] || '';
+      d.innerHTML = `<img class="px" src="${iconUrl}" alt="${m.label}"><span><strong>${m.pinned ? '⭐ ' : ''}${m.label}</strong><br>${m.inputs.map(i => ITEMS[i]?.short || i).join(' + ')}</span>`;
+      memEl.appendChild(d);
+    });
+  }
   renderCraftList('cb-s2', STAGE2_RECIPES);
   renderCraftList('cb-s3', STAGE3_RECIPES);
   setOverlay('book');
@@ -3109,6 +3601,10 @@ $('book-close').onclick = () => setOverlay('playing');
 $('help-close').onclick = () => setOverlay('playing');
 $('tab-craft').onclick = () => { wbTab = 'craft'; renderStove(); };
 $('tab-dish').onclick = () => { wbTab = 'dish'; renderStove(); };
+$('tab-memory').onclick = () => { wbTab = 'memory'; renderStove(); };
+document.querySelectorAll('#mem-filters .mem-fbtn').forEach(b => {
+  b.onclick = () => { memFilter = b.dataset.mf; renderMemoryTab(); };
+});
 $('btn-do-craft').onclick = () => doCraft();
 $('btn-craft-clear').onclick = () => clearCraftSlots();
 $('btn-stove-clear-tray').onclick = () => clearCarryTray();
