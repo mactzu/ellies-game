@@ -1,0 +1,287 @@
+{
+  "palette": [
+    "#1a1c2c",
+    "#2b2a42",
+    "#b8b0a8",
+    "#dfd7c8",
+    "#f7f3e8",
+    "#6c2430",
+    "#a83739",
+    "#cf4e41",
+    "#ed8068",
+    "#194d42",
+    "#217a59",
+    "#36ab6e",
+    "#88d47c",
+    "#995c24",
+    "#d1892e",
+    "#f0be46",
+    "#fae588",
+    "#3d221f",
+    "#693b2c",
+    "#995d3e",
+    "#c98b5b",
+    "#3c4b66",
+    "#627c99",
+    "#91b0c4",
+    "#c9e0ea",
+    "#4a254d",
+    "#7c3f8a",
+    "#c462b0",
+    "#8c4a38",
+    "#d9946c",
+    "#f2c19b",
+    "#4cb8d4"
+  ],
+  "palette_groups": [
+    [
+      "Ink & Shadow",
+      [
+        "#1a1c2c",
+        "#2b2a42"
+      ]
+    ],
+    [
+      "Cream / Ceramic",
+      [
+        "#b8b0a8",
+        "#dfd7c8",
+        "#f7f3e8"
+      ]
+    ],
+    [
+      "Terracotta / Red",
+      [
+        "#6c2430",
+        "#a83739",
+        "#cf4e41",
+        "#ed8068"
+      ]
+    ],
+    [
+      "Emerald Counter",
+      [
+        "#194d42",
+        "#217a59",
+        "#36ab6e",
+        "#88d47c"
+      ]
+    ],
+    [
+      "Gold / Food",
+      [
+        "#995c24",
+        "#d1892e",
+        "#f0be46",
+        "#fae588"
+      ]
+    ],
+    [
+      "Wood / Roast",
+      [
+        "#3d221f",
+        "#693b2c",
+        "#995d3e",
+        "#c98b5b"
+      ]
+    ],
+    [
+      "Steel / Fridge",
+      [
+        "#3c4b66",
+        "#627c99",
+        "#91b0c4",
+        "#c9e0ea"
+      ]
+    ],
+    [
+      "Royal Berry",
+      [
+        "#4a254d",
+        "#7c3f8a",
+        "#c462b0"
+      ]
+    ],
+    [
+      "Skin & Aqua",
+      [
+        "#8c4a38",
+        "#d9946c",
+        "#f2c19b",
+        "#4cb8d4"
+      ]
+    ]
+  ],
+  "items": [
+    {
+      "name": "frying_pan",
+      "category": "cupboards",
+      "decoy": false
+    },
+    {
+      "name": "soup_pot",
+      "category": "cupboards",
+      "decoy": false
+    },
+    {
+      "name": "mixing_bowl",
+      "category": "cupboards",
+      "decoy": false
+    },
+    {
+      "name": "dinner_plate",
+      "category": "cupboards",
+      "decoy": false
+    },
+    {
+      "name": "soup_bowl",
+      "category": "cupboards",
+      "decoy": false
+    },
+    {
+      "name": "dessert_plate",
+      "category": "cupboards",
+      "decoy": false
+    },
+    {
+      "name": "teapot",
+      "category": "cupboards",
+      "decoy": true
+    },
+    {
+      "name": "coffee_mug",
+      "category": "cupboards",
+      "decoy": true
+    },
+    {
+      "name": "butter",
+      "category": "fridges",
+      "decoy": false
+    },
+    {
+      "name": "eggs",
+      "category": "fridges",
+      "decoy": false
+    },
+    {
+      "name": "cheese",
+      "category": "fridges",
+      "decoy": false
+    },
+    {
+      "name": "milk",
+      "category": "fridges",
+      "decoy": false
+    },
+    {
+      "name": "beef_patty",
+      "category": "fridges",
+      "decoy": false
+    },
+    {
+      "name": "fresh_fish",
+      "category": "fridges",
+      "decoy": false
+    },
+    {
+      "name": "lettuce_tomato",
+      "category": "fridges",
+      "decoy": false
+    },
+    {
+      "name": "strawberries",
+      "category": "fridges",
+      "decoy": false
+    },
+    {
+      "name": "whipped_cream",
+      "category": "fridges",
+      "decoy": false
+    },
+    {
+      "name": "pickle_jar",
+      "category": "fridges",
+      "decoy": true
+    },
+    {
+      "name": "fizzy_soda",
+      "category": "fridges",
+      "decoy": true
+    },
+    {
+      "name": "toast_bread",
+      "category": "pantry",
+      "decoy": false
+    },
+    {
+      "name": "pasta",
+      "category": "pantry",
+      "decoy": false
+    },
+    {
+      "name": "tomato_sauce",
+      "category": "pantry",
+      "decoy": false
+    },
+    {
+      "name": "burger_bun",
+      "category": "pantry",
+      "decoy": false
+    },
+    {
+      "name": "flour",
+      "category": "pantry",
+      "decoy": false
+    },
+    {
+      "name": "herbs_spices",
+      "category": "pantry",
+      "decoy": false
+    },
+    {
+      "name": "chocolate",
+      "category": "pantry",
+      "decoy": false
+    },
+    {
+      "name": "hot_chili",
+      "category": "pantry",
+      "decoy": true
+    },
+    {
+      "name": "honey_jar",
+      "category": "pantry",
+      "decoy": true
+    },
+    {
+      "name": "dish_egg_toast",
+      "category": "dish",
+      "decoy": false
+    },
+    {
+      "name": "dish_tomato_pasta",
+      "category": "dish",
+      "decoy": false
+    },
+    {
+      "name": "dish_cheeseburger",
+      "category": "dish",
+      "decoy": false
+    },
+    {
+      "name": "dish_berry_pancakes",
+      "category": "dish",
+      "decoy": false
+    },
+    {
+      "name": "dish_fish_chowder",
+      "category": "dish",
+      "decoy": false
+    },
+    {
+      "name": "dish_chocolate_tart",
+      "category": "dish",
+      "decoy": false
+    }
+  ]
+}

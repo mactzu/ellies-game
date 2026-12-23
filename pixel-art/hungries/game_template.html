@@ -1,0 +1,2000 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hungries Restaurant — Ellie's Game</title>
+<meta name="description" content="Help Chef Ellie gather cookware and ingredients in Hungries Restaurant and cook VIP dishes in order!">
+<style>
+  :root {
+    --dark: #1a1c2c;
+    --shadow: #2b2a42;
+    --cream-d: #b8b0a8;
+    --cream-m: #dfd7c8;
+    --cream-l: #f7f3e8;
+    --red-d: #6c2430;
+    --red-m: #a83739;
+    --red-b: #cf4e41;
+    --red-l: #ed8068;
+    --grn-d: #194d42;
+    --grn-m: #217a59;
+    --grn-b: #36ab6e;
+    --grn-l: #88d47c;
+    --gld-d: #995c24;
+    --gld-m: #d1892e;
+    --gld-b: #f0be46;
+    --gld-l: #fae588;
+    --wd-d: #3d221f;
+    --wd-m: #693b2c;
+    --wd-b: #995d3e;
+    --wd-l: #c98b5b;
+    --st-d: #3c4b66;
+    --st-m: #627c99;
+    --st-b: #91b0c4;
+    --st-l: #c9e0ea;
+    --bry-d: #4a254d;
+    --bry-m: #7c3f8a;
+    --bry-l: #c462b0;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(207, 78, 65, 0.14), transparent 42%),
+      radial-gradient(circle at 84% 88%, rgba(54, 171, 110, 0.15), transparent 44%),
+      var(--dark);
+    color: var(--cream-l);
+    font-family: "DejaVu Sans", "Liberation Sans", system-ui, -apple-system, sans-serif;
+  }
+  img.px, canvas#game {
+    image-rendering: -moz-crisp-edges;
+    image-rendering: -webkit-crisp-edges;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  .mono { font-family: "DejaVu Sans Mono", ui-monospace, monospace; }
+
+  #app {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 8px; gap: 6px;
+  }
+
+  /* Main Game Cabinet Frame */
+  #shell {
+    background: var(--shadow);
+    border: 4px solid var(--dark);
+    box-shadow: 0 0 0 3px var(--wd-l), 0 16px 40px rgba(0, 0, 0, 0.55);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    max-width: 100vw; max-height: calc(100vh - 16px);
+  }
+
+  /* Top Marquee HUD */
+  #hud {
+    background: linear-gradient(180deg, var(--st-d) 0%, var(--shadow) 100%);
+    border-bottom: 3px solid var(--dark);
+    padding: 6px 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    background: var(--cream-l); color: var(--dark);
+    border: 3px solid #3b5dc9;
+    outline: 2px solid var(--dark);
+    padding: 2px 12px; border-radius: 5px;
+    font-weight: 900; font-size: 16px; letter-spacing: 0.8px;
+    box-shadow: inset 0 -2px 0 var(--cream-m);
+    white-space: nowrap;
+  }
+  .hud-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    background: var(--dark); border: 2px solid var(--st-m); border-radius: 5px;
+    padding: 3px 8px; font-size: 12px; font-weight: 800; color: var(--cream-l);
+    white-space: nowrap;
+  }
+  .pill.order { border-color: var(--gld-b); color: var(--gld-l); }
+  .pill.stars { border-color: var(--gld-b); color: var(--gld-b); }
+  button.hud-btn {
+    background: var(--st-d); color: var(--cream-l);
+    border: 2px solid var(--st-b); border-radius: 5px;
+    padding: 3px 8px; font-size: 11.5px; font-weight: 800;
+    cursor: pointer; transition: transform 0.06s, background 0.1s;
+    font-family: inherit;
+  }
+  button.hud-btn:hover { background: var(--st-m); transform: translateY(-1px); }
+  button.hud-btn:active { transform: translateY(1px); }
+  button.hud-btn.hint { border-color: var(--gld-b); background: var(--wd-m); color: var(--gld-l); }
+  button.hud-btn.book { border-color: var(--grn-l); background: var(--grn-d); color: var(--cream-l); }
+  button.hud-btn:focus-visible { outline: 2px solid var(--gld-l); outline-offset: 1px; }
+
+  /* Canvas Stage */
+  #stage {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--wd-d);
+    line-height: 0;
+  }
+  #game {
+    display: block;
+    cursor: pointer;
+    background: var(--wd-d);
+  }
+
+  /* Live Toast Bubble over Canvas */
+  #toast {
+    position: absolute;
+    left: 50%; top: 10px;
+    transform: translateX(-50%);
+    background: var(--cream-l); color: var(--dark);
+    border: 3px solid var(--dark);
+    border-left: 7px solid var(--grn-b);
+    border-radius: 9px;
+    padding: 6px 12px;
+    display: flex; align-items: center; gap: 10px;
+    max-width: 92%;
+    line-height: 1.3;
+    font-size: 13px; font-weight: 800;
+    box-shadow: 0 5px 0 rgba(26, 28, 44, 0.55);
+    pointer-events: none;
+    opacity: 0; transition: opacity 0.18s;
+    z-index: 6;
+  }
+  #toast.show { opacity: 1; }
+  #toast.warn { border-left-color: var(--red-b); }
+  #toast.hint { border-left-color: var(--gld-b); }
+  #toast.good { border-left-color: var(--grn-b); }
+  #toast img { width: 32px; height: 44px; flex-shrink: 0; }
+
+  /* Bottom Recipe Sequence + Tray Bar */
+  #bottom-bar {
+    background: var(--wd-d);
+    border-top: 3px solid var(--dark);
+    padding: 7px 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-wrap: wrap;
+  }
+  .seq-wrap { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; flex: 1; min-width: 280px; }
+  .seq-lbl {
+    font-size: 9.5px; font-weight: 900; color: var(--gld-l);
+    letter-spacing: 0.6px; text-transform: uppercase; margin-right: 4px; line-height: 1.15;
+  }
+  .seq-slot {
+    background: var(--shadow); border: 2px solid var(--wd-b); border-radius: 6px;
+    min-width: 52px; height: 48px; padding: 2px 4px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    font-size: 9px; font-weight: 700; color: var(--cream-m);
+    position: relative;
+  }
+  .seq-slot img { width: 28px; height: 28px; }
+  .seq-slot.done { border-color: var(--grn-b); background: var(--grn-d); color: var(--cream-l); }
+  .seq-slot.next { border-color: var(--gld-b); background: var(--bry-d); color: var(--gld-l); box-shadow: 0 0 0 1px var(--gld-l); }
+  .seq-slot.cook { border-color: var(--red-b); background: var(--red-d); color: var(--gld-l); }
+  .seq-slot.cook.done { border-color: var(--grn-b); background: var(--grn-d); color: var(--grn-l); }
+  .seq-slot.cook b { font-size: 9.5px; letter-spacing: 0.3px; }
+  .seq-slot .check {
+    position: absolute; top: -5px; right: -4px;
+    background: var(--grn-b); color: var(--dark);
+    font-size: 9px; font-weight: 900; width: 14px; height: 14px; border-radius: 50%;
+    display: grid; place-items: center; border: 1.5px solid var(--dark);
+  }
+  .seq-arr { color: var(--gld-b); font-size: 14px; font-weight: 900; }
+
+  .tray-box {
+    background: var(--shadow); border: 2px solid var(--grn-b); border-radius: 7px;
+    padding: 4px 8px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .tray-title {
+    font-size: 9.5px; font-weight: 900; color: var(--grn-l);
+    letter-spacing: 0.5px; text-transform: uppercase;
+  }
+  .tray-slots { display: flex; gap: 4px; }
+  .tray-slot {
+    width: 36px; height: 36px;
+    border: 2px dashed var(--st-m); border-radius: 5px;
+    background: rgba(26, 28, 44, 0.55);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; padding: 0; cursor: default;
+  }
+  .tray-slot.filled {
+    border-style: solid; border-color: var(--gld-b); background: var(--dark); cursor: pointer;
+  }
+  .tray-slot.filled:hover { border-color: var(--gld-l); transform: translateY(-1px); }
+  .tray-slot img { width: 30px; height: 30px; }
+  .tray-slot .slot-num {
+    position: absolute; left: 2px; top: 0; font-size: 8px; font-weight: 800; color: var(--st-b);
+  }
+  .tray-slot.filled .slot-num { color: var(--gld-l); }
+
+  /* Full-Screen Modal Overlay */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(26, 28, 44, 0.72);
+    display: none; align-items: center; justify-content: center;
+    padding: 16px; z-index: 20;
+  }
+  .overlay.show { display: flex; }
+
+  .modal {
+    background: var(--shadow);
+    border: 4px solid var(--dark);
+    box-shadow: 0 0 0 3px var(--wd-l), 0 18px 48px rgba(0, 0, 0, 0.65);
+    border-radius: 12px;
+    padding: 18px 22px;
+    max-width: 720px; width: 100%; max-height: 92vh; overflow-y: auto;
+    color: var(--cream-l);
+    position: relative;
+  }
+  .modal.pantry { box-shadow: 0 0 0 3px var(--red-b), 0 18px 48px rgba(0,0,0,0.65); }
+  .modal.cupboards { box-shadow: 0 0 0 3px var(--wd-l), 0 18px 48px rgba(0,0,0,0.65); }
+  .modal.fridges { box-shadow: 0 0 0 3px var(--st-b), 0 18px 48px rgba(0,0,0,0.65); }
+  .modal.stove { box-shadow: 0 0 0 3px var(--gld-b), 0 18px 48px rgba(0,0,0,0.65); max-width: 780px; }
+  .modal.win { box-shadow: 0 0 0 3px var(--grn-l), 0 18px 48px rgba(0,0,0,0.65); text-align: center; max-width: 540px; }
+
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    border-bottom: 2px solid var(--st-d); padding-bottom: 8px; margin-bottom: 12px;
+  }
+  .modal-head h2 { margin: 0; font-size: 20px; color: var(--gld-l); letter-spacing: 0.4px; }
+  .modal-sub { font-size: 12px; color: var(--st-l); margin-top: 2px; }
+  .close-btn {
+    background: var(--red-d); color: var(--cream-l);
+    border: 2px solid var(--red-l); border-radius: 6px;
+    padding: 4px 10px; font-weight: 800; font-size: 12px; cursor: pointer; font-family: inherit;
+  }
+  .close-btn:hover { background: var(--red-b); }
+
+  /* Primary Action Buttons */
+  .btn-primary {
+    background: var(--grn-b); color: var(--dark);
+    border: 3px solid var(--dark); box-shadow: inset 0 -3px 0 var(--grn-m), 0 3px 0 var(--dark);
+    border-radius: 8px; padding: 10px 22px;
+    font-size: 16px; font-weight: 900; letter-spacing: 0.4px;
+    cursor: pointer; font-family: inherit;
+  }
+  .btn-primary:hover { background: var(--grn-l); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(1px); }
+  .btn-secondary {
+    background: var(--st-d); color: var(--cream-l);
+    border: 3px solid var(--dark); box-shadow: inset 0 -3px 0 var(--dark);
+    border-radius: 8px; padding: 9px 16px;
+    font-size: 13.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .btn-secondary:hover { background: var(--st-m); }
+  .btn-cook {
+    background: linear-gradient(180deg, var(--red-b), var(--red-m));
+    color: var(--gld-l);
+    border: 3px solid var(--dark); box-shadow: 0 3px 0 var(--dark);
+    border-radius: 8px; padding: 10px 18px;
+    font-size: 15px; font-weight: 900; letter-spacing: 0.5px;
+    cursor: pointer; font-family: inherit;
+  }
+  .btn-cook:hover { background: var(--red-b); transform: translateY(-1px); }
+  .btn-cook.ready {
+    border-color: var(--gld-l);
+    box-shadow: 0 0 0 2px var(--gld-b), 0 3px 0 var(--dark);
+    animation: pulseGlow 1s infinite alternate;
+  }
+  @keyframes pulseGlow { from { filter: brightness(1); } to { filter: brightness(1.18); } }
+
+  /* Title Screen */
+  .title-card {
+    max-width: 640px; text-align: center;
+    background: var(--shadow);
+    border: 4px solid var(--dark);
+    box-shadow: 0 0 0 3px var(--gld-b), 0 20px 50px rgba(0, 0, 0, 0.7);
+    border-radius: 14px; padding: 26px 30px;
+  }
+  .title-sign {
+    display: inline-block;
+    background: var(--cream-l); color: var(--dark);
+    border: 4px solid #3b5dc9; outline: 3px solid var(--dark);
+    padding: 8px 26px; border-radius: 8px;
+    font-size: 32px; font-weight: 900; letter-spacing: 1.5px;
+    box-shadow: inset 0 -4px 0 var(--cream-m);
+    margin-bottom: 6px;
+  }
+  .title-sub { font-size: 14px; color: var(--gld-l); font-weight: 800; letter-spacing: 0.6px; margin-bottom: 14px; }
+  .title-cast {
+    display: flex; align-items: flex-end; justify-content: center; gap: 18px;
+    background: rgba(26, 28, 44, 0.55); border: 2px solid var(--st-d); border-radius: 10px;
+    padding: 14px 16px; margin-bottom: 14px;
+  }
+  .title-cast img { display: block; }
+  .title-desc { font-size: 13.5px; color: var(--cream-m); line-height: 1.5; margin: 0 0 18px; }
+  .title-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .title-controls { font-size: 11.5px; color: var(--st-b); margin-top: 14px; }
+  .kcap {
+    display: inline-block; background: var(--dark); border: 1.5px solid var(--st-b);
+    color: var(--gld-l); border-radius: 4px; padding: 0 5px; font-weight: 800; font-size: 10.5px;
+  }
+
+  /* Shelf Drawer Grid */
+  .shelf-bg {
+    background: var(--wd-m); border: 3px solid var(--dark); border-radius: 8px; padding: 12px;
+  }
+  .shelf-bg.fridges { background: var(--st-d); }
+  .shelf-bg.pantry { background: var(--wd-d); }
+  .shelf-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  }
+  .shelf-item {
+    background: var(--dark); border: 2.5px solid var(--wd-b); border-radius: 8px;
+    padding: 10px 6px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer; position: relative; color: var(--cream-l); font-family: inherit;
+    transition: transform 0.06s, border-color 0.1s;
+  }
+  .shelf-bg.fridges .shelf-item { border-color: var(--st-b); }
+  .shelf-item:hover, .shelf-item.cursor {
+    border-color: var(--gld-l); transform: translateY(-2px);
+    box-shadow: 0 0 0 2px var(--gld-b);
+  }
+  .shelf-item.in-tray { border-color: var(--grn-b); background: var(--grn-d); }
+  .shelf-item img { width: 48px; height: 48px; }
+  .shelf-item .nm { font-size: 12px; font-weight: 800; text-align: center; }
+  .shelf-item .badge {
+    position: absolute; top: -8px; right: 6px;
+    background: var(--grn-b); color: var(--dark); font-size: 9px; font-weight: 900;
+    padding: 1px 6px; border-radius: 4px; border: 1.5px solid var(--dark);
+  }
+  .drawer-note {
+    margin-top: 10px; font-size: 12px; color: var(--cream-m);
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+
+  /* Stove & Prep Modal */
+  .stove-bench {
+    background: var(--wd-d); border: 3px solid var(--dark); border-radius: 8px;
+    padding: 12px; margin-bottom: 12px;
+  }
+  .stove-seq {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;
+    margin-bottom: 12px;
+  }
+  .st-slot {
+    background: var(--shadow); border: 2px solid var(--st-m); border-radius: 7px;
+    padding: 6px 8px; min-width: 72px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-size: 10px; font-weight: 800; color: var(--cream-m); position: relative;
+  }
+  .st-slot img { width: 34px; height: 34px; }
+  .st-slot.done { border-color: var(--grn-b); background: var(--grn-d); color: var(--cream-l); }
+  .st-slot.now { border-color: var(--gld-l); background: var(--bry-d); color: var(--gld-l); }
+  .st-slot.cook { border-color: var(--red-b); background: var(--red-d); color: var(--gld-l); min-width: 76px; padding: 10px 8px; }
+  .st-slot.cook.done { border-color: var(--grn-b); background: var(--grn-d); color: var(--grn-l); }
+
+  .stove-actions {
+    display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+  }
+  .stove-tray-title {
+    font-size: 12px; font-weight: 900; color: var(--grn-l); text-transform: uppercase;
+    letter-spacing: 0.5px; margin-bottom: 7px;
+  }
+  .stove-tray {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+  }
+  .st-pick {
+    background: var(--dark); border: 2.5px solid var(--gld-b); border-radius: 7px;
+    padding: 7px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    cursor: pointer; color: var(--cream-l); font-family: inherit; position: relative;
+  }
+  .st-pick:hover { border-color: var(--gld-l); background: var(--st-d); transform: translateY(-2px); }
+  .st-pick.empty { border-style: dashed; border-color: var(--st-d); opacity: 0.45; cursor: default; pointer-events: none; min-height: 76px; justify-content: center; }
+  .st-pick img { width: 40px; height: 40px; }
+  .st-pick .knum {
+    position: absolute; top: 2px; left: 5px; font-size: 9px; font-weight: 900; color: var(--gld-l);
+  }
+  .st-pick span { font-size: 10px; font-weight: 800; text-align: center; }
+
+  .ellie-bubble {
+    margin-top: 12px;
+    background: var(--cream-l); color: var(--dark);
+    border: 3px solid var(--dark); border-left: 8px solid var(--grn-b);
+    border-radius: 9px; padding: 9px 13px;
+    display: flex; align-items: center; gap: 12px;
+    font-size: 13px; font-weight: 800; line-height: 1.38;
+  }
+  .ellie-bubble.warn { border-left-color: var(--red-b); }
+  .ellie-bubble.hint { border-left-color: var(--gld-b); }
+  .ellie-bubble img { width: 48px; height: 66px; flex-shrink: 0; }
+  .ellie-bubble .kicker {
+    display: block; font-size: 10px; font-weight: 900; color: var(--red-m);
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;
+  }
+  .ellie-bubble.good .kicker { color: var(--grn-m); }
+  .ellie-bubble.hint .kicker { color: var(--gld-d); }
+
+  /* Cookbook Grid */
+  .cb-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .cb-card {
+    background: var(--dark); border: 2px solid var(--st-d); border-radius: 9px;
+    padding: 10px 12px; display: flex; align-items: center; gap: 11px;
+  }
+  .cb-card.unlocked { border-color: var(--grn-b); }
+  .cb-card img.dish { width: 48px; height: 48px; flex-shrink: 0; }
+  .cb-card.locked img.dish { filter: brightness(0.25) contrast(1.4); }
+  .cb-info { flex: 1; min-width: 0; }
+  .cb-title { font-size: 13px; font-weight: 900; color: var(--cream-l); }
+  .cb-vip { font-size: 11px; color: var(--gld-b); font-weight: 700; }
+  .cb-stars { font-size: 14px; color: var(--gld-l); letter-spacing: 1px; margin-top: 2px; }
+  .cb-play {
+    background: var(--grn-d); color: var(--grn-l); border: 2px solid var(--grn-b);
+    border-radius: 5px; padding: 4px 9px; font-size: 11px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .cb-play:hover { background: var(--grn-b); color: var(--dark); }
+
+  /* Celebration Modal */
+  .win-cast {
+    display: flex; align-items: flex-end; justify-content: center; gap: 18px;
+    margin: 10px 0 12px;
+  }
+  .win-stars { font-size: 38px; color: var(--gld-l); letter-spacing: 6px; text-shadow: 0 3px 0 var(--dark); margin: 4px 0 8px; }
+  .win-msg { font-size: 14px; color: var(--cream-m); margin: 0 0 16px; line-height: 1.45; }
+
+  /* Help Table */
+  .help-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .help-tbl td { padding: 7px 10px; border-bottom: 1px solid var(--st-d); }
+  .help-tbl td:first-child { width: 170px; color: var(--gld-l); font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="shell">
+    <div id="hud">
+      <div class="brand">HUNGRIES RESTAURANT</div>
+      <div class="hud-group">
+        <span class="pill order" id="hud-order">Order #1: Mayor Barnaby</span>
+        <span class="pill stars" id="hud-stars">★ 0 / 18</span>
+        <button class="hud-btn book" id="btn-book" title="Open Hungries Cookbook (C)">[C] Book</button>
+        <button class="hud-btn hint" id="btn-hint" title="Get a friendly hint (H)">[H] Hint</button>
+        <button class="hud-btn" id="btn-undo" title="Undo last Stove step (Z)">[Z] Undo</button>
+        <button class="hud-btn" id="btn-mute" title="Toggle Sound (M)">[M] Sound</button>
+        <button class="hud-btn" id="btn-help" title="Controls & Help (?)">?</button>
+      </div>
+    </div>
+
+    <div id="stage">
+      <canvas id="game" width="384" height="224" aria-label="Hungries Restaurant kitchen and dining counter"></canvas>
+      <div id="toast">
+        <img id="toast-img" class="px" alt="Chef Ellie">
+        <span id="toast-text"></span>
+      </div>
+    </div>
+
+    <div id="bottom-bar">
+      <div class="seq-wrap" id="seq-wrap"></div>
+      <div class="tray-box">
+        <span class="tray-title" id="tray-title">Chef Ellie's Tray (0 / 6)</span>
+        <div class="tray-slots" id="tray-slots"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Title Overlay -->
+<div class="overlay show" id="ov-title">
+  <div class="title-card">
+    <div class="title-sign">HUNGRIES RESTAURANT</div>
+    <div class="title-sub">ELLIE'S GAME &bull; COZY PIXEL COOKING PUZZLE</div>
+    <div class="title-cast" id="title-cast"></div>
+    <p class="title-desc">
+      Important VIP guests are visiting <strong>Hungries Restaurant</strong>!<br>
+      Walk into the kitchen to search the <strong>Pantry</strong>, <strong>Cupboards</strong>, and <strong>Fridges</strong>,
+      then put pots, pans, ingredients, and plates <strong>in order</strong> at the <strong>Stove</strong> and serve at the <strong>Green Counter</strong>!
+    </p>
+    <div class="title-actions">
+      <button class="btn-primary" id="btn-start">Play Hungries!</button>
+      <button class="btn-secondary" id="btn-title-book">Cookbook</button>
+      <button class="btn-secondary" id="btn-title-reset" hidden>New Game</button>
+    </div>
+    <div class="title-controls">
+      <span class="kcap">WASD</span> / <span class="kcap">Arrows</span> Move &nbsp;&bull;&nbsp;
+      <span class="kcap">Space</span> Open / Pick &nbsp;&bull;&nbsp;
+      Or <strong>click any station</strong> to walk &amp; open!
+    </div>
+  </div>
+</div>
+
+<!-- Station Shelf Drawer Overlay -->
+<div class="overlay" id="ov-drawer">
+  <div class="modal" id="drawer-modal">
+    <div class="modal-head">
+      <div>
+        <h2 id="drawer-title">Cupboards</h2>
+        <div class="modal-sub" id="drawer-sub">Click items to put them on Chef Ellie's tray. Click again to put them back!</div>
+      </div>
+      <button class="close-btn" id="drawer-close">Close [Esc]</button>
+    </div>
+    <div class="shelf-bg" id="drawer-bg">
+      <div class="shelf-grid" id="drawer-grid"></div>
+    </div>
+    <div class="drawer-note">
+      <span id="drawer-tray-status">Tray: 0 / 6 items</span>
+      <span><span class="kcap">Arrows</span> + <span class="kcap">Enter</span> or click &bull; <span class="kcap">Esc</span> to close</span>
+    </div>
+  </div>
+</div>
+
+<!-- Stove & Prep Bench Overlay -->
+<div class="overlay" id="ov-stove">
+  <div class="modal stove">
+    <div class="modal-head">
+      <div>
+        <h2 id="stove-title">Stove &amp; Prep Bench</h2>
+        <div class="modal-sub" id="stove-sub">Add cookware, ingredients, and plates in logical order!</div>
+      </div>
+      <button class="close-btn" id="stove-close">Close [Esc]</button>
+    </div>
+
+    <div class="stove-bench">
+      <div class="stove-seq" id="stove-seq"></div>
+      <div class="stove-actions">
+        <button class="btn-cook" id="btn-cook">🔥 Cook!</button>
+        <button class="btn-secondary" id="btn-stove-undo">[Z] Undo Last</button>
+        <button class="btn-secondary" id="btn-stove-hint">[H] Friendly Hint</button>
+      </div>
+    </div>
+
+    <div class="stove-tray-title">Click a Tray Item (or press 1&ndash;6) to add it next:</div>
+    <div class="stove-tray" id="stove-tray"></div>
+
+    <div class="ellie-bubble good" id="stove-bubble">
+      <img id="stove-ellie-img" class="px" alt="Chef Ellie">
+      <div>
+        <span class="kicker" id="stove-kicker">Chef Ellie says</span>
+        <span id="stove-msg">Ready to cook! Place the first item from your tray.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cookbook Overlay -->
+<div class="overlay" id="ov-book">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2>Hungries Cookbook</h2>
+        <div class="modal-sub" id="book-sub">Replay any unlocked VIP recipe or check your stars!</div>
+      </div>
+      <button class="close-btn" id="book-close">Close [Esc]</button>
+    </div>
+    <div class="cb-grid" id="cb-grid"></div>
+    <div class="drawer-note" style="margin-top:12px;">
+      <span>Progress auto-saves in your browser.</span>
+      <button class="close-btn" id="btn-book-reset">Reset Progress</button>
+    </div>
+  </div>
+</div>
+
+<!-- Serving Celebration Overlay -->
+<div class="overlay" id="ov-win">
+  <div class="modal win">
+    <h2 id="win-title" style="margin:0;font-size:26px;color:var(--gld-l);">Order Complete!</h2>
+    <div class="win-stars" id="win-stars">★★★</div>
+    <div class="win-cast" id="win-cast"></div>
+    <p class="win-msg" id="win-msg"></p>
+    <div class="title-actions">
+      <button class="btn-primary" id="btn-next-order">Next VIP Guest!</button>
+      <button class="btn-secondary" id="btn-win-book">View Cookbook</button>
+    </div>
+  </div>
+</div>
+
+<!-- Help Overlay -->
+<div class="overlay" id="ov-help">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>How to Play Hungries Restaurant</h2>
+      <button class="close-btn" id="help-close">Close [Esc]</button>
+    </div>
+    <table class="help-tbl">
+      <tr><td>Move Chef Ellie</td><td><span class="kcap">WASD</span> / <span class="kcap">Arrow Keys</span>, or click anywhere on the floor or a station</td></tr>
+      <tr><td>Open / Interact</td><td><span class="kcap">Space</span> / <span class="kcap">Enter</span> when near a station, or just click it</td></tr>
+      <tr><td>Pantry / Cupboards / Fridges</td><td>Find the right cookware, plates, and ingredients (click again to put decoys back!)</td></tr>
+      <tr><td>Stove &amp; Prep Bench</td><td>Add items from your tray in order (<span class="kcap">1</span>&ndash;<span class="kcap">6</span> or click) &amp; tap Cook!</td></tr>
+      <tr><td>Green Counter</td><td>Walk up with the finished dish and serve your VIP guest!</td></tr>
+      <tr><td>Helpful Shortcuts</td><td><span class="kcap">H</span> Hint &bull; <span class="kcap">Z</span> Undo &bull; <span class="kcap">C</span> Cookbook &bull; <span class="kcap">M</span> Sound &bull; <span class="kcap">Esc</span> Close</td></tr>
+    </table>
+    <p style="font-size:12px;color:var(--grn-l);margin:12px 0 0;text-align:center;">
+      No timers and no game-over &mdash; take your time and enjoy cooking!
+    </p>
+  </div>
+</div>
+
+<script>
+// ===========================================================================
+// EMBEDDED PIXEL-ART ASSETS (injected by build_game.py)
+// ===========================================================================
+const ATLAS = /*__ATLAS_PAYLOAD__*/ null;
+
+// ===========================================================================
+// GAME DATA: Items, Stations & 6 Escalating VIP Recipes
+// ===========================================================================
+const ITEMS = {
+  // Cupboards
+  frying_pan:     { label: 'Frying Pan',    short: 'Pan',     station: 'cupboards', kind: 'cookware' },
+  soup_pot:       { label: 'Soup Pot',      short: 'Pot',     station: 'cupboards', kind: 'cookware' },
+  mixing_bowl:    { label: 'Mixing Bowl',   short: 'Mix Bowl',station: 'cupboards', kind: 'cookware' },
+  dinner_plate:   { label: 'Dinner Plate',  short: 'Plate',   station: 'cupboards', kind: 'plate' },
+  soup_bowl:      { label: 'Soup Bowl',     short: 'Bowl',    station: 'cupboards', kind: 'plate' },
+  dessert_plate:  { label: 'Dessert Plate', short: 'Plate',   station: 'cupboards', kind: 'plate' },
+  teapot:         { label: 'Teapot',        short: 'Teapot',  station: 'cupboards', kind: 'decoy' },
+  coffee_mug:     { label: 'Coffee Mug',    short: 'Mug',     station: 'cupboards', kind: 'decoy' },
+  // Fridges
+  butter:         { label: 'Butter',        short: 'Butter',  station: 'fridges',   kind: 'ingredient' },
+  eggs:           { label: 'Eggs',          short: 'Eggs',    station: 'fridges',   kind: 'ingredient' },
+  cheese:         { label: 'Cheese',        short: 'Cheese',  station: 'fridges',   kind: 'ingredient' },
+  milk:           { label: 'Milk',          short: 'Milk',    station: 'fridges',   kind: 'ingredient' },
+  beef_patty:     { label: 'Beef Patty',    short: 'Patty',   station: 'fridges',   kind: 'ingredient' },
+  fresh_fish:     { label: 'Fresh Fish',    short: 'Fish',    station: 'fridges',   kind: 'ingredient' },
+  lettuce_tomato: { label: 'Lettuce & Tom.',short: 'Toppings',station: 'fridges',   kind: 'ingredient' },
+  strawberries:   { label: 'Strawberries',  short: 'Berries', station: 'fridges',   kind: 'ingredient' },
+  whipped_cream:  { label: 'Whipped Cream', short: 'Cream',   station: 'fridges',   kind: 'ingredient' },
+  pickle_jar:     { label: 'Pickle Jar',    short: 'Pickles', station: 'fridges',   kind: 'decoy' },
+  fizzy_soda:     { label: 'Fizzy Soda',    short: 'Soda',    station: 'fridges',   kind: 'decoy' },
+  // Pantry
+  toast_bread:    { label: 'Toast Bread',   short: 'Toast',   station: 'pantry',    kind: 'ingredient' },
+  pasta:          { label: 'Pasta',         short: 'Pasta',   station: 'pantry',    kind: 'ingredient' },
+  tomato_sauce:   { label: 'Tomato Sauce',  short: 'Sauce',   station: 'pantry',    kind: 'ingredient' },
+  burger_bun:     { label: 'Burger Bun',    short: 'Bun',     station: 'pantry',    kind: 'ingredient' },
+  flour:          { label: 'Flour',         short: 'Flour',   station: 'pantry',    kind: 'ingredient' },
+  herbs_spices:   { label: 'Herbs & Spices',short: 'Herbs',   station: 'pantry',    kind: 'ingredient' },
+  chocolate:      { label: 'Chocolate',     short: 'Choc.',   station: 'pantry',    kind: 'ingredient' },
+  hot_chili:      { label: 'Hot Chili',     short: 'Chili',   station: 'pantry',    kind: 'decoy' },
+  honey_jar:      { label: 'Honey Jar',     short: 'Honey',   station: 'pantry',    kind: 'decoy' },
+  // Finished Dishes
+  dish_egg_toast:      { label: 'Sunny Egg on Toast',   short: 'Egg Toast', kind: 'dish' },
+  dish_tomato_pasta:   { label: 'Cozy Tomato Pasta',    short: 'Pasta',     kind: 'dish' },
+  dish_cheeseburger:   { label: 'Royal Cheeseburger',   short: 'Burger',    kind: 'dish' },
+  dish_berry_pancakes: { label: 'Golden Berry Pancakes',short: 'Pancakes',  kind: 'dish' },
+  dish_fish_chowder:   { label: 'Creamy Fish Chowder',  short: 'Chowder',   kind: 'dish' },
+  dish_chocolate_tart: { label: 'Crown Chocolate Tart', short: 'Tart',      kind: 'dish' },
+};
+
+const STATION_SHELVES = {
+  cupboards: ['frying_pan','soup_pot','mixing_bowl','teapot','dinner_plate','soup_bowl','dessert_plate','coffee_mug'],
+  fridges:   ['butter','eggs','cheese','pickle_jar','milk','beef_patty','fresh_fish','fizzy_soda','lettuce_tomato','strawberries','whipped_cream'],
+  pantry:    ['toast_bread','pasta','tomato_sauce','hot_chili','burger_bun','flour','herbs_spices','chocolate','honey_jar'],
+};
+
+const RECIPES = [
+  {
+    id: 'egg_toast',
+    vipKey: 'mayor_barnaby',
+    vipName: 'Mayor Barnaby',
+    dishName: 'Sunny Egg on Toast',
+    dishIcon: 'dish_egg_toast',
+    orderLine: 'One Sunny Egg on Toast, please!',
+    praiseLine: 'Splendid breakfast! Best toast in town!',
+    cookVerb: 'Cook & Sizzle!',
+    cookShort: 'COOK',
+    vessel: 'frying_pan',
+    steps: [
+      { type: 'item', id: 'frying_pan' },
+      { type: 'item', id: 'butter' },
+      { type: 'item', id: 'eggs' },
+      { type: 'cook', verb: 'Cook & Sizzle!', short: 'COOK' },
+      { type: 'item', id: 'dinner_plate' },
+      { type: 'item', id: 'toast_bread' },
+    ],
+  },
+  {
+    id: 'tomato_pasta',
+    vipKey: 'critic_colette',
+    vipName: 'Critic Colette',
+    dishName: 'Cozy Tomato Pasta',
+    dishIcon: 'dish_tomato_pasta',
+    orderLine: 'Cozy Tomato Pasta, s\'il vous plait!',
+    praiseLine: 'Magnifique! Five golden stars in my notebook!',
+    cookVerb: 'Simmer Pasta!',
+    cookShort: 'SIMMER',
+    vessel: 'soup_pot',
+    steps: [
+      { type: 'item', id: 'soup_pot' },
+      { type: 'item', id: 'pasta' },
+      { type: 'item', id: 'tomato_sauce' },
+      { type: 'cook', verb: 'Simmer Pasta!', short: 'SIMMER' },
+      { type: 'item', id: 'soup_bowl' },
+      { type: 'item', id: 'cheese' },
+    ],
+  },
+  {
+    id: 'cheeseburger',
+    vipKey: 'sir_reginald',
+    vipName: 'Sir Reginald',
+    dishName: 'Royal Cheeseburger',
+    dishIcon: 'dish_cheeseburger',
+    orderLine: 'A Royal Cheeseburger, good chef!',
+    praiseLine: 'Huzzah! A burger fit for a castle!',
+    cookVerb: 'Grill Burger!',
+    cookShort: 'GRILL',
+    vessel: 'frying_pan',
+    steps: [
+      { type: 'item', id: 'frying_pan' },
+      { type: 'item', id: 'beef_patty' },
+      { type: 'item', id: 'cheese' },
+      { type: 'cook', verb: 'Grill Burger!', short: 'GRILL' },
+      { type: 'item', id: 'dinner_plate' },
+      { type: 'item', id: 'burger_bun' },
+      { type: 'item', id: 'lettuce_tomato' },
+    ],
+  },
+  {
+    id: 'berry_pancakes',
+    vipKey: 'pop_star_nova',
+    vipName: 'Pop Star Nova',
+    dishName: 'Golden Berry Pancakes',
+    dishIcon: 'dish_berry_pancakes',
+    orderLine: 'Berry Pancakes before my big show!',
+    praiseLine: 'Encore! These pancakes totally rock!',
+    cookVerb: 'Flip & Cook!',
+    cookShort: 'FLIP',
+    vessel: 'mixing_bowl',
+    steps: [
+      { type: 'item', id: 'mixing_bowl' },
+      { type: 'item', id: 'flour', group: 'batter' },
+      { type: 'item', id: 'milk',  group: 'batter' },
+      { type: 'item', id: 'eggs',  group: 'batter' },
+      { type: 'item', id: 'frying_pan' },
+      { type: 'cook', verb: 'Flip & Cook!', short: 'FLIP' },
+      { type: 'item', id: 'dessert_plate' },
+      { type: 'item', id: 'strawberries' },
+    ],
+  },
+  {
+    id: 'fish_chowder',
+    vipKey: 'prof_pumpernickel',
+    vipName: 'Prof. Pumpernickel',
+    dishName: 'Creamy Fish Chowder',
+    dishIcon: 'dish_fish_chowder',
+    orderLine: 'One Creamy Fish Chowder, please!',
+    praiseLine: 'Fascinating! Simply delicious chemistry!',
+    cookVerb: 'Simmer Chowder!',
+    cookShort: 'SIMMER',
+    vessel: 'soup_pot',
+    steps: [
+      { type: 'item', id: 'soup_pot' },
+      { type: 'item', id: 'butter' },
+      { type: 'item', id: 'fresh_fish' },
+      { type: 'item', id: 'milk' },
+      { type: 'item', id: 'herbs_spices' },
+      { type: 'cook', verb: 'Simmer Chowder!', short: 'SIMMER' },
+      { type: 'item', id: 'soup_bowl' },
+    ],
+  },
+  {
+    id: 'chocolate_tart',
+    vipKey: 'queen_clementine',
+    vipName: 'Queen Clementine',
+    dishName: 'Crown Chocolate Tart',
+    dishIcon: 'dish_chocolate_tart',
+    orderLine: 'Bring my royal Chocolate Tart!',
+    praiseLine: 'Royal perfection! You are Hungries\' Master Chef!',
+    cookVerb: 'Bake in Oven!',
+    cookShort: 'BAKE',
+    vessel: 'mixing_bowl',
+    steps: [
+      { type: 'item', id: 'mixing_bowl' },
+      { type: 'item', id: 'flour',     group: 'dough' },
+      { type: 'item', id: 'butter',    group: 'dough' },
+      { type: 'item', id: 'chocolate', group: 'dough' },
+      { type: 'cook', verb: 'Bake in Oven!', short: 'BAKE' },
+      { type: 'item', id: 'dessert_plate' },
+      { type: 'item', id: 'whipped_cream' },
+      { type: 'item', id: 'strawberries' },
+    ],
+  },
+];
+
+// ===========================================================================
+// WORLD GEOMETRY & NAVIGATION (384x224 pixel canvas)
+// ===========================================================================
+const W = 384, H = 224;
+const SOLID_RECTS = [
+  // Outer walls
+  { x0: 0, y0: 0, x1: 16, y1: 224 },
+  { x0: 372, y0: 0, x1: 384, y1: 224 },
+  { x0: 0, y0: 206, x1: 384, y1: 224 },
+  { x0: 0, y0: 0, x1: 196, y1: 36 },     // kitchen back wall
+  { x0: 196, y0: 0, x1: 384, y1: 50 },   // dining back wall
+  // Kitchen divider wall with wide open archway at y=138..202
+  { x0: 188, y0: 0, x1: 199, y1: 138 },
+  { x0: 188, y0: 202, x1: 199, y1: 224 },
+  // Kitchen stations
+  { x0: 22, y0: 22, x1: 98, y1: 68 },    // stove & prep
+  { x0: 118, y0: 20, x1: 182, y1: 68 },  // pantry
+  { x0: 108, y0: 94, x1: 164, y1: 140 }, // cupboards
+  { x0: 22, y0: 158, x1: 110, y1: 204 }, // fridges
+  // Dining obstacles
+  { x0: 268, y0: 62, x1: 308, y1: 156 }, // Green Counter
+  { x0: 226, y0: 110, x1: 250, y1: 134 },// VIP Customer feet area
+  { x0: 350, y0: 46, x1: 370, y1: 72 },  // top plant
+  { x0: 350, y0: 180, x1: 370, y1: 208 },// bottom plant
+];
+
+const STATIONS = [
+  { id: 'stove',     label: 'Stove & Prep',  rect: { x0: 20, y0: 20, x1: 100, y1: 70 },  ix: 60,  iy: 84,  badge: '#ed8068', lx: 60,  ly: 78 },
+  { id: 'pantry',    label: 'Pantry',        rect: { x0: 116, y0: 18, x1: 184, y1: 70 }, ix: 150, iy: 84,  badge: '#f0be46', lx: 150, ly: 78 },
+  { id: 'cupboards', label: 'Cupboards',     rect: { x0: 106, y0: 92, x1: 166, y1: 142 },ix: 136, iy: 156, badge: '#c98b5b', lx: 136, ly: 149 },
+  { id: 'fridges',   label: 'Fridges',       rect: { x0: 20, y0: 156, x1: 112, y1: 206 },ix: 66,  iy: 146, badge: '#91b0c4', lx: 66,  ly: 152 },
+  { id: 'counter',   label: 'Green Counter', rect: { x0: 266, y0: 60, x1: 310, y1: 158 },ix: 326, iy: 124, badge: '#88d47c', lx: 288, ly: 166 },
+];
+
+const PLAYER_RX = 7, PLAYER_RY = 4;
+function isBlocked(x, y) {
+  for (const r of SOLID_RECTS) {
+    if (x + PLAYER_RX > r.x0 && x - PLAYER_RX < r.x1 && y + PLAYER_RY > r.y0 && y - PLAYER_RY < r.y1) return true;
+  }
+  return false;
+}
+
+// 4px-cell BFS Navigation Grid (96 x 56) for effortless click-to-walk
+const NAV_SZ = 4;
+const NAV_W = W / NAV_SZ, NAV_H = H / NAV_SZ;
+const navBlocked = new Uint8Array(NAV_W * NAV_H);
+for (let gy = 0; gy < NAV_H; gy++) {
+  for (let gx = 0; gx < NAV_W; gx++) {
+    navBlocked[gy * NAV_W + gx] = isBlocked(gx * NAV_SZ + 2, gy * NAV_SZ + 2) ? 1 : 0;
+  }
+}
+
+function findNearestOpen(gx, gy) {
+  gx = Math.max(0, Math.min(NAV_W - 1, gx));
+  gy = Math.max(0, Math.min(NAV_H - 1, gy));
+  if (!navBlocked[gy * NAV_W + gx]) return [gx, gy];
+  for (let r = 1; r <= 12; r++) {
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        const nx = gx + dx, ny = gy + dy;
+        if (nx >= 0 && ny >= 0 && nx < NAV_W && ny < NAV_H && !navBlocked[ny * NAV_W + nx]) return [nx, ny];
+      }
+    }
+  }
+  return [gx, gy];
+}
+
+function bfsPath(sx, sy, tx, ty) {
+  const [sgx, sgy] = findNearestOpen(Math.floor(sx / NAV_SZ), Math.floor(sy / NAV_SZ));
+  const [tgx, tgy] = findNearestOpen(Math.floor(tx / NAV_SZ), Math.floor(ty / NAV_SZ));
+  const start = sgy * NAV_W + sgx;
+  const goal = tgy * NAV_W + tgx;
+  if (start === goal) return [{ x: tx, y: ty }];
+  const prev = new Int32Array(NAV_W * NAV_H).fill(-1);
+  const queue = new Int32Array(NAV_W * NAV_H);
+  let head = 0, tail = 0;
+  queue[tail++] = start;
+  prev[start] = start;
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+  while (head < tail) {
+    const cur = queue[head++];
+    if (cur === goal) break;
+    const cx = cur % NAV_W, cy = (cur - cx) / NAV_W;
+    for (const [dx, dy] of dirs) {
+      const nx = cx + dx, ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= NAV_W || ny >= NAV_H) continue;
+      const ni = ny * NAV_W + nx;
+      if (navBlocked[ni] || prev[ni] !== -1) continue;
+      prev[ni] = cur;
+      queue[tail++] = ni;
+    }
+  }
+  if (prev[goal] === -1) return [];
+  const raw = [];
+  let cur = goal;
+  while (cur !== start) {
+    const cx = cur % NAV_W, cy = (cur - cx) / NAV_W;
+    raw.push({ x: cx * NAV_SZ + 2, y: cy * NAV_SZ + 2 });
+    cur = prev[cur];
+  }
+  raw.reverse();
+  // Thin out path to every 2nd node for smooth gliding
+  const out = raw.filter((_, i) => i % 2 === 0 || i === raw.length - 1);
+  return out;
+}
+
+// ===========================================================================
+// WEB AUDIO SYNTH (zero external files)
+// ===========================================================================
+let audioCtx = null;
+function unlockAudio() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch {}
+}
+function playTone(freq, dur = 0.09, type = 'triangle', endFreq = freq, vol = 0.12, delay = 0) {
+  if (saveData.muted || !audioCtx || audioCtx.state !== 'running') return;
+  const t = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  if (endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t + dur);
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.linearRampToValueAtTime(vol, t + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start(t); osc.stop(t + dur + 0.01);
+}
+function playSizzle() {
+  if (saveData.muted || !audioCtx || audioCtx.state !== 'running') return;
+  const dur = 0.48;
+  const buf = audioCtx.createBuffer(1, Math.ceil(audioCtx.sampleRate * dur), audioCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const src = audioCtx.createBufferSource();
+  src.buffer = buf;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.value = 3400;
+  filter.Q.value = 1.4;
+  const gain = audioCtx.createGain();
+  const t = audioCtx.currentTime;
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.linearRampToValueAtTime(0.11, t + 0.05);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(filter).connect(gain).connect(audioCtx.destination);
+  src.start(t);
+}
+const sfx = {
+  step: () => playTone(160 + Math.random() * 25, 0.035, 'triangle', 95, 0.03),
+  open: () => playTone(380, 0.07, 'sine', 520, 0.08),
+  pick: () => { playTone(523, 0.08, 'triangle', 659, 0.11); playTone(784, 0.09, 'triangle', 784, 0.09, 0.05); },
+  putBack: () => playTone(440, 0.08, 'sine', 300, 0.08),
+  place: () => { playTone(480, 0.07, 'triangle', 620, 0.11); },
+  oops: () => { playTone(260, 0.11, 'sine', 210, 0.11); playTone(215, 0.14, 'sine', 180, 0.09, 0.09); },
+  cook: () => { playSizzle(); playTone(587, 0.12, 'triangle', 880, 0.09, 0.25); },
+  bell: () => { playTone(1046, 0.42, 'sine', 1046, 0.14); playTone(2093, 0.28, 'sine', 2093, 0.05); },
+  win: () => {
+    sfx.bell();
+    [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.22, 'triangle', f, 0.12, 0.12 + i * 0.09));
+  },
+};
+
+// ===========================================================================
+// PERSISTENCE (localStorage, disabled when #seed= or ?nosave=1)
+// ===========================================================================
+const SAVE_KEY = 'ellies-game:hungries:v1';
+const SKIP_SAVE = location.hash.includes('seed=') || location.search.includes('nosave=1');
+const defaultSave = () => ({ orderIdx: 0, stars: {}, encore: 0, muted: false });
+function loadSave() {
+  if (SKIP_SAVE) return defaultSave();
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    if (!raw || typeof raw !== 'object') return defaultSave();
+    return {
+      orderIdx: Math.max(0, Math.min(RECIPES.length - 1, Number(raw.orderIdx) || 0)),
+      stars: (raw.stars && typeof raw.stars === 'object') ? raw.stars : {},
+      encore: Number(raw.encore) || 0,
+      muted: !!raw.muted,
+    };
+  } catch { return defaultSave(); }
+}
+function persistSave() {
+  if (SKIP_SAVE) return;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch {}
+}
+let saveData = loadSave();
+
+// ===========================================================================
+// GAME STATE
+// ===========================================================================
+let mode = 'title';       // title | playing | drawer | stove | book | win | help
+let recipeIdx = saveData.orderIdx;
+let activeStation = null;
+let drawerCursor = 0;
+let tray = [];            // array of item ids (max 6)
+let completedSteps = [];  // array of step indices done on stove
+let mistakes = 0;
+let dishReady = false;
+let dishServed = false;
+let greetedVip = false;
+let activeReplay = false;
+let bellTimer = 0;
+let particles = [];
+let steamParticles = [];
+let cookAnimTimer = 0;
+let toastTimer = 0;
+let stepSoundTimer = 0;
+let animTime = 0;
+let hoverStation = null;
+
+// Chef Ellie actor
+const ellie = { x: 328, y: 124, facing: -1, path: [], targetStation: null, walkAnim: 0 };
+
+// Input state
+const held = new Set();
+
+// ===========================================================================
+// IMAGE PRELOADING (all embedded base64 PNGs)
+// ===========================================================================
+const imgs = { bg: null, ellie: {}, vips: {}, items: {} };
+function loadImg(src) {
+  const im = new Image();
+  im.src = src;
+  return im;
+}
+imgs.bg = loadImg(ATLAS.restaurant_bg);
+for (const [k, v] of Object.entries(ATLAS.chef_ellie)) imgs.ellie[k] = loadImg(v);
+for (const [k, v] of Object.entries(ATLAS.vips)) imgs.vips[k] = loadImg(v);
+for (const [k, v] of Object.entries(ATLAS.items)) imgs.items[k] = loadImg(v);
+
+// ===========================================================================
+// DOM REFERENCES & SCALING
+// ===========================================================================
+const $ = id => document.getElementById(id);
+const canvas = $('game');
+const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+function resizeCanvas() {
+  const hudH = $('hud').offsetHeight || 48;
+  const barH = $('bottom-bar').offsetHeight || 68;
+  const availW = Math.max(384, window.innerWidth - 36);
+  const availH = Math.max(224, window.innerHeight - hudH - barH - 34);
+  const intScale = Math.floor(Math.min(availW / W, availH / H));
+  const scale = intScale >= 2 ? Math.min(intScale, 4) : Math.max(1, Math.min(availW / W, availH / H));
+  canvas.style.width = `${Math.floor(W * scale)}px`;
+  canvas.style.height = `${Math.floor(H * scale)}px`;
+}
+window.addEventListener('resize', resizeCanvas);
+
+// ===========================================================================
+// RECIPE LOGIC & KID-FRIENDLY HINTS
+// ===========================================================================
+function currentRecipe() { return RECIPES[recipeIdx]; }
+
+function isStepDone(idx) { return completedSteps.includes(idx); }
+
+function getNextPendingIndices() {
+  const rec = currentRecipe();
+  const firstPending = rec.steps.findIndex((_, i) => !isStepDone(i));
+  if (firstPending === -1) return [];
+  const step = rec.steps[firstPending];
+  if (step.type === 'item' && step.group) {
+    return rec.steps
+      .map((s, i) => (s.type === 'item' && s.group === step.group && !isStepDone(i)) ? i : -1)
+      .filter(i => i !== -1);
+  }
+  return [firstPending];
+}
+
+function stepLabel(step) {
+  return step.type === 'cook' ? step.short : ITEMS[step.id].label;
+}
+
+function stationTitle(id) {
+  return { pantry: 'Pantry', cupboards: 'Cupboards', fridges: 'Fridges', stove: 'Stove & Prep Bench', counter: 'Green Counter' }[id] || id;
+}
+
+function getHintMessage() {
+  const rec = currentRecipe();
+  if (dishReady) return `Your ${rec.dishName} is ready! Walk to the Green Counter and press Space (or click it) to serve ${rec.vipName}!`;
+  const pending = getNextPendingIndices();
+  if (pending.length === 0) return `All done! Carry the dish to the Green Counter to serve ${rec.vipName}!`;
+  const step = rec.steps[pending[0]];
+  if (step.type === 'cook') {
+    return `Everything is ready! Open the Stove & Prep Bench and press "${step.verb}"!`;
+  }
+  const it = ITEMS[step.id];
+  if (tray.includes(step.id)) {
+    return `You already have the ${it.label} on your tray! Head to the Stove & Prep Bench to add it next!`;
+  }
+  return `Next step: grab ${it.label} from the ${stationTitle(it.station)}!`;
+}
+
+function explainOutOfOrderItem(itemId) {
+  const rec = currentRecipe();
+  const pending = getNextPendingIndices();
+  const expectedStep = rec.steps[pending[0]];
+  const clicked = ITEMS[itemId];
+  const reqIds = rec.steps.filter(s => s.type === 'item').map(s => s.id);
+  if (!reqIds.includes(itemId)) {
+    return `Hmm, ${rec.vipName} didn't ask for ${clicked.label} in their ${rec.dishName}! Click it on your tray outside the stove to put it back.`;
+  }
+  if (expectedStep.type === 'cook') {
+    return `Let's press "${expectedStep.verb}" on the stove before adding the ${clicked.label}!`;
+  }
+  const expItem = ITEMS[expectedStep.id];
+  if (expItem.kind === 'cookware') {
+    return `Oops! Place the ${expItem.label} from the Cupboards on the stove first so nothing spills!`;
+  }
+  if (expItem.kind === 'plate') {
+    return `Let's grab a ${expItem.label} from the Cupboards first to plate your dish!`;
+  }
+  return `Almost! Add ${expItem.label} before ${clicked.label} so it cooks in the right order!`;
+}
+
+// ===========================================================================
+// UI HELPERS
+// ===========================================================================
+function showToast(text, kind = 'good', duration = 3.4, speaker = 'ellie') {
+  const t = $('toast');
+  $('toast-text').textContent = text;
+  const img = $('toast-img');
+  if (speaker === 'vip') {
+    img.src = ATLAS.vips_ui[currentRecipe().vipKey];
+    img.style.width = '32px';
+    img.style.height = '48px';
+  } else {
+    img.src = kind === 'good' && dishReady ? ATLAS.chef_ellie_ui.cheer : ATLAS.chef_ellie_ui.idle;
+    img.style.width = '32px';
+    img.style.height = '44px';
+  }
+  t.className = `show ${kind}`;
+  toastTimer = duration;
+}
+
+function setStoveBubble(text, kind = 'good', kicker = 'Chef Ellie says') {
+  const b = $('stove-bubble');
+  b.className = `ellie-bubble ${kind}`;
+  $('stove-kicker').textContent = kicker;
+  $('stove-msg').textContent = text;
+  $('stove-ellie-img').src = (kind === 'good' && completedSteps.length > 0) ? ATLAS.chef_ellie_ui.cheer : ATLAS.chef_ellie_ui.idle;
+}
+
+function setOverlay(nextMode) {
+  mode = nextMode;
+  for (const id of ['title', 'drawer', 'stove', 'book', 'win', 'help']) {
+    $(`ov-${id}`).classList.toggle('show', id === nextMode);
+  }
+  if (nextMode === 'playing') {
+    held.clear();
+  }
+}
+
+function totalStars() {
+  return Object.values(saveData.stars).reduce((a, b) => a + b, 0);
+}
+
+function renderHud() {
+  const rec = currentRecipe();
+  const orderTag = saveData.encore > 0 && !activeReplay ? `Encore #${saveData.encore}` : `Order #${recipeIdx + 1}`;
+  $('hud-order').textContent = `${orderTag}: ${rec.vipName} — ${rec.dishName}`;
+  $('hud-stars').textContent = `★ ${totalStars()} / ${RECIPES.length * 3}`;
+  $('btn-mute').textContent = saveData.muted ? '[M] Muted' : '[M] Sound';
+  $('btn-undo').disabled = completedSteps.length === 0 || dishServed;
+
+  // Bottom recipe sequence strip
+  const nextIndices = getNextPendingIndices();
+  const seqWrap = $('seq-wrap');
+  seqWrap.innerHTML = '';
+  const lbl = document.createElement('span');
+  lbl.className = 'seq-lbl';
+  lbl.innerHTML = 'Recipe<br>Order';
+  seqWrap.appendChild(lbl);
+
+  rec.steps.forEach((step, idx) => {
+    if (idx > 0) {
+      const a = document.createElement('span');
+      a.className = 'seq-arr';
+      a.innerHTML = '&rsaquo;';
+      seqWrap.appendChild(a);
+    }
+    const done = isStepDone(idx);
+    const isNext = nextIndices.includes(idx);
+    const el = document.createElement('div');
+    el.className = 'seq-slot' + (step.type === 'cook' ? ' cook' : '') + (done ? ' done' : '') + (isNext ? ' next' : '');
+    if (step.type === 'cook') {
+      el.innerHTML = `<b>${step.short}</b><span>Stove</span>`;
+    } else {
+      const im = document.createElement('img');
+      im.className = 'px';
+      im.src = ATLAS.items_ui[step.id];
+      im.alt = ITEMS[step.id].label;
+      el.appendChild(im);
+      const sp = document.createElement('span');
+      sp.textContent = ITEMS[step.id].short;
+      el.appendChild(sp);
+    }
+    if (done) {
+      const ck = document.createElement('span');
+      ck.className = 'check';
+      ck.textContent = '✓';
+      el.appendChild(ck);
+    }
+    seqWrap.appendChild(el);
+  });
+
+  // Tray slots (6)
+  $('tray-title').textContent = `Chef Ellie's Tray (${tray.length} / 6)`;
+  const ts = $('tray-slots');
+  ts.innerHTML = '';
+  for (let i = 0; i < 6; i++) {
+    const id = tray[i];
+    const btn = document.createElement('button');
+    btn.className = 'tray-slot' + (id ? ' filled' : '');
+    btn.type = 'button';
+    const num = document.createElement('span');
+    num.className = 'slot-num';
+    num.textContent = String(i + 1);
+    btn.appendChild(num);
+    if (id) {
+      const im = document.createElement('img');
+      im.className = 'px';
+      im.src = ATLAS.items_ui[id];
+      im.alt = ITEMS[id].label;
+      btn.title = `${ITEMS[id].label} — click to put back on shelf`;
+      btn.appendChild(im);
+      btn.onclick = () => {
+        if (mode !== 'playing') return;
+        tray.splice(i, 1);
+        sfx.putBack();
+        showToast(`Put ${ITEMS[id].label} back in the ${stationTitle(ITEMS[id].station)}.`, 'good', 2.2);
+        renderHud();
+      };
+    }
+    ts.appendChild(btn);
+  }
+}
+
+// ===========================================================================
+// STATION INTERACTIONS (Shelf Drawers, Stove, Green Counter)
+// ===========================================================================
+function openStation(stationId) {
+  unlockAudio();
+  if (stationId === 'counter') {
+    if (dishReady && !dishServed) {
+      serveDish();
+    } else if (!greetedVip) {
+      greetedVip = true;
+      sfx.bell();
+      const rec = currentRecipe();
+      showToast(`${rec.vipName}: "${rec.orderLine}" Start in the Kitchen!`, 'hint', 4.2, 'vip');
+    } else {
+      const rec = currentRecipe();
+      showToast(`${rec.vipName} is waiting for ${rec.dishName}! ${getHintMessage()}`, 'hint', 4.0, 'vip');
+    }
+    return;
+  }
+  if (stationId === 'stove') {
+    if (dishReady) {
+      showToast(`Your ${currentRecipe().dishName} is ready! Carry it to the Green Counter!`, 'good', 3.5);
+      return;
+    }
+    activeStation = 'stove';
+    sfx.open();
+    setOverlay('stove');
+    setStoveBubble(getHintMessage(), 'good', 'Stove & Prep Bench');
+    renderStove();
+    return;
+  }
+  // Shelf drawers: pantry, cupboards, fridges
+  activeStation = stationId;
+  drawerCursor = 0;
+  sfx.open();
+  setOverlay('drawer');
+  renderDrawer();
+}
+
+function renderDrawer() {
+  const id = activeStation;
+  const modal = $('drawer-modal');
+  modal.className = `modal ${id}`;
+  $('drawer-bg').className = `shelf-bg ${id}`;
+  const titles = {
+    cupboards: ['Cupboards — Cookware & Plates', 'Grab pots, pans, mixing bowls, and serving plates!'],
+    fridges:   ['Fridges — Cold & Fresh Ingredients', 'Grab fresh ingredients for your VIP order!'],
+    pantry:    ['Pantry — Dry Goods, Bread & Sauces', 'Grab dry goods, sauces, spices, and chocolate!'],
+  };
+  $('drawer-title').textContent = titles[id][0];
+  $('drawer-sub').textContent = titles[id][1];
+  $('drawer-tray-status').textContent = `Tray: ${tray.length} / 6 items`;
+
+  const grid = $('drawer-grid');
+  grid.innerHTML = '';
+  const list = STATION_SHELVES[id];
+  list.forEach((itemId, idx) => {
+    const inTray = tray.includes(itemId);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'shelf-item' + (inTray ? ' in-tray' : '') + (idx === drawerCursor ? ' cursor' : '');
+    if (inTray) {
+      const b = document.createElement('span');
+      b.className = 'badge';
+      b.textContent = 'IN TRAY';
+      btn.appendChild(b);
+    }
+    const im = document.createElement('img');
+    im.className = 'px';
+    im.src = ATLAS.items_ui[itemId];
+    im.alt = ITEMS[itemId].label;
+    btn.appendChild(im);
+    const nm = document.createElement('span');
+    nm.className = 'nm';
+    nm.textContent = ITEMS[itemId].label;
+    btn.appendChild(nm);
+    btn.onclick = () => {
+      drawerCursor = idx;
+      toggleShelfItem(itemId);
+    };
+    grid.appendChild(btn);
+  });
+}
+
+function toggleShelfItem(itemId) {
+  const pos = tray.indexOf(itemId);
+  if (pos !== -1) {
+    tray.splice(pos, 1);
+    sfx.putBack();
+    showToast(`Put ${ITEMS[itemId].label} back.`, 'good', 1.8);
+  } else if (tray.length >= 6) {
+    sfx.oops();
+    showToast("Tray is full (6 items)! Drop something at the Stove or click a tray item to put it back.", 'warn', 3.4);
+  } else {
+    tray.push(itemId);
+    sfx.pick();
+  }
+  renderDrawer();
+  renderHud();
+}
+
+function renderStove() {
+  const rec = currentRecipe();
+  $('stove-title').textContent = `Stove & Prep Bench — ${rec.dishName}`;
+  $('stove-sub').textContent = `For ${rec.vipName} • Add cookware, ingredients, cook, and plate in order!`;
+
+  const nextIndices = getNextPendingIndices();
+  const nextIsCook = nextIndices.length === 1 && rec.steps[nextIndices[0]].type === 'cook';
+  const cookBtn = $('btn-cook');
+  cookBtn.textContent = `🔥 ${rec.cookVerb}`;
+  cookBtn.className = 'btn-cook' + (nextIsCook ? ' ready' : '');
+
+  // Sequence strip
+  const seq = $('stove-seq');
+  seq.innerHTML = '';
+  rec.steps.forEach((step, idx) => {
+    if (idx > 0) {
+      const a = document.createElement('span');
+      a.className = 'seq-arr';
+      a.innerHTML = '&rsaquo;';
+      seq.appendChild(a);
+    }
+    const done = isStepDone(idx);
+    const now = nextIndices.includes(idx);
+    const el = document.createElement('div');
+    el.className = 'st-slot' + (step.type === 'cook' ? ' cook' : '') + (done ? ' done' : '') + (now ? ' now' : '');
+    if (step.type === 'cook') {
+      el.innerHTML = `<b>${step.short}</b><span>${done ? '✓ Done!' : 'Stove'}</span>`;
+    } else {
+      const im = document.createElement('img');
+      im.className = 'px';
+      im.src = ATLAS.items_ui[step.id];
+      im.alt = ITEMS[step.id].label;
+      el.appendChild(im);
+      const sp = document.createElement('span');
+      sp.textContent = done ? `✓ ${ITEMS[step.id].label}` : ITEMS[step.id].label;
+      el.appendChild(sp);
+    }
+    seq.appendChild(el);
+  });
+
+  // Tray buttons inside stove modal
+  const st = $('stove-tray');
+  st.innerHTML = '';
+  for (let i = 0; i < 6; i++) {
+    const itemId = tray[i];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    if (!itemId) {
+      btn.className = 'st-pick empty';
+      btn.textContent = `${i + 1}`;
+    } else {
+      btn.className = 'st-pick';
+      btn.innerHTML = `<span class="knum">${i + 1}</span>`;
+      const im = document.createElement('img');
+      im.className = 'px';
+      im.src = ATLAS.items_ui[itemId];
+      im.alt = ITEMS[itemId].label;
+      btn.appendChild(im);
+      const sp = document.createElement('span');
+      sp.textContent = ITEMS[itemId].label;
+      btn.appendChild(sp);
+      btn.onclick = () => tryAddItemAtStove(i);
+    }
+    st.appendChild(btn);
+  }
+  $('btn-stove-undo').disabled = completedSteps.length === 0;
+}
+
+function tryAddItemAtStove(trayIndex) {
+  const itemId = tray[trayIndex];
+  if (!itemId) return;
+  const rec = currentRecipe();
+  const pending = getNextPendingIndices();
+  const matchIdx = pending.find(i => rec.steps[i].type === 'item' && rec.steps[i].id === itemId);
+
+  if (matchIdx !== undefined) {
+    completedSteps.push(matchIdx);
+    tray.splice(trayIndex, 1);
+    sfx.place();
+    spawnBurst(60, 44, '#fae588', 6);
+    if (completedSteps.length === rec.steps.length) {
+      finishDishReady();
+    } else {
+      setStoveBubble(`Awesome! Added ${ITEMS[itemId].label}! ${getHintMessage()}`, 'good', 'Great job!');
+      renderStove();
+      renderHud();
+    }
+  } else {
+    mistakes++;
+    sfx.oops();
+    setStoveBubble(explainOutOfOrderItem(itemId), 'warn', 'Almost! Friendly Hint');
+  }
+}
+
+function tryCookAtStove() {
+  const rec = currentRecipe();
+  const pending = getNextPendingIndices();
+  const cookIdx = pending.find(i => rec.steps[i].type === 'cook');
+  if (cookIdx !== undefined) {
+    completedSteps.push(cookIdx);
+    cookAnimTimer = 1.6;
+    sfx.cook();
+    spawnBurst(36, 40, '#f0be46', 10);
+    setStoveBubble(`Sizzle sizzle! ${rec.dishName} is cooked to perfection! ${getHintMessage()}`, 'good', 'Smells delicious!');
+    renderStove();
+    renderHud();
+  } else {
+    mistakes++;
+    sfx.oops();
+    const exp = rec.steps[pending[0]];
+    if (exp && exp.type === 'item') {
+      setStoveBubble(`Wait a second! Add ${ITEMS[exp.id].label} before turning on the burner!`, 'warn', 'Not ready to cook yet');
+    } else {
+      setStoveBubble('Already cooked! Time to finish plating!', 'hint', 'Chef Ellie says');
+    }
+  }
+}
+
+function undoLastStoveStep() {
+  if (completedSteps.length === 0 || dishServed) return;
+  const lastIdx = completedSteps.pop();
+  const step = currentRecipe().steps[lastIdx];
+  if (step.type === 'item' && !tray.includes(step.id)) {
+    tray.push(step.id);
+  }
+  dishReady = false;
+  sfx.putBack();
+  const msg = step.type === 'cook'
+    ? 'Undid cooking step — add anything else you need!'
+    : `Moved ${ITEMS[step.id].label} back to your tray!`;
+  if (mode === 'stove') {
+    setStoveBubble(msg, 'hint', 'Undone');
+    renderStove();
+  } else {
+    showToast(msg, 'hint', 2.4);
+  }
+  renderHud();
+}
+
+function finishDishReady() {
+  dishReady = true;
+  sfx.bell();
+  setOverlay('playing');
+  renderHud();
+  showToast(`Your ${currentRecipe().dishName} is ready! Walk to the Green Counter to serve ${currentRecipe().vipName}!`, 'good', 5.0);
+}
+
+function serveDish() {
+  const rec = currentRecipe();
+  dishServed = true;
+  bellTimer = 1.8;
+  ellie.facing = -1;
+  sfx.win();
+  spawnBurst(288, 96, '#fae588', 18);
+  spawnBurst(238, 96, '#88d47c', 12);
+  spawnBurst(328, 96, '#ed8068', 12);
+
+  const earned = mistakes <= 1 ? 3 : 2;
+  saveData.stars[rec.id] = Math.max(saveData.stars[rec.id] || 0, earned);
+  const allDoneBefore = RECIPES.every(r => (saveData.stars[r.id] || 0) > 0);
+  if (!activeReplay && recipeIdx === RECIPES.length - 1 && allDoneBefore) {
+    saveData.encore = (saveData.encore || 0) + 1;
+  }
+  persistSave();
+  renderHud();
+
+  $('win-title').textContent = (allDoneBefore && !activeReplay && recipeIdx === RECIPES.length - 1)
+    ? 'Grand Master Chef!'
+    : `${rec.dishName} Served!`;
+  $('win-stars').textContent = earned === 3 ? '★★★' : '★★☆';
+  $('win-msg').textContent = `${rec.vipName}: "${rec.praiseLine}"` +
+    (mistakes === 0 ? ' (Perfect order — zero mix-ups!)' : '');
+  $('win-cast').innerHTML =
+    `<img class="px" src="${ATLAS.vips_ui[rec.vipKey]}" width="64" height="96" alt="${rec.vipName}">` +
+    `<img class="px" src="${ATLAS.items_ui[rec.dishIcon]}" width="48" height="48" alt="${rec.dishName}">` +
+    `<img class="px" src="${ATLAS.chef_ellie_ui.cheer}" width="64" height="88" alt="Chef Ellie cheering">`;
+  $('btn-next-order').textContent = (activeReplay ? 'Continue Orders!' : (recipeIdx === RECIPES.length - 1 ? 'Start Encore VIP Mode!' : 'Next VIP Guest!'));
+  setOverlay('win');
+}
+
+function startOrder(idx, isReplay = false) {
+  recipeIdx = idx;
+  activeReplay = isReplay;
+  if (!isReplay) {
+    saveData.orderIdx = idx;
+    persistSave();
+  }
+  tray = [];
+  completedSteps = [];
+  mistakes = 0;
+  dishReady = false;
+  dishServed = false;
+  greetedVip = false;
+  bellTimer = 0;
+  cookAnimTimer = 0;
+  ellie.x = 328; ellie.y = 124; ellie.facing = -1; ellie.path = []; ellie.targetStation = null;
+  setOverlay('playing');
+  renderHud();
+  const rec = currentRecipe();
+  showToast(`${rec.vipName}: "${rec.orderLine}"`, 'hint', 4.5, 'vip');
+}
+
+function openCookbook() {
+  sfx.open();
+  const grid = $('cb-grid');
+  grid.innerHTML = '';
+  const unlockedCount = RECIPES.filter(r => (saveData.stars[r.id] || 0) > 0).length;
+  $('book-sub').textContent = `${unlockedCount} / ${RECIPES.length} recipes unlocked • ★ ${totalStars()} / ${RECIPES.length * 3} stars`;
+
+  RECIPES.forEach((rec, idx) => {
+    const st = saveData.stars[rec.id] || 0;
+    const card = document.createElement('div');
+    card.className = 'cb-card' + (st > 0 ? ' unlocked' : ' locked');
+    card.innerHTML = `<img class="px dish" src="${ATLAS.items_ui[rec.dishIcon]}" alt="${rec.dishName}">` +
+      `<div class="cb-info"><div class="cb-title">${st > 0 ? rec.dishName : 'Locked Recipe'}</div>` +
+      `<div class="cb-vip">#${idx + 1} ${rec.vipName}</div>` +
+      `<div class="cb-stars">${st > 0 ? '★'.repeat(st) + '☆'.repeat(3 - st) : '☆☆☆'}</div></div>`;
+    if (st > 0) {
+      const b = document.createElement('button');
+      b.className = 'cb-play';
+      b.textContent = 'Cook!';
+      b.onclick = () => startOrder(idx, true);
+      card.appendChild(b);
+    }
+    grid.appendChild(card);
+  });
+  setOverlay('book');
+}
+
+// ===========================================================================
+// PARTICLES
+// ===========================================================================
+function spawnBurst(x, y, color, count = 10) {
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 18 + Math.random() * 44;
+    particles.push({
+      x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 16,
+      life: 0.45 + Math.random() * 0.45, maxLife: 0.9, color, sz: Math.random() > 0.5 ? 3 : 2,
+    });
+  }
+}
+
+// ===========================================================================
+// INPUT: KEYBOARD + MOUSE CLICK-TO-WALK
+// ===========================================================================
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
+  unlockAudio();
+
+  if (mode === 'title') {
+    if (k === 'enter' || k === ' ') {
+      startOrder(saveData.orderIdx, false);
+    }
+    return;
+  }
+  if (k === 'escape') {
+    if (['drawer', 'stove', 'book', 'help'].includes(mode)) setOverlay('playing');
+    return;
+  }
+  if (k === 'm') {
+    saveData.muted = !saveData.muted;
+    persistSave();
+    renderHud();
+    return;
+  }
+  if (mode === 'drawer') {
+    const list = STATION_SHELVES[activeStation];
+    const cols = 4;
+    if (k === 'arrowright' || k === 'd') { drawerCursor = (drawerCursor + 1) % list.length; renderDrawer(); }
+    else if (k === 'arrowleft' || k === 'a') { drawerCursor = (drawerCursor - 1 + list.length) % list.length; renderDrawer(); }
+    else if (k === 'arrowdown' || k === 's') { drawerCursor = Math.min(list.length - 1, drawerCursor + cols); renderDrawer(); }
+    else if (k === 'arrowup' || k === 'w') { drawerCursor = Math.max(0, drawerCursor - cols); renderDrawer(); }
+    else if (k === 'enter' || k === ' ') { toggleShelfItem(list[drawerCursor]); }
+    return;
+  }
+  if (mode === 'stove') {
+    if (k >= '1' && k <= '6') { tryAddItemAtStove(Number(k) - 1); }
+    else if (k === ' ' || k === 'enter') { tryCookAtStove(); }
+    else if (k === 'z' || k === 'backspace') { undoLastStoveStep(); }
+    else if (k === 'h') { sfx.open(); setStoveBubble(getHintMessage(), 'hint', 'Friendly Hint'); }
+    return;
+  }
+  if (mode === 'win') {
+    if (k === 'enter' || k === ' ') advanceAfterWin();
+    return;
+  }
+  if (mode === 'book' || mode === 'help') return;
+
+  // Playing mode
+  held.add(k);
+  if (k === ' ' || k === 'enter') {
+    const near = getNearestStation(30);
+    if (near) openStation(near.id);
+  } else if (k === 'h') {
+    sfx.open();
+    showToast(getHintMessage(), 'hint', 4.4);
+  } else if (k === 'z') {
+    undoLastStoveStep();
+  } else if (k === 'c') {
+    openCookbook();
+  } else if (k === '?' || k === '/') {
+    setOverlay('help');
+  }
+});
+
+window.addEventListener('keyup', e => held.delete(e.key.toLowerCase()));
+window.addEventListener('blur', () => held.clear());
+
+function canvasCoords(e) {
+  const r = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - r.left) * (W / r.width),
+    y: (e.clientY - r.top) * (H / r.height),
+  };
+}
+
+function hitStation(x, y) {
+  for (const st of STATIONS) {
+    if (x >= st.rect.x0 && x <= st.rect.x1 && y >= st.rect.y0 && y <= st.rect.y1) return st;
+  }
+  // Clicking the VIP guest also routes to the Green Counter!
+  if (x >= 218 && x <= 258 && y >= 78 && y <= 136) return STATIONS[4];
+  return null;
+}
+
+function getNearestStation(maxDist = 30) {
+  let best = null, bestD = maxDist;
+  for (const st of STATIONS) {
+    const d = Math.hypot(ellie.x - st.ix, ellie.y - st.iy);
+    if (d < bestD) { bestD = d; best = st; }
+  }
+  return best;
+}
+
+canvas.addEventListener('pointermove', e => {
+  if (mode !== 'playing') { hoverStation = null; return; }
+  const { x, y } = canvasCoords(e);
+  hoverStation = hitStation(x, y);
+});
+
+canvas.addEventListener('pointerdown', e => {
+  if (mode !== 'playing') return;
+  unlockAudio();
+  const { x, y } = canvasCoords(e);
+  const st = hitStation(x, y);
+  if (st) {
+    if (Math.hypot(ellie.x - st.ix, ellie.y - st.iy) <= 18) {
+      openStation(st.id);
+    } else {
+      ellie.path = bfsPath(ellie.x, ellie.y, st.ix, st.iy);
+      ellie.targetStation = st.id;
+    }
+  } else {
+    ellie.path = bfsPath(ellie.x, ellie.y, x, y);
+    ellie.targetStation = null;
+  }
+});
+
+// Wire DOM Buttons
+function advanceAfterWin() {
+  if (activeReplay) {
+    startOrder(saveData.orderIdx, false);
+  } else {
+    const nextIdx = (recipeIdx + 1) % RECIPES.length;
+    startOrder(nextIdx, false);
+  }
+}
+$('btn-start').onclick = () => { unlockAudio(); startOrder(saveData.orderIdx, false); };
+$('btn-title-book').onclick = () => { unlockAudio(); openCookbook(); };
+$('btn-title-reset').onclick = () => {
+  saveData = defaultSave();
+  persistSave();
+  startOrder(0, false);
+};
+$('btn-book').onclick = () => mode === 'book' ? setOverlay('playing') : openCookbook();
+$('btn-hint').onclick = () => {
+  unlockAudio(); sfx.open();
+  if (mode === 'stove') setStoveBubble(getHintMessage(), 'hint', 'Friendly Hint');
+  else showToast(getHintMessage(), 'hint', 4.4);
+};
+$('btn-undo').onclick = () => undoLastStoveStep();
+$('btn-mute').onclick = () => { unlockAudio(); saveData.muted = !saveData.muted; persistSave(); renderHud(); };
+$('btn-help').onclick = () => setOverlay(mode === 'help' ? 'playing' : 'help');
+$('drawer-close').onclick = () => setOverlay('playing');
+$('stove-close').onclick = () => setOverlay('playing');
+$('book-close').onclick = () => setOverlay('playing');
+$('help-close').onclick = () => setOverlay('playing');
+$('btn-cook').onclick = () => tryCookAtStove();
+$('btn-stove-undo').onclick = () => undoLastStoveStep();
+$('btn-stove-hint').onclick = () => { sfx.open(); setStoveBubble(getHintMessage(), 'hint', 'Friendly Hint'); };
+$('btn-next-order').onclick = () => advanceAfterWin();
+$('btn-win-book').onclick = () => openCookbook();
+$('btn-book-reset').onclick = () => {
+  saveData = defaultSave();
+  persistSave();
+  renderHud();
+  openCookbook();
+};
+
+// Populate Title Screen with nicer Chef Ellie & current VIP
+function initTitleScreen() {
+  $('title-cast').innerHTML =
+    `<img class="px" src="${ATLAS.vips_ui.mayor_barnaby}" width="64" height="96" alt="Mayor Barnaby">` +
+    `<img class="px" src="${ATLAS.chef_ellie_ui.idle}" width="96" height="132" alt="Chef Ellie">` +
+    `<img class="px" src="${ATLAS.chef_ellie_ui.cheer}" width="96" height="132" alt="Chef Ellie cheering">` +
+    `<img class="px" src="${ATLAS.vips_ui.queen_clementine}" width="64" height="96" alt="Queen Clementine">`;
+  const hasProgress = totalStars() > 0 || saveData.orderIdx > 0;
+  $('btn-start').textContent = hasProgress ? `Continue Order #${saveData.orderIdx + 1}` : 'Play Hungries!';
+  $('btn-title-reset').hidden = !hasProgress;
+}
+
+// ===========================================================================
+// UPDATE & RENDER LOOP
+// ===========================================================================
+function update(dt) {
+  animTime += dt;
+  if (toastTimer > 0) {
+    toastTimer -= dt;
+    if (toastTimer <= 0) $('toast').classList.remove('show');
+  }
+  if (bellTimer > 0) bellTimer -= dt;
+  if (cookAnimTimer > 0) cookAnimTimer -= dt;
+
+  // Ambient steam when dish cooked or ready
+  const rec = currentRecipe();
+  const cookDone = rec.steps.some((s, i) => s.type === 'cook' && isStepDone(i));
+  if ((cookDone || cookAnimTimer > 0) && !dishReady && Math.random() < dt * 7) {
+    steamParticles.push({ x: 35 + (Math.random() - 0.5) * 6, y: 34, vy: -12 - Math.random() * 8, life: 0.9 });
+  }
+  if (dishServed && Math.random() < dt * 4) {
+    steamParticles.push({ x: 288 + (Math.random() - 0.5) * 8, y: 98, vy: -10 - Math.random() * 6, life: 0.9 });
+  }
+
+  for (const p of steamParticles) { p.y += p.vy * dt; p.life -= dt; }
+  steamParticles = steamParticles.filter(p => p.life > 0);
+  for (const p of particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 80 * dt; p.life -= dt; }
+  particles = particles.filter(p => p.life > 0);
+
+  if (mode !== 'playing') return;
+
+  // Player Movement (Keyboard overrides click-to-walk)
+  let dx = (held.has('arrowright') || held.has('d') ? 1 : 0) - (held.has('arrowleft') || held.has('a') ? 1 : 0);
+  let dy = (held.has('arrowdown') || held.has('s') ? 1 : 0) - (held.has('arrowup') || held.has('w') ? 1 : 0);
+  let moving = false;
+  const SPEED = 96;
+
+  if (dx !== 0 || dy !== 0) {
+    ellie.path = []; ellie.targetStation = null;
+    const len = Math.hypot(dx, dy);
+    dx = (dx / len) * SPEED * dt;
+    dy = (dy / len) * SPEED * dt;
+    if (!isBlocked(ellie.x + dx, ellie.y)) ellie.x += dx;
+    if (!isBlocked(ellie.x, ellie.y + dy)) ellie.y += dy;
+    if (dx !== 0) ellie.facing = dx > 0 ? 1 : -1;
+    moving = true;
+  } else if (ellie.path.length > 0) {
+    const tgt = ellie.path[0];
+    const pdx = tgt.x - ellie.x, pdy = tgt.y - ellie.y;
+    const dist = Math.hypot(pdx, pdy);
+    const step = SPEED * dt;
+    if (dist <= step + 0.5) {
+      ellie.x = tgt.x; ellie.y = tgt.y;
+      ellie.path.shift();
+    } else {
+      ellie.x += (pdx / dist) * step;
+      ellie.y += (pdy / dist) * step;
+      if (Math.abs(pdx) > 0.3) ellie.facing = pdx > 0 ? 1 : -1;
+    }
+    moving = true;
+    if (ellie.path.length === 0 && ellie.targetStation) {
+      const targetId = ellie.targetStation;
+      ellie.targetStation = null;
+      openStation(targetId);
+    }
+  }
+
+  if (moving) {
+    ellie.walkAnim += dt * 9;
+    stepSoundTimer -= dt;
+    if (stepSoundTimer <= 0) { sfx.step(); stepSoundTimer = 0.24; }
+  } else {
+    ellie.walkAnim = 0;
+  }
+}
+
+function drawBadge(text, cx, cy, borderColor = '#f7f3e8') {
+  ctx.font = 'bold 8px monospace';
+  const w = Math.ceil(ctx.measureText(text).width) + 8;
+  const x = Math.round(cx - w / 2);
+  const y = Math.round(cy - 6);
+  ctx.fillStyle = '#1a1c2c';
+  ctx.fillRect(x, y, w, 12);
+  ctx.strokeStyle = borderColor;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x + 0.5, y + 0.5, w - 1, 11);
+  ctx.fillStyle = '#f7f3e8';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, Math.round(cx), y + 6.5);
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  if (imgs.bg.complete) ctx.drawImage(imgs.bg, 0, 0);
+
+  const rec = currentRecipe();
+
+  // Golden breadcrumb dots for active click-to-walk path
+  if (ellie.path.length > 0) {
+    for (let i = 0; i < ellie.path.length; i += 2) {
+      const p = ellie.path[i];
+      ctx.fillStyle = '#1a1c2c';
+      ctx.fillRect(Math.round(p.x) - 2, Math.round(p.y) - 2, 4, 4);
+      ctx.fillStyle = '#fae588';
+      ctx.fillRect(Math.round(p.x) - 1, Math.round(p.y) - 1, 2, 2);
+    }
+  }
+
+  // Highlight station that holds next step (subtle golden beacon)
+  let beaconStation = null;
+  if (mode === 'playing') {
+    if (dishReady) beaconStation = 'counter';
+    else {
+      const next = getNextPendingIndices();
+      if (next.length > 0) {
+        const s = rec.steps[next[0]];
+        beaconStation = s.type === 'cook' ? 'stove' : (tray.includes(s.id) ? 'stove' : ITEMS[s.id].station);
+      }
+    }
+  }
+
+  // Station highlights (hover or nearby)
+  const near = mode === 'playing' ? getNearestStation(30) : null;
+  for (const st of STATIONS) {
+    const isHi = (hoverStation && hoverStation.id === st.id) || (near && near.id === st.id);
+    const isBeacon = st.id === beaconStation;
+    if (isHi) {
+      ctx.strokeStyle = '#fae588';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(st.rect.x0 + 1, st.rect.y0 + 1, st.rect.x1 - st.rect.x0 - 2, st.rect.y1 - st.rect.y0 - 2);
+    } else if (isBeacon && Math.sin(animTime * 5) > 0) {
+      ctx.strokeStyle = 'rgba(240, 190, 70, 0.72)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(st.rect.x0 + 1.5, st.rect.y0 + 1.5, st.rect.x1 - st.rect.x0 - 3, st.rect.y1 - st.rect.y0 - 3);
+    }
+  }
+
+  // Dynamic vessel & glowing burner on the Stove!
+  const cookDone = rec.steps.some((s, i) => s.type === 'cook' && isStepDone(i));
+  const hasAnyStep = completedSteps.length > 0;
+  if (hasAnyStep && !dishReady) {
+    if (cookDone || cookAnimTimer > 0) {
+      ctx.fillStyle = Math.sin(animTime * 14) > 0 ? '#cf4e41' : '#f0be46';
+      ctx.fillRect(28, 36, 14, 14);
+      ctx.fillStyle = '#fae588';
+      ctx.fillRect(31, 39, 8, 8);
+    }
+    const vesselImg = imgs.items[rec.vessel];
+    if (vesselImg && vesselImg.complete) ctx.drawImage(vesselImg, 23, 30);
+  }
+
+  // Finished dish on Green Counter after serving!
+  if (dishServed) {
+    const di = imgs.items[rec.dishIcon];
+    if (di && di.complete) ctx.drawImage(di, 276, 96);
+  }
+
+  // Ringing lines around service bell
+  if (bellTimer > 0 && Math.sin(animTime * 22) > -0.2) {
+    ctx.fillStyle = '#fae588';
+    ctx.fillRect(277, 69, 3, 2);
+    ctx.fillRect(296, 69, 3, 2);
+    ctx.fillRect(287, 67, 2, 3);
+  }
+
+  // Y-sorted characters (VIP Customer & Chef Ellie)
+  const vipFeetY = 129;
+  const drawVip = () => {
+    const vipBob = dishServed ? -Math.abs(Math.round(Math.sin(animTime * 8) * 3)) : (Math.sin(animTime * 2.5) > 0.7 ? -1 : 0);
+    ctx.fillStyle = '#4a254d';
+    ctx.beginPath(); ctx.ellipse(238, 130, 12, 3, 0, 0, Math.PI * 2); ctx.fill();
+    const vim = imgs.vips[rec.vipKey];
+    if (vim && vim.complete) ctx.drawImage(vim, 222, 82 + vipBob);
+  };
+
+  const drawEllie = () => {
+    // Ground contact shadow
+    ctx.fillStyle = ellie.x < 192 ? '#b8b0a8' : (ellie.y >= 86 && ellie.y <= 148 && ellie.x >= 206 && ellie.x <= 366 ? '#4a254d' : '#3d221f');
+    ctx.beginPath(); ctx.ellipse(Math.round(ellie.x), Math.round(ellie.y) + 1, 9, 3, 0, 0, Math.PI * 2); ctx.fill();
+
+    let fName = 'idle_0';
+    if (dishServed) fName = 'cheer_0';
+    else if (dishReady) fName = ellie.walkAnim > 0 ? (Math.floor(ellie.walkAnim) % 2 === 0 ? 'carry_0' : 'carry_1') : 'carry_0';
+    else if (ellie.walkAnim > 0) fName = ['walk_0','walk_1','walk_2','walk_3'][Math.floor(ellie.walkAnim) % 4];
+    else fName = Math.floor(animTime * 2) % 2 === 0 ? 'idle_0' : 'idle_1';
+
+    const im = imgs.ellie[fName];
+    const ex = Math.round(ellie.x - 16);
+    const ey = Math.round(ellie.y - 42);
+    if (im && im.complete) {
+      ctx.save();
+      if (ellie.facing < 0) {
+        ctx.translate(Math.round(ellie.x) * 2, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(im, ex, ey);
+      ctx.restore();
+    }
+    // Render carried finished dish cleanly on Ellie's silver tray!
+    if (dishReady && !dishServed) {
+      const di = imgs.items[rec.dishIcon];
+      if (di && di.complete) ctx.drawImage(di, Math.round(ellie.x - 12), Math.round(ellie.y - 31));
+    }
+  };
+
+  if (ellie.y < vipFeetY) { drawEllie(); drawVip(); }
+  else { drawVip(); drawEllie(); }
+
+  // Steam & Sparkle particles
+  for (const p of steamParticles) {
+    ctx.fillStyle = p.life > 0.45 ? '#f7f3e8' : '#c9e0ea';
+    ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 2);
+  }
+  for (const p of particles) {
+    ctx.fillStyle = p.color;
+    ctx.fillRect(Math.round(p.x), Math.round(p.y), p.sz, p.sz);
+  }
+
+  // Crisp subtle station tags so every room matches Ellie's layout at a glance
+  drawBadge('KITCHEN', 34, 16, '#ed8068');
+  drawBadge('STOVE', 60, 74, '#c9e0ea');
+  drawBadge('PANTRY', 150, 74, '#f0be46');
+  drawBadge('CUPBOARDS', 136, 146, '#c98b5b');
+  drawBadge('FRIDGES', 66, 152, '#91b0c4');
+  drawBadge('COUNTER', 288, 164, '#88d47c');
+
+  // Floating [Space] prompt above hovered or adjacent station (no duplicate label!)
+  const promptSt = hoverStation || near;
+  if (promptSt && mode === 'playing') {
+    const label = promptSt.id === 'counter'
+      ? (dishReady ? 'SERVE VIP! [SPACE]' : 'ORDER [SPACE]')
+      : 'OPEN [SPACE]';
+    drawBadge(label, promptSt.lx, promptSt.ly - 16, '#fae588');
+  }
+}
+
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000));
+  lastT = now;
+  update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+// ===========================================================================
+// BOOT
+// ===========================================================================
+initTitleScreen();
+renderHud();
+resizeCanvas();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
