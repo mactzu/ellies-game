@@ -121,6 +121,8 @@
   button.hud-btn:hover, a.hud-link:hover { background: var(--st-m); transform: translateY(-1px); }
   button.hud-btn.hint { border-color: var(--gld-b); background: var(--wd-m); color: var(--gld-l); }
   button.hud-btn.book { border-color: var(--grn-l); background: var(--grn-d); color: var(--cream-l); }
+  button.hud-btn.recipe { border-color: var(--st-l); background: #2d5f78; color: var(--cream-l); }
+  button.hud-btn.newgame { border-color: var(--red-l); background: var(--red-d); color: var(--cream-l); }
   button.hud-btn.view { border-color: var(--bry-l); background: var(--bry-d); color: var(--cream-l); }
   a.hud-link.v1 { border-color: var(--wd-l); background: var(--wd-d); color: var(--cream-m); }
   button.hud-btn:disabled { opacity: 0.45; cursor: default; transform: none; }
@@ -505,6 +507,23 @@
   .st-pick.empty { border-style: dashed; border-color: var(--st-d); opacity: 0.45; cursor: default; pointer-events: none; min-height: 64px; justify-content: center; font-size: 10px; }
   .st-pick img { width: 34px; height: 34px; }
   .st-pick .knum { position: absolute; top: 2px; left: 4px; font-size: 8px; font-weight: 900; color: var(--gld-l); }
+  .st-pick .xrm {
+    position: absolute; top: 2px; right: 2px; width: 17px; height: 17px;
+    border-radius: 4px; border: 1px solid var(--red-l); background: var(--red-d);
+    color: var(--cream-l); font-size: 11px; font-weight: 900; line-height: 1;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+  }
+  .st-pick .xrm:hover { background: var(--red-b); }
+  .req-head { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.06); border: 2px solid var(--gld-b); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+  .req-quote { font-size: 13px; color: var(--gld-l); font-weight: 800; margin-top: 2px; }
+  .req-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-bottom: 10px; }
+  .req-step { display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 7px; border: 2px solid var(--st-d); background: #222638; font-size: 11px; }
+  .req-step.done { border-color: var(--grn-b); background: rgba(33,122,89,0.22); }
+  .req-step.now { border-color: var(--gld-l); box-shadow: 0 0 0 1px var(--gld-b); }
+  .req-step img { width: 26px; height: 26px; flex-shrink: 0; }
+  .req-step .rs-info { display: flex; flex-direction: column; min-width: 0; }
+  .req-step .rs-name { font-weight: 800; color: var(--cream-l); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .req-step .rs-where { font-size: 9.5px; color: var(--st-l); }
   .st-pick span { font-size: 8.5px; font-weight: 800; text-align: center; }
 
   .ellie-bubble {
@@ -568,14 +587,14 @@
         <span class="pill order" id="hud-order">Order #1: Mayor Barnaby</span>
         <span class="pill stars" id="hud-stars">★ 0 / 48</span>
         <button class="hud-btn boss" id="btn-bosses">⚡ Bosses</button>
+        <button class="hud-btn recipe" id="btn-recipe" title="View full recipe request [R]">📋 Recipe</button>
         <button class="hud-btn book" id="btn-book">[C] Book</button>
         <button class="hud-btn hint" id="btn-hint">[H] Hint</button>
         <button class="hud-btn" id="btn-undo">[Z] Undo</button>
         <button class="hud-btn view" id="btn-view">[V] Cozy 3D</button>
         <button class="hud-btn pad" id="btn-pad" title="Show/Hide iPad Touch Controls">Pad</button>
         <button class="hud-btn" id="btn-mute">[M] Sound</button>
-        <a class="hud-link v1" href="./hungries-v1.html" title="Play retained Version 1 (2D)">v1</a>
-        <a class="hud-link v1" href="./hungries-v2-3d.html" title="Play retained Version 2 (3D)">v2</a>
+        <button class="hud-btn newgame" id="btn-new-game" title="Start a brand-new game">New Game</button>
         <button class="hud-btn" id="btn-help">?</button>
       </div>
     </div>
@@ -668,11 +687,13 @@
       <div class="stove-actions">
         <button class="btn-cook" id="btn-cook">🔥 Cook!</button>
         <button class="btn-secondary" id="btn-stove-undo">[Z] Undo Last</button>
+        <button class="btn-secondary" id="btn-stove-clear">Clear Tray</button>
+        <button class="btn-secondary" id="btn-stove-restart">↺ Restart Order</button>
         <button class="btn-secondary" id="btn-stove-hint">[H] Friendly Hint</button>
       </div>
     </div>
 
-    <div class="stove-tray-title">Click a Tray Item (or press 1&ndash;6) to add it next:</div>
+    <div class="stove-tray-title">Click a Tray Item (or press 1&ndash;6) to add it &mdash; tap &times; to put a wrong item back:</div>
     <div class="stove-tray" id="stove-tray"></div>
 
     <div class="ellie-bubble good" id="stove-bubble">
@@ -728,6 +749,39 @@
       <button class="close-btn" id="bosses-close">Close [Esc]</button>
     </div>
     <div class="boss-grid" id="boss-grid"></div>
+  </div>
+</div>
+
+<!-- Recipe Request Overlay -->
+<div class="overlay" id="ov-recipe">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-head">
+      <div>
+        <h2 id="req-title">📋 Recipe Request</h2>
+        <div class="modal-sub">Every step in order and which kitchen station has each item!</div>
+      </div>
+      <button class="close-btn" id="recipe-close">Close [Esc]</button>
+    </div>
+    <div class="req-head" id="req-head"></div>
+    <div class="req-list" id="req-list"></div>
+    <div class="drawer-note">
+      <button class="btn-secondary" id="btn-req-restart">↺ Restart This Order</button>
+      <span>Tip: Stuck with wrong items? Tap any item on your tray to put it back!</span>
+    </div>
+  </div>
+</div>
+
+<!-- New Game Confirmation Overlay -->
+<div class="overlay" id="ov-newgame">
+  <div class="modal" style="max-width:440px;text-align:center;">
+    <h2 style="margin:0 0 6px;color:var(--gld-l);">Start a New Game?</h2>
+    <p style="font-size:13px;color:var(--cream-d);margin:0 0 16px;">
+      This clears all earned stars and restarts from <strong>Order #1: Mayor Barnaby</strong>.
+    </p>
+    <div class="title-actions" style="justify-content:center;">
+      <button class="btn-secondary" id="btn-ng-cancel">Keep Playing</button>
+      <button class="btn-primary" id="btn-ng-confirm" style="background:linear-gradient(180deg,var(--red-l),var(--red-b));border-color:var(--cream-l);">Yes, New Game</button>
+    </div>
   </div>
 </div>
 
@@ -1936,7 +1990,7 @@ function setStoveBubble(text, kind = 'good', kicker = 'Chef Ellie says') {
 }
 function setOverlay(nextMode) {
   mode = nextMode;
-  for (const id of ['title', 'drawer', 'stove', 'book', 'bosses', 'win', 'help']) {
+  for (const id of ['title', 'drawer', 'stove', 'book', 'bosses', 'recipe', 'newgame', 'win', 'help']) {
     $(`ov-${id}`).classList.toggle('show', id === nextMode);
   }
   labelsLayer.classList.toggle('hidden', nextMode !== 'playing');
@@ -2118,6 +2172,17 @@ function renderStove() {
     if (!itemId) { btn.className = 'st-pick empty'; btn.textContent = `${i + 1}`; }
     else {
       btn.className = 'st-pick'; btn.innerHTML = `<span class="knum">${i + 1}</span>`;
+      const xBtn = document.createElement('button');
+      xBtn.type = 'button'; xBtn.className = 'xrm'; xBtn.textContent = '×';
+      xBtn.title = `Put ${ITEMS[itemId].label} back`;
+      xBtn.setAttribute('aria-label', `Put ${ITEMS[itemId].label} back`);
+      xBtn.onclick = e => {
+        e.stopPropagation();
+        tray.splice(i, 1); sfx.putBack();
+        setStoveBubble(`Put ${ITEMS[itemId].label} back in the ${stationTitle(ITEMS[itemId].station)}!`, 'hint', 'Removed');
+        renderStove(); renderHud();
+      };
+      btn.appendChild(xBtn);
       const im = document.createElement('img'); im.className = 'px'; im.src = ATLAS.items_ui[itemId]; im.alt = ITEMS[itemId].label;
       btn.appendChild(im);
       const sp = document.createElement('span'); sp.textContent = ITEMS[itemId].label;
@@ -2127,6 +2192,7 @@ function renderStove() {
     st.appendChild(btn);
   }
   $('btn-stove-undo').disabled = completedSteps.length === 0;
+  $('btn-stove-clear').disabled = tray.length === 0;
 }
 
 function tryAddItemAtStove(trayIndex) {
@@ -2167,12 +2233,63 @@ function tryCookAtStove() {
 function undoLastStoveStep() {
   if (completedSteps.length === 0 || dishServed) return;
   const step = currentRecipe().steps[completedSteps.pop()];
-  if (step.type === 'item' && !tray.includes(step.id)) tray.push(step.id);
+  let trayFullNote = '';
+  if (step.type === 'item' && !tray.includes(step.id)) {
+    if (tray.length < 6) tray.push(step.id);
+    else trayFullNote = ` (tray was full, so it went back to the ${stationTitle(ITEMS[step.id].station)}!)`;
+  }
   dishReady = false; sfx.putBack();
-  const msg = step.type === 'cook' ? 'Undid cooking step!' : `Moved ${ITEMS[step.id].label} back to your tray!`;
+  const msg = step.type === 'cook' ? 'Undid cooking step!' : `Moved ${ITEMS[step.id].label} back${trayFullNote || ' to your tray!'}`;
   if (mode === 'stove') { setStoveBubble(msg, 'hint', 'Undone'); renderStove(); }
-  else showToast(msg, 'hint', 2.4);
+  else showToast(msg, 'hint', 2.8);
   renderHud();
+}
+
+function clearTray() {
+  if (tray.length === 0) return;
+  tray = []; sfx.putBack();
+  if (mode === 'stove') { setStoveBubble('Cleared your tray! Grab fresh items from the Pantry, Fridges, or Cupboards.', 'hint', 'Tray Cleared'); renderStove(); }
+  else showToast('Tray cleared! All items put back on the shelves.', 'hint', 2.6);
+  renderHud();
+}
+
+function restartCurrentOrder() {
+  tray = []; completedSteps = []; mistakes = 0;
+  dishReady = false; dishServed = false; cookAnimTimer = 0;
+  sfx.putBack();
+  const rec = currentRecipe();
+  setOverlay('playing'); renderHud();
+  showToast(`Restarted ${rec.dishName}! Fresh tray and clean stove — ready to try again!`, 'good', 3.6);
+}
+
+function openRecipeRequest() {
+  sfx.open();
+  const rec = currentRecipe();
+  $('req-title').textContent = rec.isBoss ? `★ BOSS Recipe: ${rec.dishName}` : `📋 Recipe Request: ${rec.dishName}`;
+  $('req-head').innerHTML =
+    `<img class="px" src="${allUiCast[rec.vipKey]}" width="${rec.isBoss ? 50 : 44}" height="${rec.isBoss ? 72 : 66}" alt="${rec.vipName}">` +
+    `<img class="px" src="${ATLAS.items_ui[rec.dishIcon]}" width="44" height="44" alt="${rec.dishName}">` +
+    `<div><div style="font-size:14px;font-weight:900;color:var(--cream-l);">${rec.vipName}</div>` +
+    `<div class="req-quote">"${rec.orderLine}"</div></div>`;
+  const nextIndices = getNextPendingIndices();
+  const list = $('req-list'); list.innerHTML = '';
+  rec.steps.forEach((step, idx) => {
+    const done = isStepDone(idx), now = nextIndices.includes(idx);
+    const el = document.createElement('div');
+    el.className = 'req-step' + (done ? ' done' : '') + (now ? ' now' : '');
+    if (step.type === 'cook') {
+      el.innerHTML = `<span style="font-size:20px;width:26px;text-align:center;">🔥</span><div class="rs-info"><span class="rs-name">${done ? '✓ ' : ''}${idx + 1}. ${step.verb}</span><span class="rs-where">At the Stove</span></div>`;
+    } else {
+      const im = document.createElement('img'); im.className = 'px'; im.src = ATLAS.items_ui[step.id]; im.alt = ITEMS[step.id].label;
+      el.appendChild(im);
+      const info = document.createElement('div'); info.className = 'rs-info';
+      const nm = document.createElement('span'); nm.className = 'rs-name'; nm.textContent = `${done ? '✓ ' : ''}${idx + 1}. ${ITEMS[step.id].label}`;
+      const wh = document.createElement('span'); wh.className = 'rs-where'; wh.textContent = stationTitle(ITEMS[step.id].station);
+      info.appendChild(nm); info.appendChild(wh); el.appendChild(info);
+    }
+    list.appendChild(el);
+  });
+  setOverlay('recipe');
 }
 
 function finishDishReady() {
@@ -2333,7 +2450,7 @@ window.addEventListener('keydown', e => {
   if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
   unlockAudio();
   if (mode === 'title') { if (k === 'enter' || k === ' ') startOrder(saveData.orderIdx, false); return; }
-  if (k === 'escape') { if (['drawer','stove','book','bosses','help'].includes(mode)) setOverlay('playing'); return; }
+  if (k === 'escape') { if (['drawer','stove','book','bosses','recipe','newgame','help'].includes(mode)) setOverlay('playing'); return; }
   if (k === 'm') { saveData.muted = !saveData.muted; persistSave(); renderHud(); return; }
   if (k === 'v') { highCam = !highCam; renderHud(); return; }
   if (mode === 'drawer') {
@@ -2353,12 +2470,13 @@ window.addEventListener('keydown', e => {
     return;
   }
   if (mode === 'win') { if (k === 'enter' || k === ' ') advanceAfterWin(); return; }
-  if (mode === 'book' || mode === 'help') return;
+  if (mode === 'book' || mode === 'help' || mode === 'recipe' || mode === 'newgame' || mode === 'bosses') return;
 
   held.add(k);
   if (k === ' ' || k === 'enter') { const near = getNearestStation(30); if (near) openStation(near.id); }
   else if (k === 'h') { sfx.open(); showToast(getHintMessage(), 'hint', 4.4); }
   else if (k === 'z') undoLastStoveStep();
+  else if (k === 'r') openRecipeRequest();
   else if (k === 'c') openCookbook();
   else if (k === '?' || k === '/') setOverlay('help');
 });
@@ -2372,6 +2490,12 @@ function advanceAfterWin() {
 $('btn-start').onclick = () => { unlockAudio(); startOrder(saveData.orderIdx, false); };
 $('btn-title-bosses').onclick = () => { unlockAudio(); openBossBoard(); };
 $('btn-bosses').onclick = () => { unlockAudio(); mode === 'bosses' ? setOverlay('playing') : openBossBoard(); };
+$('btn-recipe').onclick = () => { unlockAudio(); mode === 'recipe' ? setOverlay('playing') : openRecipeRequest(); };
+$('recipe-close').onclick = () => setOverlay('playing');
+$('btn-req-restart').onclick = () => restartCurrentOrder();
+$('btn-new-game').onclick = () => { unlockAudio(); setOverlay('newgame'); };
+$('btn-ng-cancel').onclick = () => setOverlay('playing');
+$('btn-ng-confirm').onclick = () => { saveData = defaultSave(); persistSave(); startOrder(0, false); };
 $('bosses-close').onclick = () => setOverlay('playing');
 $('btn-title-book').onclick = () => { unlockAudio(); openCookbook(); };
 $('btn-pad').onclick = () => {
@@ -2415,6 +2539,8 @@ $('book-close').onclick = () => setOverlay('playing');
 $('help-close').onclick = () => setOverlay('playing');
 $('btn-cook').onclick = () => tryCookAtStove();
 $('btn-stove-undo').onclick = () => undoLastStoveStep();
+$('btn-stove-clear').onclick = () => clearTray();
+$('btn-stove-restart').onclick = () => restartCurrentOrder();
 $('btn-stove-hint').onclick = () => { sfx.open(); setStoveBubble(getHintMessage(), 'hint', 'Friendly Hint'); };
 $('btn-next-order').onclick = () => advanceAfterWin();
 $('btn-win-book').onclick = () => openCookbook();
