@@ -589,6 +589,44 @@
   }
   .cb-craft.disc { border-color: var(--gld-b); background: rgba(240,190,70,0.09); }
   .cb-craft img { width: 20px; height: 20px; }
+
+  /* v4.1 Craving Guess & Tasting Score CSS */
+  .crave-chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .ctag {
+    font-size: 9.5px; font-weight: 900; padding: 2px 7px; border-radius: 5px;
+    border: 1px solid var(--grn-b); background: rgba(33,122,89,0.28); color: var(--cream-l);
+  }
+  .ctag.no { border-color: var(--red-l); background: rgba(168,55,57,0.3); color: #ffd4ce; }
+  .ctag.cx { border-color: var(--gld-b); background: rgba(240,190,70,0.18); color: var(--gld-l); }
+  .cx-bar-wrap {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: rgba(20,22,36,0.7); border: 2px solid var(--st-d); border-radius: 7px;
+    padding: 6px 10px; margin-bottom: 6px; font-size: 11px; font-weight: 800; color: var(--cream-l);
+  }
+  .cx-track { flex: 1; height: 10px; background: #141624; border-radius: 5px; overflow: hidden; border: 1px solid var(--st-d); }
+  .cx-fill { height: 100%; background: linear-gradient(90deg, #6bc7ff, var(--gld-b), #88d47c); transition: width 0.2s; }
+  .score-box {
+    background: rgba(20,22,36,0.75); border: 2px solid var(--gld-b); border-radius: 9px;
+    padding: 10px 12px; margin: 8px 0 10px; text-align: left;
+  }
+  .sc-row { display: flex; align-items: center; gap: 8px; margin: 5px 0; font-size: 11.5px; font-weight: 800; color: var(--cream-l); }
+  .sc-lbl { width: 112px; flex-shrink: 0; }
+  .sc-val { width: 52px; text-align: right; color: var(--gld-l); flex-shrink: 0; }
+  .sc-bar { flex: 1; height: 11px; background: #141624; border-radius: 6px; overflow: hidden; border: 1px solid var(--st-d); }
+  .sc-bar > i { display: block; height: 100%; }
+  .sc-bar.taste > i { background: linear-gradient(90deg, #ed8068, #f0be46, #88d47c); }
+  .sc-bar.comp > i { background: linear-gradient(90deg, #6bc7ff, #b388ff, #fae588); }
+  .sc-total { text-align: center; font-size: 15px; font-weight: 900; color: var(--gld-l); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--st-d); }
+  .sc-notes { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-top: 6px; }
+  .sc-chip { font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: #222638; border: 1px solid var(--st-d); color: var(--cream-l); }
+  .sc-chip.love { border-color: var(--grn-l); background: rgba(33,122,89,0.3); }
+  .sc-chip.oops { border-color: var(--red-l); background: rgba(168,55,57,0.35); }
+  .dish-slot .xrm {
+    position: absolute; top: 2px; right: 2px; width: 17px; height: 17px;
+    border-radius: 4px; border: 1px solid var(--red-l); background: var(--red-d);
+    color: var(--cream-l); font-size: 11px; font-weight: 900; line-height: 1; padding: 0; cursor: pointer;
+  }
+  .dish-slot { position: relative; min-height: 66px; justify-content: center; }
   .st-pick span { font-size: 8.5px; font-weight: 800; text-align: center; }
 
   .ellie-bubble {
@@ -650,9 +688,9 @@
       </div>
       <div class="hud-group">
         <span class="pill order" id="hud-order">Order #1: Mayor Barnaby</span>
-        <span class="pill stars" id="hud-stars">★ 0 / 36</span>
+        <span class="pill stars" id="hud-stars">★ 0 / 30</span>
         <button class="hud-btn boss" id="btn-bosses">⚡ Bosses</button>
-        <button class="hud-btn recipe" id="btn-recipe" title="View full recipe request [R]">📋 Recipe</button>
+        <button class="hud-btn recipe" id="btn-recipe" title="View VIP/Boss cravings [R]">📋 Craving</button>
         <button class="hud-btn book" id="btn-book">[C] Book</button>
         <button class="hud-btn hint" id="btn-hint">[H] Hint</button>
         <button class="hud-btn" id="btn-undo">[Z] Undo</button>
@@ -698,9 +736,9 @@
     <div class="title-sub">ELLIE'S GAME &bull; VERSION 4 &bull; 3-STAGE CRAFTING EDITION</div>
     <div class="title-cast" id="title-cast"></div>
     <p class="title-desc">
-      <strong>Craft it all from scratch!</strong> Gather <strong>Core Ingredients</strong> (e.g. Water + Yeast + Flour),<br>
-      craft <strong>Stage 2</strong> (Bread!) &rarr; <strong>Stage 3</strong> (Bread + Butter = Toast!),<br>
-      then combine <strong>4&ndash;8 ingredients</strong> to serve every VIP &amp; Boss!
+      <strong>Guess what every VIP &amp; Boss is craving!</strong> Guests tell you what flavors they love &mdash; no fixed recipe!<br>
+      Craft <strong>Core &rarr; Stage 2 &rarr; Stage 3</strong> ingredients, invent any <strong>4&ndash;8 item dish</strong>,<br>
+      and earn a score for <strong>Taste Match</strong> + <strong>Dish Complexity</strong> (Bosses demand grander crafts!).
     </p>
     <div class="title-actions">
       <button class="btn-primary" id="btn-start">Play Hungries 3D!</button>
@@ -766,11 +804,17 @@
 
     <div id="pane-dish" hidden>
       <div class="stove-bench">
+        <div class="cx-bar-wrap">
+          <span id="dish-cx-label">Complexity: 0</span>
+          <div class="cx-track"><div class="cx-fill" id="dish-cx-fill" style="width:0%"></div></div>
+          <span id="dish-cx-goal" style="color:var(--gld-l);">Goal: Cozy</span>
+        </div>
         <div class="dish-slots" id="dish-slots"></div>
         <div class="stove-actions">
-          <button class="btn-cook" id="btn-cook" disabled>🔥 Cook &amp; Finish Dish!</button>
-          <button class="btn-secondary" id="btn-dish-restart">↺ Restart Order</button>
-          <button class="btn-secondary" id="btn-dish-recipe">📋 Recipe Tree</button>
+          <button class="btn-cook" id="btn-cook" disabled>🔥 Cook &amp; Serve Dish!</button>
+          <button class="btn-secondary" id="btn-dish-clear">Clear Dish</button>
+          <button class="btn-secondary" id="btn-dish-restart">↺ Restart</button>
+          <button class="btn-secondary" id="btn-dish-recipe">📋 Craving</button>
         </div>
       </div>
     </div>
@@ -812,16 +856,18 @@
   </div>
 </div>
 
-<!-- Celebration Overlay -->
+<!-- Celebration / Tasting Score Overlay -->
 <div class="overlay" id="ov-win">
-  <div class="modal win">
-    <h2 id="win-title" style="margin:0;font-size:20px;color:var(--gld-l);">Order Complete!</h2>
+  <div class="modal win" style="max-width:540px;">
+    <h2 id="win-title" style="margin:0;font-size:19px;color:var(--gld-l);">Tasting Score!</h2>
     <div class="win-stars" id="win-stars">★★★</div>
     <div class="win-cast" id="win-cast"></div>
+    <div class="score-box" id="win-score-box"></div>
     <p class="win-msg" id="win-msg"></p>
     <div class="title-actions">
-      <button class="btn-primary" id="btn-next-order">Next VIP Guest!</button>
-      <button class="btn-secondary" id="btn-win-book">View Cookbook</button>
+      <button class="btn-secondary" id="btn-try-again">↺ Cook Again</button>
+      <button class="btn-primary" id="btn-next-order">Next Guest!</button>
+      <button class="btn-secondary" id="btn-win-book">Crafting Book</button>
     </div>
   </div>
 </div>
@@ -840,21 +886,22 @@
   </div>
 </div>
 
-<!-- Recipe Request Overlay -->
+<!-- VIP / Boss Craving Card Overlay -->
 <div class="overlay" id="ov-recipe">
   <div class="modal" style="max-width:640px;">
     <div class="modal-head">
       <div>
-        <h2 id="req-title">📋 Recipe Request</h2>
-        <div class="modal-sub">Every step in order and which kitchen station has each item!</div>
+        <h2 id="req-title">📋 Guest Craving</h2>
+        <div class="modal-sub">Read what this guest loves, then invent &amp; craft your own 4&ndash;8 ingredient dish!</div>
       </div>
       <button class="close-btn" id="recipe-close">Close [Esc]</button>
     </div>
     <div class="req-head" id="req-head"></div>
-    <div class="tree-grid" id="req-list"></div>
-    <div class="drawer-note">
-      <button class="btn-secondary" id="btn-req-restart">↺ Restart This Order</button>
-      <span>Tip: Craft Stage 2 &amp; Stage 3 items at the Stove &mdash; your Crafted Bag never runs out of room!</span>
+    <div id="req-list"></div>
+    <div class="drawer-note" style="margin-top:10px;">
+      <button class="btn-secondary" id="btn-req-restart">↺ Restart</button>
+      <button class="btn-secondary" id="btn-req-book">📖 Crafting Book</button>
+      <span>Stage 2 (+2) &amp; Stage 3 (+3) crafts boost your Complexity Score!</span>
     </div>
   </div>
 </div>
@@ -925,68 +972,89 @@ if (ATLAS && CRAFT_ATLAS) {
 // ===========================================================================
 // v4 CRAFTING SYSTEM: Stage 1 (Core) -> Stage 2 -> Stage 3 -> Final Dish (4-8)
 // ===========================================================================
+const TAG_INFO = {
+  breakfast: '🍳 Breakfast',
+  bakery:    '🥐 Bakery',
+  savory:    '🍲 Savory',
+  sweet:     '🍯 Sweet',
+  spicy:     '🌶️ Spicy',
+  seafood:   '🐟 Seafood',
+  meaty:     '🥩 Meaty',
+  cheesy:    '🧀 Cheesy',
+  italian:   '🍅 Italian',
+  creamy:    '🥛 Creamy',
+  fruity:    '🍓 Fruity',
+  herby:     '🌿 Herby',
+  veggie:    '🥬 Veggie',
+  chocolate: '🍫 Chocolate',
+  crunchy:   '✨ Crunchy',
+  garlicky:  '🧄 Garlicky',
+  rich:      '🧈 Rich',
+  fresh:     '🍋 Fresh',
+};
+
 const ITEMS = {
   // Stage 1 — Pantry Core (15)
-  water:      { label: 'Water',       short: 'Water',   station: 'pantry', stage: 1 },
-  yeast:      { label: 'Yeast',       short: 'Yeast',   station: 'pantry', stage: 1 },
-  flour:      { label: 'Flour',       short: 'Flour',   station: 'pantry', stage: 1 },
-  sugar:      { label: 'Sugar',       short: 'Sugar',   station: 'pantry', stage: 1 },
-  salt:       { label: 'Salt',        short: 'Salt',    station: 'pantry', stage: 1 },
-  oil:        { label: 'Olive Oil',   short: 'Oil',     station: 'pantry', stage: 1 },
-  tomato:     { label: 'Tomato',      short: 'Tomato',  station: 'pantry', stage: 1 },
-  garlic:     { label: 'Garlic',      short: 'Garlic',  station: 'pantry', stage: 1 },
-  herbs:      { label: 'Herbs',       short: 'Herbs',   station: 'pantry', stage: 1 },
-  rice:       { label: 'Fluffy Rice', short: 'Rice',    station: 'pantry', stage: 1 },
-  cornmeal:   { label: 'Cornmeal',    short: 'Corn',    station: 'pantry', stage: 1 },
-  cocoa:      { label: 'Cocoa',       short: 'Cocoa',   station: 'pantry', stage: 1 },
-  honey:      { label: 'Honey',       short: 'Honey',   station: 'pantry', stage: 1 },
-  chili:      { label: 'Hot Chili',   short: 'Chili',   station: 'pantry', stage: 1 },
-  spices:     { label: 'Spices',      short: 'Spices',  station: 'pantry', stage: 1 },
+  water:      { label: 'Water',       short: 'Water',   station: 'pantry',  stage: 1, tags: ['fresh'] },
+  yeast:      { label: 'Yeast',       short: 'Yeast',   station: 'pantry',  stage: 1, tags: ['bakery'] },
+  flour:      { label: 'Flour',       short: 'Flour',   station: 'pantry',  stage: 1, tags: ['bakery'] },
+  sugar:      { label: 'Sugar',       short: 'Sugar',   station: 'pantry',  stage: 1, tags: ['sweet'] },
+  salt:       { label: 'Salt',        short: 'Salt',    station: 'pantry',  stage: 1, tags: ['savory'] },
+  oil:        { label: 'Olive Oil',   short: 'Oil',     station: 'pantry',  stage: 1, tags: ['savory', 'italian'] },
+  tomato:     { label: 'Tomato',      short: 'Tomato',  station: 'pantry',  stage: 1, tags: ['italian', 'veggie', 'fresh'] },
+  garlic:     { label: 'Garlic',      short: 'Garlic',  station: 'pantry',  stage: 1, tags: ['garlicky', 'savory'] },
+  herbs:      { label: 'Herbs',       short: 'Herbs',   station: 'pantry',  stage: 1, tags: ['herby', 'fresh', 'savory'] },
+  rice:       { label: 'Fluffy Rice', short: 'Rice',    station: 'pantry',  stage: 1, tags: ['savory'] },
+  cornmeal:   { label: 'Cornmeal',    short: 'Corn',    station: 'pantry',  stage: 1, tags: ['crunchy', 'bakery'] },
+  cocoa:      { label: 'Cocoa',       short: 'Cocoa',   station: 'pantry',  stage: 1, tags: ['chocolate', 'sweet'] },
+  honey:      { label: 'Honey',       short: 'Honey',   station: 'pantry',  stage: 1, tags: ['sweet', 'breakfast', 'rich'] },
+  chili:      { label: 'Hot Chili',   short: 'Chili',   station: 'pantry',  stage: 1, tags: ['spicy'] },
+  spices:     { label: 'Spices',      short: 'Spices',  station: 'pantry',  stage: 1, tags: ['spicy', 'savory', 'herby'] },
   // Stage 1 — Fridges Core (11)
-  butter:     { label: 'Butter',      short: 'Butter',  station: 'fridges', stage: 1 },
-  eggs:       { label: 'Eggs',        short: 'Eggs',    station: 'fridges', stage: 1 },
-  milk:       { label: 'Milk',        short: 'Milk',    station: 'fridges', stage: 1 },
-  cream:      { label: 'Cream',       short: 'Cream',   station: 'fridges', stage: 1 },
-  cheese:     { label: 'Cheese',      short: 'Cheese',  station: 'fridges', stage: 1 },
-  beef:       { label: 'Beef',        short: 'Beef',    station: 'fridges', stage: 1 },
-  fish:       { label: 'Fresh Fish',  short: 'Fish',    station: 'fridges', stage: 1 },
-  strawberry: { label: 'Strawberry',  short: 'Berry',   station: 'fridges', stage: 1 },
-  lettuce:    { label: 'Lettuce',     short: 'Lettuce', station: 'fridges', stage: 1 },
-  mushroom:   { label: 'Mushroom',    short: 'Shroom',  station: 'fridges', stage: 1 },
-  lemon:      { label: 'Lemon',       short: 'Lemon',   station: 'fridges', stage: 1 },
+  butter:     { label: 'Butter',      short: 'Butter',  station: 'fridges', stage: 1, tags: ['rich', 'breakfast', 'bakery'] },
+  eggs:       { label: 'Eggs',        short: 'Eggs',    station: 'fridges', stage: 1, tags: ['breakfast', 'rich', 'savory'] },
+  milk:       { label: 'Milk',        short: 'Milk',    station: 'fridges', stage: 1, tags: ['creamy', 'breakfast'] },
+  cream:      { label: 'Cream',       short: 'Cream',   station: 'fridges', stage: 1, tags: ['creamy', 'rich', 'sweet'] },
+  cheese:     { label: 'Cheese',      short: 'Cheese',  station: 'fridges', stage: 1, tags: ['cheesy', 'rich', 'italian'] },
+  beef:       { label: 'Beef',        short: 'Beef',    station: 'fridges', stage: 1, tags: ['meaty', 'savory'] },
+  fish:       { label: 'Fresh Fish',  short: 'Fish',    station: 'fridges', stage: 1, tags: ['seafood', 'fresh'] },
+  strawberry: { label: 'Strawberry',  short: 'Berry',   station: 'fridges', stage: 1, tags: ['fruity', 'sweet', 'fresh'] },
+  lettuce:    { label: 'Lettuce',     short: 'Lettuce', station: 'fridges', stage: 1, tags: ['veggie', 'fresh', 'crunchy'] },
+  mushroom:   { label: 'Mushroom',    short: 'Shroom',  station: 'fridges', stage: 1, tags: ['savory', 'veggie', 'rich'] },
+  lemon:      { label: 'Lemon',       short: 'Lemon',   station: 'fridges', stage: 1, tags: ['fresh', 'fruity'] },
   // Stage 2 — Crafted from 2-3 Core Ingredients (15)
-  bread:         { label: 'Bread',         short: 'Bread',   stage: 2 },
-  batter:        { label: 'Batter',        short: 'Batter',  stage: 2 },
-  pastry_dough:  { label: 'Pastry Dough',  short: 'Pastry',  stage: 2 },
-  tomato_sauce:  { label: 'Tomato Sauce',  short: 'Sauce',   stage: 2 },
-  fresh_pasta:   { label: 'Fresh Pasta',   short: 'Pasta',   stage: 2 },
-  taco_shell:    { label: 'Taco Shell',    short: 'Taco',    stage: 2 },
-  chocolate:     { label: 'Chocolate',     short: 'Choc.',   stage: 2 },
-  whipped_cream: { label: 'Whipped Cream', short: 'W.Cream', stage: 2 },
-  garlic_butter: { label: 'Garlic Butter', short: 'G.Butter',stage: 2 },
-  burger_patty:  { label: 'Burger Patty',  short: 'Patty',   stage: 2 },
-  berry_jam:     { label: 'Berry Jam',     short: 'Jam',     stage: 2 },
-  fish_fillet:   { label: 'Fish Fillet',   short: 'Fillet',  stage: 2 },
-  chili_oil:     { label: 'Chili Oil',     short: 'C.Oil',   stage: 2 },
-  honey_glaze:   { label: 'Honey Glaze',   short: 'Glaze',   stage: 2 },
-  broth:         { label: 'Savory Broth',  short: 'Broth',   stage: 2 },
+  bread:         { label: 'Bread',         short: 'Bread',   stage: 2, tags: ['bakery', 'breakfast', 'savory'] },
+  batter:        { label: 'Batter',        short: 'Batter',  stage: 2, tags: ['breakfast', 'bakery', 'sweet'] },
+  pastry_dough:  { label: 'Pastry Dough',  short: 'Pastry',  stage: 2, tags: ['bakery', 'rich', 'sweet'] },
+  tomato_sauce:  { label: 'Tomato Sauce',  short: 'Sauce',   stage: 2, tags: ['italian', 'garlicky', 'herby', 'savory'] },
+  fresh_pasta:   { label: 'Fresh Pasta',   short: 'Pasta',   stage: 2, tags: ['italian', 'savory'] },
+  taco_shell:    { label: 'Taco Shell',    short: 'Taco',    stage: 2, tags: ['crunchy', 'savory', 'bakery'] },
+  chocolate:     { label: 'Chocolate',     short: 'Choc.',   stage: 2, tags: ['chocolate', 'sweet', 'rich'] },
+  whipped_cream: { label: 'Whipped Cream', short: 'W.Cream', stage: 2, tags: ['creamy', 'sweet'] },
+  garlic_butter: { label: 'Garlic Butter', short: 'G.Butter',stage: 2, tags: ['garlicky', 'rich', 'herby', 'savory'] },
+  burger_patty:  { label: 'Burger Patty',  short: 'Patty',   stage: 2, tags: ['meaty', 'savory'] },
+  berry_jam:     { label: 'Berry Jam',     short: 'Jam',     stage: 2, tags: ['fruity', 'sweet', 'breakfast'] },
+  fish_fillet:   { label: 'Fish Fillet',   short: 'Fillet',  stage: 2, tags: ['seafood', 'herby', 'fresh'] },
+  chili_oil:     { label: 'Chili Oil',     short: 'C.Oil',   stage: 2, tags: ['spicy', 'garlicky', 'savory'] },
+  honey_glaze:   { label: 'Honey Glaze',   short: 'Glaze',   stage: 2, tags: ['sweet', 'rich', 'fresh'] },
+  broth:         { label: 'Savory Broth',  short: 'Broth',   stage: 2, tags: ['savory', 'herby', 'veggie'] },
   // Stage 3 — Final-Stage crafted from 2-3 Core or Stage 2 Ingredients (15)
-  toast:           { label: 'Toast',           short: 'Toast',   stage: 3 },
-  pizza_base:      { label: 'Pizza Base',      short: 'Pizza B.',stage: 3 },
-  garlic_bread:    { label: 'Garlic Bread',    short: 'G.Bread', stage: 3 },
-  golden_pancakes: { label: 'Golden Pancakes', short: 'Pancakes',stage: 3 },
-  crispy_waffle:   { label: 'Crispy Waffle',   short: 'Waffle',  stage: 3 },
-  berry_cream:     { label: 'Berry Cream',     short: 'B.Cream', stage: 3 },
-  choc_ganache:    { label: 'Choc Ganache',    short: 'Ganache', stage: 3 },
-  melted_patty:    { label: 'Melted Patty',    short: 'M.Patty', stage: 3 },
-  spicy_patty:     { label: 'Spicy Patty',     short: 'S.Patty', stage: 3 },
-  herb_pasta:      { label: 'Herb Pasta',      short: 'H.Pasta', stage: 3 },
-  chowder_base:    { label: 'Chowder Base',    short: 'Chowder', stage: 3 },
-  glazed_salmon:   { label: 'Glazed Salmon',   short: 'Salmon',  stage: 3 },
-  tart_shell:      { label: 'Tart Shell',      short: 'T.Shell', stage: 3 },
-  seasoned_rice:   { label: 'Seasoned Rice',   short: 'S.Rice',  stage: 3 },
-  fiesta_meat:     { label: 'Fiesta Filling',  short: 'Fiesta',  stage: 3 },
-  // Finished Hero Dish Icons
+  toast:           { label: 'Toast',           short: 'Toast',   stage: 3, tags: ['bakery', 'breakfast', 'crunchy', 'rich'] },
+  pizza_base:      { label: 'Pizza Base',      short: 'Pizza B.',stage: 3, tags: ['italian', 'bakery', 'savory', 'garlicky'] },
+  garlic_bread:    { label: 'Garlic Bread',    short: 'G.Bread', stage: 3, tags: ['bakery', 'garlicky', 'crunchy', 'herby', 'italian'] },
+  golden_pancakes: { label: 'Golden Pancakes', short: 'Pancakes',stage: 3, tags: ['breakfast', 'sweet', 'rich', 'bakery'] },
+  crispy_waffle:   { label: 'Crispy Waffle',   short: 'Waffle',  stage: 3, tags: ['breakfast', 'sweet', 'crunchy', 'bakery'] },
+  berry_cream:     { label: 'Berry Cream',     short: 'B.Cream', stage: 3, tags: ['fruity', 'sweet', 'creamy'] },
+  choc_ganache:    { label: 'Choc Ganache',    short: 'Ganache', stage: 3, tags: ['chocolate', 'sweet', 'creamy', 'rich'] },
+  melted_patty:    { label: 'Melted Patty',    short: 'M.Patty', stage: 3, tags: ['meaty', 'cheesy', 'rich', 'savory'] },
+  spicy_patty:     { label: 'Spicy Patty',     short: 'S.Patty', stage: 3, tags: ['meaty', 'spicy', 'garlicky', 'savory'] },
+  herb_pasta:      { label: 'Herb Pasta',      short: 'H.Pasta', stage: 3, tags: ['italian', 'herby', 'garlicky', 'savory'] },
+  chowder_base:    { label: 'Chowder Base',    short: 'Chowder', stage: 3, tags: ['seafood', 'creamy', 'savory', 'herby'] },
+  glazed_salmon:   { label: 'Glazed Salmon',   short: 'Salmon',  stage: 3, tags: ['seafood', 'rich', 'sweet', 'herby'] },
+  tart_shell:      { label: 'Tart Shell',      short: 'T.Shell', stage: 3, tags: ['chocolate', 'bakery', 'sweet', 'crunchy'] },
+  seasoned_rice:   { label: 'Seasoned Rice',   short: 'S.Rice',  stage: 3, tags: ['savory', 'garlicky', 'rich', 'herby'] },
+  fiesta_meat:     { label: 'Fiesta Filling',  short: 'Fiesta',  stage: 3, tags: ['meaty', 'spicy', 'herby', 'savory'] },
+  // Finished Hero Dish Icons (auto-matched to player's custom creation!)
   dish_egg_toast:        { label: 'Sunny Egg on Toast',      short: 'Egg Toast', kind: 'dish' },
   dish_tomato_pasta:     { label: 'Cozy Tomato Pasta',       short: 'Pasta',     kind: 'dish' },
   dish_cheeseburger:     { label: 'Royal Cheeseburger',      short: 'Burger',    kind: 'dish' },
@@ -1052,104 +1120,120 @@ for (const cr of CRAFT_RECIPES) {
   CRAFT_BY_OUT.set(cr.out, cr);
 }
 
-// Final Dishes: 4 to 8 mixed Core, Stage 2, and Stage 3 ingredients!
+// VIP & Boss Guests: General Craving Profiles + Complexity Expectations!
+// VIPs love cozy dishes (4-5 items, 1-2 crafts); Bosses demand grand 6-8 item masterpieces!
 const RECIPES = [
   {
-    id: 'egg_toast', vipKey: 'mayor_barnaby', vipName: 'Mayor Barnaby',
-    dishName: 'Sunny Egg on Toast', dishIcon: 'dish_egg_toast',
-    orderLine: 'Craft Toast from scratch for my Sunny Egg on Toast!',
-    praiseLine: 'Fresh-baked Bread turned Toast! Simply magnificent!',
-    needs: ['toast', 'eggs', 'butter', 'herbs'],
+    id: 'mayor_barnaby', vipKey: 'mayor_barnaby', vipName: 'Mayor Barnaby',
+    role: 'Cozy Morning Foodie', dishIcon: 'dish_egg_toast',
+    orderLine: 'Surprise me! I love warm toasted bakery food, golden eggs, and buttery breakfast treats!',
+    likes: ['breakfast', 'bakery', 'rich', 'herby', 'crunchy'],
+    dislikes: ['spicy', 'seafood'],
+    targetComplex: 8, complexityHint: 'Cozy VIP • 4–5 items (try crafting Toast!)',
+    praise3: 'Splendid! You guessed my favorite breakfast flavors AND crafted it to perfection!',
+    praise2: 'Mmm, cozy and tasty! Try crafting an extra Stage 2 or Stage 3 item next time!',
+    praise1: 'Hmm, not quite my morning style — check my Craving card and try again!',
   },
   {
-    id: 'tomato_pasta', vipKey: 'critic_colette', vipName: 'Critic Colette',
-    dishName: 'Cozy Tomato Pasta', dishIcon: 'dish_tomato_pasta',
-    orderLine: 'Craft Herb Pasta & Garlic Bread for my dinner!',
-    praiseLine: 'Oh la la! Five golden stars for homemade pasta!',
-    needs: ['herb_pasta', 'cheese', 'garlic_bread', 'butter', 'herbs'],
+    id: 'critic_colette', vipKey: 'critic_colette', vipName: 'Critic Colette',
+    role: 'Parisian Italian & Bakery Critic', dishIcon: 'dish_tomato_pasta',
+    orderLine: 'Surprise me with something warm and Italian — tomato, herbs, garlic, cheese & fresh baking!',
+    likes: ['italian', 'garlicky', 'cheesy', 'herby', 'bakery'],
+    dislikes: ['sweet', 'chocolate'],
+    targetComplex: 9, complexityHint: 'Cozy VIP • 4–6 items (Herb Pasta, Pizza Base, or Garlic Bread!)',
+    praise3: 'Magnifique! Five golden stars for flavor and culinary craft!',
+    praise2: 'Tres bien! Very nice flavors — a bit more crafted depth will make it unforgettable!',
+    praise1: 'Oh dear, my notebook says those flavors clashed with my craving!',
   },
   {
-    id: 'cheeseburger', vipKey: 'sir_reginald', vipName: 'Sir Reginald',
-    dishName: 'Royal Cheeseburger', dishIcon: 'dish_cheeseburger',
-    orderLine: 'A crafted Royal Cheeseburger on fresh Bread!',
-    praiseLine: 'Huzzah! Best burger in the whole kingdom!',
-    needs: ['bread', 'melted_patty', 'lettuce', 'tomato', 'garlic_butter', 'cheese'],
+    id: 'sir_reginald', vipKey: 'sir_reginald', vipName: 'Sir Reginald',
+    role: 'Hearty Castle Knight', dishIcon: 'dish_cheeseburger',
+    orderLine: 'Good chef! Bring me a hearty meaty meal with cheese, fresh bakery bread, and crisp veggies!',
+    likes: ['meaty', 'cheesy', 'bakery', 'savory', 'veggie', 'crunchy'],
+    dislikes: ['chocolate', 'seafood'],
+    targetComplex: 10, complexityHint: 'Hearty VIP • 5–6 items (Melted Patty, Bread, or Taco Shell!)',
+    praise3: 'Huzzah! A noble, hearty creation fit for the royal castle!',
+    praise2: 'Jolly good feast! Add another crafted layer to earn my full royal seal!',
+    praise1: 'By my shield, that was an unusual surprise — check what I crave!',
   },
   {
-    id: 'volcano_steak', vipKey: 'boss_blazebeard', vipName: 'Chef Blazebeard', isBoss: true,
-    bossRole: 'Fiery Master Chef Judge',
-    dishName: 'Volcano Pepper Steak', dishIcon: 'dish_volcano_steak',
-    orderLine: 'BOSS! Craft a sizzling Spicy Patty Volcano platter!',
-    praiseLine: 'BRAVO! My beard is tingling! 10 out of 10!',
-    needs: ['spicy_patty', 'garlic_butter', 'mushroom', 'chili_oil', 'toast', 'herbs'],
+    id: 'boss_blazebeard', vipKey: 'boss_blazebeard', vipName: 'Chef Blazebeard', isBoss: true,
+    role: 'Fiery Master Chef Judge', dishIcon: 'dish_volcano_steak',
+    orderLine: 'BOSS TEST! Invent a COMPLEX fiery, spicy, garlicky meat masterpiece with bold crafts!',
+    likes: ['spicy', 'meaty', 'garlicky', 'savory', 'herby', 'crunchy'],
+    dislikes: ['sweet', 'chocolate', 'fruity'],
+    targetComplex: 15, complexityHint: '★ BOSS • 6–8 items & multiple Stage 2/3 crafts!',
+    praise3: 'BRAVO! My beard is tingling! Master-level spice AND grand complexity!',
+    praise2: 'Good fire, young chef! Push the complexity higher with more Stage 3 crafts!',
+    praise1: 'Too mild or too simple for a Boss Judge! Craft Spicy Patty, Chili Oil & Garlic Butter!',
   },
   {
-    id: 'berry_pancakes', vipKey: 'pop_star_nova', vipName: 'Pop Star Nova',
-    dishName: 'Golden Berry Pancakes', dishIcon: 'dish_berry_pancakes',
-    orderLine: 'Craft Golden Pancakes & Berry Cream before my show!',
-    praiseLine: 'Encore! These pancakes totally rock!',
-    needs: ['golden_pancakes', 'berry_cream', 'strawberry', 'honey', 'butter'],
+    id: 'pop_star_nova', vipKey: 'pop_star_nova', vipName: 'Pop Star Nova',
+    role: 'Sweet Berry Superfan', dishIcon: 'dish_berry_pancakes',
+    orderLine: 'Ooh, make me something sweet and fruity! I adore berries, creamy swirls, and sweet breakfast!',
+    likes: ['sweet', 'fruity', 'creamy', 'breakfast', 'bakery'],
+    dislikes: ['spicy', 'seafood', 'garlicky'],
+    targetComplex: 10, complexityHint: 'Sweet VIP • 5–6 items (Golden Pancakes, Waffle, or Berry Cream!)',
+    praise3: 'ENCORE! Total chart-topper — sweet, creamy, and beautifully crafted!',
+    praise2: 'Super cute and yummy! A little more Stage 3 sparkle will get 3 stars!',
+    praise1: 'Whoa, wild flavor experiment! I was hoping for sweet fruity treats!',
   },
   {
-    id: 'fish_chowder', vipKey: 'prof_pumpernickel', vipName: 'Prof. Pumpernickel',
-    dishName: 'Creamy Fish Chowder', dishIcon: 'dish_fish_chowder',
-    orderLine: 'Craft Chowder Base & Garlic Bread for science!',
-    praiseLine: 'Fascinating! Simply delicious kitchen chemistry!',
-    needs: ['chowder_base', 'garlic_bread', 'butter', 'mushroom', 'herbs'],
+    id: 'prof_pumpernickel', vipKey: 'prof_pumpernickel', vipName: 'Prof. Pumpernickel',
+    role: 'Seafood & Broth Scholar', dishIcon: 'dish_fish_chowder',
+    orderLine: 'Fascinating! I am craving warm creamy seafood, savory herbs, mushrooms, and garlicky goodness!',
+    likes: ['seafood', 'creamy', 'savory', 'garlicky', 'herby'],
+    dislikes: ['sweet', 'chocolate'],
+    targetComplex: 11, complexityHint: 'Scholarly VIP • 5–6 items (Chowder Base, Fish Fillet, Garlic Bread!)',
+    praise3: 'Eureka! Peak culinary chemistry — rich seafood and brilliant complexity!',
+    praise2: 'Intriguing hypothesis! Quite tasty — try adding another Stage 3 craft!',
+    praise1: 'Curious experiment, though my palate prefers savory seafood & herbs!',
   },
   {
-    id: 'pirate_feast', vipKey: 'boss_krakenbeard', vipName: 'Capt. Krakenbeard', isBoss: true,
-    bossRole: 'Seven-Seas Pirate Boss',
-    dishName: "Captain's Sea Feast", dishIcon: 'dish_pirate_feast',
-    orderLine: 'Ahoy! Craft me a mighty 7-item Sea Feast!',
-    praiseLine: 'Shiver me timbers! Worth a chest of doubloons!',
-    needs: ['fish_fillet', 'herb_pasta', 'chowder_base', 'cheese', 'lemon', 'garlic_bread', 'herbs'],
+    id: 'boss_krakenbeard', vipKey: 'boss_krakenbeard', vipName: 'Capt. Krakenbeard', isBoss: true,
+    role: 'Seven-Seas Pirate Boss', dishIcon: 'dish_pirate_feast',
+    orderLine: 'AHOY! Build a GRAND 7-item sea-captain banquet — seafood, pasta, creamy broth, garlic & zesty herbs!',
+    likes: ['seafood', 'italian', 'creamy', 'garlicky', 'herby', 'fresh', 'savory'],
+    dislikes: ['chocolate', 'sweet'],
+    targetComplex: 17, complexityHint: '★ BOSS • 6–8 items & 3+ Stage 2/3 crafts!',
+    praise3: 'SHIVER ME TIMBERS! Worth a whole chest of golden doubloons!',
+    praise2: 'Aye, hearty sea fare! Craft even deeper layers to win the Captain’s full treasure!',
+    praise1: 'Blimey! A pirate Boss needs a grand, multi-stage seafood banquet!',
   },
   {
-    id: 'chocolate_tart', vipKey: 'queen_clementine', vipName: 'Queen Clementine',
-    dishName: 'Crown Chocolate Tart', dishIcon: 'dish_chocolate_tart',
-    orderLine: 'Craft a Tart Shell, Ganache & Berry Cream!',
-    praiseLine: 'Royal perfection! Master Crafter of Hungries!',
-    needs: ['tart_shell', 'choc_ganache', 'berry_cream', 'strawberry', 'honey', 'cream'],
+    id: 'queen_clementine', vipKey: 'queen_clementine', vipName: 'Queen Clementine',
+    role: 'Royal Dessert Connoisseur', dishIcon: 'dish_chocolate_tart',
+    orderLine: 'Delight me with rich chocolate, sweet pastry, silky cream, and ruby berries!',
+    likes: ['chocolate', 'sweet', 'creamy', 'fruity', 'rich', 'bakery'],
+    dislikes: ['spicy', 'garlicky', 'seafood'],
+    targetComplex: 11, complexityHint: 'Royal VIP • 5–6 items (Tart Shell, Choc Ganache, Berry Cream!)',
+    praise3: 'Royal perfection! Velvety chocolate and exquisite pastry craft!',
+    praise2: 'A lovely royal sweet! Add one more crafted delicacy for 3 golden stars!',
+    praise1: 'Oh my crown! I was dreaming of sweet chocolate and berries!',
   },
   {
-    id: 'meteor_burger', vipKey: 'boss_luna', vipName: 'Commander Luna', isBoss: true,
-    bossRole: 'Galactic Space Boss',
-    dishName: 'Galactic Meteor Burger', dishIcon: 'dish_meteor_burger',
-    orderLine: 'BOSS! Double-craft Spicy & Melted Patties!',
-    praiseLine: 'Mission accomplished! Out of this world!',
-    needs: ['bread', 'spicy_patty', 'melted_patty', 'eggs', 'lettuce', 'tomato', 'cheese'],
+    id: 'boss_luna', vipKey: 'boss_luna', vipName: 'Commander Luna', isBoss: true,
+    role: 'Galactic Space Boss', dishIcon: 'dish_meteor_burger',
+    orderLine: 'BOSS MISSION! Launch a towering 7-item spicy, cheesy, meaty & crunchy mega-stack!',
+    likes: ['meaty', 'cheesy', 'spicy', 'bakery', 'veggie', 'crunchy', 'breakfast'],
+    dislikes: ['seafood', 'chocolate'],
+    targetComplex: 17, complexityHint: '★ BOSS • 7–8 items & 3+ Stage 2/3 crafts!',
+    praise3: 'MISSION ACCOMPLISHED! Galactic flavor AND astronomical complexity!',
+    praise2: 'Solid orbit, Chef Ellie! Stack even higher Stage 3 crafts for maximum thrust!',
+    praise1: 'Houston, we have a flavor drift — aim for bold spicy, cheesy & meaty crafts!',
   },
   {
-    id: 'dragon_banquet', vipKey: 'boss_ignis', vipName: 'Dragon King Ignis', isBoss: true,
-    bossRole: 'Final Boss • Royal Dragon King',
-    dishName: "Dragon King's Banquet", dishIcon: 'dish_dragon_banquet',
-    orderLine: 'FINAL BOSS! Craft an 8-item Royal Banquet!',
-    praiseLine: 'ROOOAR! Legend of Hungries of the Menu!',
-    needs: ['tart_shell', 'choc_ganache', 'berry_cream', 'crispy_waffle', 'strawberry', 'honey_glaze', 'cream', 'butter'],
-  },
-  {
-    id: 'margherita_pizza', vipKey: 'critic_colette', vipName: 'Critic Colette',
-    dishName: 'Garden Margherita Pizza', dishIcon: 'dish_margherita_pizza',
-    orderLine: 'Craft Pizza Base from Bread & Tomato Sauce!',
-    praiseLine: 'Magnifique! Every crafted bite is perfection!',
-    needs: ['pizza_base', 'cheese', 'tomato', 'mushroom', 'oil', 'herbs'],
-  },
-  {
-    id: 'fiesta_tacos', vipKey: 'sir_reginald', vipName: 'Sir Reginald',
-    dishName: 'Crunchy Fiesta Tacos', dishIcon: 'dish_fiesta_tacos',
-    orderLine: 'Craft Taco Shells & sizzling Fiesta Filling!',
-    praiseLine: 'By my crown, those tacos crunch with glory!',
-    needs: ['taco_shell', 'fiesta_meat', 'lettuce', 'tomato', 'cheese', 'lemon'],
+    id: 'boss_ignis', vipKey: 'boss_ignis', vipName: 'Dragon King Ignis', isBoss: true,
+    role: 'Final Boss • Royal Dragon King', dishIcon: 'dish_dragon_banquet',
+    orderLine: 'FINAL BOSS! Craft an 8-item ROYAL DESSERT MASTERPIECE — chocolate, pastry, berries, waffles & honey!',
+    likes: ['chocolate', 'sweet', 'creamy', 'fruity', 'rich', 'bakery', 'crunchy'],
+    dislikes: ['spicy', 'seafood', 'garlicky'],
+    targetComplex: 20, complexityHint: '★ FINAL BOSS • 7–8 items packed with Stage 3 crafts!',
+    praise3: 'ROOOAR!! LEGENDARY!! The greatest crafted banquet in all the realm!',
+    praise2: 'A worthy royal feast! Pack in even more Stage 3 masterpieces to conquer the Dragon King!',
+    praise1: 'A Dragon King demands a towering, rich, multi-crafted dessert banquet!',
   },
 ];
-
-// Normalize dish recipes with `.steps` compatibility shim for any existing UI reads
-for (const r of RECIPES) {
-  r.cookVerb = 'Cook & Serve!';
-  r.cookShort = 'COOK';
-  r.steps = r.needs.map(id => ({ type: 'item', id }));
-}
 
 // ===========================================================================
 // LOGICAL SIMULATION GRID (matches v1 coordinates mapped into 3D world)
@@ -1315,7 +1399,7 @@ const sfx = {
 // ===========================================================================
 const SAVE_KEY = 'ellies-game:hungries:v4';
 const SKIP_SAVE = location.hash.includes('seed=') || location.search.includes('nosave=1');
-const defaultSave = () => ({ orderIdx: 0, stars: {}, encore: 0, muted: false, discovered: [] });
+const defaultSave = () => ({ orderIdx: 0, stars: {}, scores: {}, encore: 0, muted: false, discovered: [] });
 function loadSave() {
   if (SKIP_SAVE) return defaultSave();
   try {
@@ -1324,6 +1408,7 @@ function loadSave() {
     return {
       orderIdx: Math.max(0, Math.min(RECIPES.length - 1, Number(raw.orderIdx) || 0)),
       stars: (raw.stars && typeof raw.stars === 'object') ? raw.stars : {},
+      scores: (raw.scores && typeof raw.scores === 'object') ? raw.scores : {},
       encore: Number(raw.encore) || 0,
       muted: !!raw.muted,
       discovered: Array.isArray(raw.discovered) ? raw.discovered : [],
@@ -1346,7 +1431,8 @@ let drawerCursor = 0;
 let tray = []; // up to 8 carried items
 let craftedBag = {}; // unlimited Stage 2 & Stage 3 items crafted this order
 let craftSlots = []; // 0-3 items loaded into Crafting Bench
-let dishAdded = [];  // items placed into current order's Dish Bowl (4-8)
+let dishAdded = [];
+let lastTasting = null;  // items placed into current order's Dish Bowl (4-8)
 let wbTab = 'craft'; // 'craft' | 'dish'
 let completedSteps = [];
 let mistakes = 0;
@@ -1937,7 +2023,6 @@ function hasItemCount(id) {
   for (const t of tray) if (t === id) c++;
   return c;
 }
-function ownsInDishOrBag(id) { return dishAdded.includes(id) || hasItemCount(id) > 0; }
 function consumeOne(id) {
   if ((craftedBag[id] || 0) > 0) {
     craftedBag[id]--;
@@ -1951,7 +2036,7 @@ function consumeOne(id) {
 function returnOne(id) {
   if (ITEMS[id].stage >= 2) craftedBag[id] = (craftedBag[id] || 0) + 1;
   else if (tray.length < 8) tray.push(id);
-  else craftedBag[id] = (craftedBag[id] || 0) + 1; // keep safe if tray full
+  else craftedBag[id] = (craftedBag[id] || 0) + 1;
 }
 function allBagEntries() {
   const counts = {};
@@ -1959,41 +2044,106 @@ function allBagEntries() {
   for (const [id, c] of Object.entries(craftedBag)) if (c > 0) counts[id] = (counts[id] || 0) + c;
   return Object.entries(counts).sort((a, b) => (ITEMS[b[0]].stage || 1) - (ITEMS[a[0]].stage || 1));
 }
-function isStepDone(idx) {
-  const rec = currentRecipe();
-  return dishAdded.includes(rec.needs[idx]);
+function calcComplexity(ids) {
+  let pts = 0, s2 = 0, s3 = 0;
+  for (const id of ids) {
+    const st = ITEMS[id]?.stage || 1;
+    pts += st;
+    if (st === 2) s2++;
+    if (st === 3) s3++;
+  }
+  if (s3 >= 1) pts += 2;
+  if (s3 >= 2) pts += 2;
+  return { pts, s2, s3 };
 }
-function getNextPendingIndices() {
-  const rec = currentRecipe();
-  return rec.needs.map((id, i) => dishAdded.includes(id) ? -1 : i).filter(i => i !== -1);
+function pickDishPresentation(ids, guest) {
+  const tagCounts = {};
+  for (const id of ids) {
+    for (const t of (ITEMS[id]?.tags || [])) tagCounts[t] = (tagCounts[t] || 0) + (ITEMS[id].stage || 1);
+  }
+  const has = x => ids.includes(x);
+  let icon = guest.dishIcon || 'dish_egg_toast';
+  if (has('pizza_base')) icon = 'dish_margherita_pizza';
+  else if (has('taco_shell') || has('fiesta_meat')) icon = 'dish_fiesta_tacos';
+  else if (has('tart_shell') || has('choc_ganache')) icon = ids.length >= 7 ? 'dish_dragon_banquet' : 'dish_chocolate_tart';
+  else if (has('golden_pancakes') || has('crispy_waffle')) icon = 'dish_berry_pancakes';
+  else if (has('chowder_base') || has('fish_fillet') || has('glazed_salmon')) icon = ids.length >= 6 ? 'dish_pirate_feast' : 'dish_fish_chowder';
+  else if (has('herb_pasta') || has('fresh_pasta')) icon = 'dish_tomato_pasta';
+  else if (has('spicy_patty') && has('melted_patty')) icon = 'dish_meteor_burger';
+  else if (has('spicy_patty')) icon = 'dish_volcano_steak';
+  else if (has('melted_patty') || has('burger_patty')) icon = 'dish_cheeseburger';
+  else if (has('toast')) icon = 'dish_egg_toast';
+  else if ((tagCounts.chocolate || 0) + (tagCounts.sweet || 0) >= 5) icon = 'dish_chocolate_tart';
+  else if ((tagCounts.seafood || 0) >= 3) icon = 'dish_fish_chowder';
+  else if ((tagCounts.spicy || 0) >= 3) icon = 'dish_volcano_steak';
+
+  const topTag = Object.entries(tagCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'savory';
+  const adjMap = {
+    breakfast: 'Sunny Morning', bakery: 'Artisan Bakery', savory: 'Savory Chef', sweet: 'Sweet Golden',
+    spicy: 'Volcano Fiery', seafood: 'Seven-Seas', meaty: 'Royal Grill', cheesy: 'Melted Cheese',
+    italian: 'Bistro Italian', creamy: 'Velvet Cream', fruity: 'Sparkling Berry', herby: 'Garden Herb',
+    veggie: 'Fresh Harvest', chocolate: 'Royal Chocolate', crunchy: 'Crispy Crunch', garlicky: 'Roasted Garlic',
+    rich: 'Buttery Royal', fresh: 'Zesty Fresh',
+  };
+  const { s3 } = calcComplexity(ids);
+  const noun = s3 >= 3 ? 'Grand Banquet' : (s3 >= 2 ? 'Gourmet Feast' : (ids.length >= 6 ? 'Platter' : 'Special'));
+  return { icon, name: `${adjMap[topTag] || 'Chef Ellie'} ${noun}` };
 }
+
+function scoreDish(guest, ids) {
+  const likes = new Set(guest.likes || []);
+  const dislikes = new Set(guest.dislikes || []);
+  let rawTaste = 0;
+  const notes = [];
+  for (const id of ids) {
+    const it = ITEMS[id];
+    const tags = it?.tags || [];
+    const likeHits = tags.filter(t => likes.has(t)).length;
+    const badHits = tags.filter(t => dislikes.has(t)).length;
+    if (badHits > 0) {
+      rawTaste -= 6 * badHits;
+      notes.push({ id, kind: 'oops', text: `😅 ${it.short}` });
+    } else if (likeHits >= 2) {
+      rawTaste += 11 + (it.stage - 1);
+      notes.push({ id, kind: 'love', text: `❤️ ${it.short}` });
+    } else if (likeHits === 1) {
+      rawTaste += 8;
+      notes.push({ id, kind: 'love', text: `👍 ${it.short}` });
+    } else {
+      rawTaste += 2;
+      notes.push({ id, kind: 'ok', text: `• ${it.short}` });
+    }
+  }
+  const idealTaste = Math.max(36, ids.length * 9.5);
+  const tasteScore = Math.max(0, Math.min(50, Math.round((rawTaste / idealTaste) * 50)));
+
+  const { pts, s2, s3 } = calcComplexity(ids);
+  let complexityScore = Math.max(0, Math.min(50, Math.round((pts / guest.targetComplex) * 50)));
+  let bossTip = '';
+  if (guest.isBoss && s3 === 0) {
+    complexityScore = Math.min(complexityScore, 30);
+    bossTip = 'Tip: Bosses expect Stage 3 crafted masterpieces for max complexity!';
+  } else if (guest.isBoss && ids.length < 6) {
+    complexityScore = Math.min(complexityScore, 36);
+    bossTip = 'Tip: Bosses love grand 6–8 item creations!';
+  }
+
+  const total = tasteScore + complexityScore;
+  const stars = total >= 85 ? 3 : (total >= 60 ? 2 : 1);
+  const pres = pickDishPresentation(ids, guest);
+  const reaction = stars === 3 ? guest.praise3 : (stars === 2 ? guest.praise2 : guest.praise1);
+  return { tasteScore, complexityScore, total, stars, pts, s2, s3, notes, pres, reaction, bossTip };
+}
+
 function stationTitle(id) {
   return { pantry: 'Pantry', cupboards: 'Cupboards', fridges: 'Fridges', stove: 'Crafting Bench & Stove', counter: 'Green Counter' }[id] || id;
 }
-function collectTree(targetId, outSet = new Set(), outList = []) {
-  if (outSet.has(targetId)) return outList;
-  outSet.add(targetId);
-  const cr = CRAFT_BY_OUT.get(targetId);
-  if (cr) {
-    for (const inp of cr.in) collectTree(inp, outSet, outList);
-  }
-  outList.push(targetId);
-  return outList;
-}
 function getHintMessage() {
-  const rec = currentRecipe();
-  if (dishReady) return `Your ${rec.dishName} is ready! Serve ${rec.vipName} at the Green Counter!`;
-  const missing = rec.needs.filter(id => !dishAdded.includes(id));
-  if (missing.length === 0) return `All ${rec.needs.length} ingredients are in the bowl! Tap "Cook & Finish Dish!"`;
-  const target = missing[0];
-  if (hasItemCount(target) > 0) return `You have ${ITEMS[target].label}! Switch to "Build Dish" at the Stove to add it!`;
-  const cr = CRAFT_BY_OUT.get(target);
-  if (cr) {
-    const haveIn = cr.in.every(i => hasItemCount(i) > 0);
-    if (haveIn) return `Ready to craft ${ITEMS[target].label}! Open the Stove -> Craft tab (${cr.in.map(i => ITEMS[i].label).join(' + ')})!`;
-    return `To craft ${ITEMS[target].label}, gather: ${cr.in.map(i => ITEMS[i].label).join(' + ')} (check 📋 Recipe tree!).`;
-  }
-  return `Grab ${ITEMS[target].label} from the ${stationTitle(ITEMS[target].station)}!`;
+  const g = currentRecipe();
+  if (dishReady) return `Your custom dish is ready! Carry it to the Green Counter for ${g.vipName} to taste-test!`;
+  const likeNames = g.likes.slice(0, 3).map(t => TAG_INFO[t] || t).join(', ');
+  if (dishAdded.length >= 4) return `You have ${dishAdded.length} items in your dish! Add more for higher Complexity, or tap Cook & Serve!`;
+  return `${g.vipName} loves ${likeNames}! Craft Stage 2 & 3 items at the Stove, then combine 4–8 items!`;
 }
 
 function showToast(text, kind = 'hint', duration = 3.2, speaker = 'ellie') {
@@ -2030,11 +2180,11 @@ function setOverlay(nextMode) {
 function totalStars() { return Object.values(saveData.stars).reduce((a, b) => a + b, 0); }
 
 function renderHud() {
-  const rec = currentRecipe();
-  const orderTag = saveData.encore > 0 && !activeReplay ? `Encore #${saveData.encore}` : `Order #${recipeIdx + 1}`;
+  const g = currentRecipe();
+  const orderTag = saveData.encore > 0 && !activeReplay ? `Encore #${saveData.encore}` : `Guest #${recipeIdx + 1}`;
   const orderEl = $('hud-order');
-  orderEl.textContent = rec.isBoss ? `★ BOSS • ${rec.vipName} — ${rec.dishName}` : `${orderTag}: ${rec.vipName} — ${rec.dishName}`;
-  orderEl.className = 'pill order' + (rec.isBoss ? ' boss' : '');
+  orderEl.textContent = g.isBoss ? `★ BOSS • ${g.vipName} (${g.role})` : `${orderTag}: ${g.vipName} (${g.role})`;
+  orderEl.className = 'pill order' + (g.isBoss ? ' boss' : '');
   $('hud-stars').textContent = `★ ${totalStars()} / ${RECIPES.length * 3}`;
   $('btn-mute').textContent = saveData.muted ? '[M] Muted' : '[M] Sound';
   $('btn-view').textContent = highCam ? '[V] High 3D' : '[V] Cozy 3D';
@@ -2042,29 +2192,28 @@ function renderHud() {
   $('btn-pad').textContent = showTouchPad ? 'Pad On' : 'Pad';
   $('btn-undo').disabled = dishAdded.length === 0 || dishServed;
 
+  // Bottom bar: live Guest Craving Tags + Dish Progress!
   const seqWrap = $('seq-wrap');
   seqWrap.innerHTML = '';
   const lbl = document.createElement('span');
   lbl.className = 'seq-lbl';
-  lbl.innerHTML = `Dish<br>${dishAdded.length}/${rec.needs.length}`;
+  lbl.innerHTML = g.isBoss ? 'Boss<br>Craves' : 'VIP<br>Craves';
   seqWrap.appendChild(lbl);
 
-  rec.needs.forEach((id) => {
-    const done = dishAdded.includes(id);
-    const have = !done && hasItemCount(id) > 0;
-    const el = document.createElement('div');
-    el.className = 'seq-slot' + (done ? ' done' : (have ? ' next' : ''));
-    const im = document.createElement('img');
-    im.className = 'px'; im.src = ATLAS.items_ui[id]; im.alt = ITEMS[id].label;
-    el.appendChild(im);
-    const sp = document.createElement('span'); sp.textContent = ITEMS[id].short;
-    el.appendChild(sp);
-    if (done) {
-      const ck = document.createElement('span'); ck.className = 'check'; ck.textContent = '✓';
-      el.appendChild(ck);
-    }
-    seqWrap.appendChild(el);
+  const chips = document.createElement('div');
+  chips.className = 'crave-chips';
+  g.likes.slice(0, 5).forEach(t => {
+    const s = document.createElement('span'); s.className = 'ctag'; s.textContent = TAG_INFO[t] || t; chips.appendChild(s);
   });
+  g.dislikes.slice(0, 2).forEach(t => {
+    const s = document.createElement('span'); s.className = 'ctag no'; s.textContent = `✕ ${(TAG_INFO[t] || t).replace(/^[^ ]+ /, '')}`; chips.appendChild(s);
+  });
+  const cx = calcComplexity(dishAdded);
+  const cxTag = document.createElement('span');
+  cxTag.className = 'ctag cx';
+  cxTag.textContent = `Dish: ${dishAdded.length}/4–8 • Complexity ${cx.pts}/${g.targetComplex}`;
+  chips.appendChild(cxTag);
+  seqWrap.appendChild(chips);
 
   const craftedCount = Object.values(craftedBag).reduce((a, b) => a + b, 0);
   $('tray-title').textContent = `Tray (${tray.length}/8) • Crafted (${craftedCount})`;
@@ -2100,15 +2249,16 @@ function openStation(stationId) {
     if (dishReady && !dishServed) serveDish();
     else if (!greetedVip) {
       greetedVip = true; sfx.bell(); bellTimer = 0.8;
-      const rec = currentRecipe();
-      showToast(`${rec.vipName}: "${rec.orderLine}"`, 'hint', 4.2, 'vip');
+      const g = currentRecipe();
+      showToast(`${g.vipName}: "${g.orderLine}"`, g.isBoss ? 'warn' : 'hint', 4.6, 'vip');
     } else {
-      showToast(getHintMessage(), 'hint', 4.0, 'vip');
+      const g = currentRecipe();
+      showToast(`${g.vipName}: "${g.orderLine}" (Tap 📋 Craving anytime!)`, 'hint', 4.2, 'vip');
     }
     return;
   }
   if (stationId === 'stove') {
-    if (dishReady) { showToast(`Your ${currentRecipe().dishName} is ready! Serve it at the Green Counter!`, 'good', 3.5); return; }
+    if (dishReady) { showToast(`Your custom dish is ready! Serve ${currentRecipe().vipName} at the Green Counter!`, 'good', 3.5); return; }
     activeStation = 'stove'; sfx.open();
     setOverlay('stove');
     setStoveBubble(getHintMessage(), 'good', 'Crafting Bench');
@@ -2161,15 +2311,17 @@ function toggleShelfItem(itemId) {
 }
 
 function renderStove() {
-  const rec = currentRecipe();
-  $('stove-title').textContent = `Crafting Bench & Stove — ${rec.dishName}`;
-  $('stove-sub').textContent = `For ${rec.vipName} • Combine 2-3 items to craft Stage 2 & Stage 3, then build the ${rec.needs.length}-item dish!`;
+  const g = currentRecipe();
+  $('stove-title').textContent = `Crafting Bench & Stove — Cooking for ${g.vipName}`;
+  $('stove-sub').textContent = g.isBoss
+    ? `★ BOSS! Expects high complexity (${g.complexityHint})`
+    : `VIP Guest! Craft Stage 2 & 3 items, then invent any 4–8 item dish!`;
   $('tab-craft').classList.toggle('active', wbTab === 'craft');
   $('tab-dish').classList.toggle('active', wbTab === 'dish');
   $('pane-craft').hidden = wbTab !== 'craft';
   $('pane-dish').hidden = wbTab !== 'dish';
 
-  // Render Craft tab
+  // Tab 1: Craft Ingredient (2-3 items)
   const crow = $('craft-row'); crow.innerHTML = '';
   for (let i = 0; i < 3; i++) {
     if (i > 0) { const op = document.createElement('span'); op.className = 'craft-op'; op.textContent = '+'; crow.appendChild(op); }
@@ -2207,33 +2359,43 @@ function renderStove() {
   doCraftBtn.className = 'btn-cook' + (match ? ' ready' : '');
   doCraftBtn.textContent = match ? `✨ Craft ${ITEMS[match.out].label}!` : '✨ Craft Item!';
 
-  // Render Dish tab (4-8 ingredients)
+  // Tab 2: Free-Form Dish Builder (ANY 4 to 8 ingredients!)
+  const cx = calcComplexity(dishAdded);
+  const pct = Math.min(100, Math.round((cx.pts / g.targetComplex) * 100));
+  $('dish-cx-label').textContent = `Complexity: ${cx.pts} / ${g.targetComplex} (S2:${cx.s2} • S3:${cx.s3})`;
+  $('dish-cx-fill').style.width = `${pct}%`;
+  $('dish-cx-goal').textContent = g.isBoss ? '★ Boss Level' : 'Cozy VIP';
+
   const dslots = $('dish-slots'); dslots.innerHTML = '';
-  rec.needs.forEach(id => {
-    const got = dishAdded.includes(id);
+  for (let i = 0; i < 8; i++) {
+    const id = dishAdded[i];
     const el = document.createElement('div');
-    el.className = 'dish-slot' + (got ? ' got' : '');
-    const im = document.createElement('img'); im.className = 'px'; im.src = ATLAS.items_ui[id]; im.alt = ITEMS[id].label;
-    el.appendChild(im);
-    const sp = document.createElement('span'); sp.textContent = (got ? '✓ ' : '') + ITEMS[id].label;
-    el.appendChild(sp);
-    if (got) {
-      el.style.cursor = 'pointer';
-      el.title = 'Tap to remove back to bag';
-      el.onclick = () => {
-        dishAdded = dishAdded.filter(x => x !== id);
-        returnOne(id); sfx.putBack(); renderStove(); renderHud();
+    el.className = 'dish-slot' + (id ? ' got' : '');
+    if (id) {
+      const xb = document.createElement('button'); xb.type = 'button'; xb.className = 'xrm'; xb.textContent = '×';
+      xb.onclick = e => {
+        e.stopPropagation();
+        dishAdded.splice(i, 1); returnOne(id); sfx.putBack(); renderStove(); renderHud();
       };
+      el.appendChild(xb);
+      const im = document.createElement('img'); im.className = 'px'; im.src = ATLAS.items_ui[id]; im.alt = ITEMS[id].label;
+      el.appendChild(im);
+      const sp = document.createElement('span'); sp.textContent = `${ITEMS[id].short} (S${ITEMS[id].stage})`;
+      el.appendChild(sp);
+    } else {
+      el.innerHTML = `<span style="opacity:0.65;">${i < 4 ? `Slot ${i + 1} (Req)` : `Slot ${i + 1} (Bonus)`}</span>`;
     }
     dslots.appendChild(el);
-  });
-  const allGot = rec.needs.every(id => dishAdded.includes(id));
+  }
+  const canCook = dishAdded.length >= 4 && dishAdded.length <= 8;
   const cookBtn = $('btn-cook');
-  cookBtn.disabled = !allGot;
-  cookBtn.className = 'btn-cook' + (allGot ? ' ready' : '');
-  cookBtn.textContent = allGot ? `🔥 Cook ${rec.dishName}!` : `Add ${rec.needs.length - dishAdded.length} more item(s)`;
+  cookBtn.disabled = !canCook;
+  cookBtn.className = 'btn-cook' + (canCook ? ' ready' : '');
+  cookBtn.textContent = canCook
+    ? `🔥 Cook & Serve (${dishAdded.length} items)!`
+    : `Add ${4 - dishAdded.length} more item(s) to cook`;
 
-  // Render shared Kitchen Bag (Tray + Crafted Bag)
+  // Shared Kitchen Bag (Tray + Crafted Bag)
   const bg = $('bag-grid'); bg.innerHTML = '';
   const entries = allBagEntries();
   if (entries.length === 0) {
@@ -2243,7 +2405,7 @@ function renderStove() {
     const it = ITEMS[id];
     const chip = document.createElement('button');
     chip.type = 'button';
-    chip.className = 'bag-chip' + (it.stage === 2 ? ' s2' : (it.stage === 3 ? ' s3' : '')) + (rec.needs.includes(id) && !dishAdded.includes(id) ? ' needed' : '');
+    chip.className = 'bag-chip' + (it.stage === 2 ? ' s2' : (it.stage === 3 ? ' s3' : ''));
     const im = document.createElement('img'); im.className = 'px'; im.src = ATLAS.items_ui[id]; im.alt = it.label;
     chip.appendChild(im);
     const sp = document.createElement('span'); sp.textContent = it.label;
@@ -2255,25 +2417,22 @@ function renderStove() {
 }
 
 function onBagChipClick(id) {
-  const rec = currentRecipe();
   if (wbTab === 'craft') {
     if (craftSlots.length >= 3) { sfx.oops(); setStoveBubble('Crafting bowl holds up to 3 items! Remove one with × or tap Clear Slots.', 'warn', 'Full'); return; }
     if (!consumeOne(id)) return;
     craftSlots.push(id); sfx.pick();
     const match = craftSlots.length >= 2 ? CRAFT_MAP.get(recipeKey(craftSlots)) : null;
     if (match) setStoveBubble(`Awesome combo! Tap "Craft ${ITEMS[match.out].label}!"`, 'good', 'Recipe Found!');
-    else if (craftSlots.length >= 2) setStoveBubble('No recipe for those items yet — try swapping one, or check 📋 Recipe Tree!', 'hint', 'Try another combo');
+    else if (craftSlots.length >= 2) setStoveBubble('No recipe for those items yet — swap one, or open Crafting Book ([C])!', 'hint', 'Experiment');
     renderStove(); renderHud();
   } else {
-    if (!rec.needs.includes(id)) {
-      mistakes++; sfx.oops();
-      setStoveBubble(`${rec.vipName} doesn't need ${ITEMS[id].label} in ${rec.dishName}. Try crafting it or check 📋 Recipe Tree!`, 'warn', 'Not needed');
-      return;
-    }
-    if (dishAdded.includes(id)) { setStoveBubble(`${ITEMS[id].label} is already in the dish bowl!`, 'hint', 'Already added'); return; }
+    if (dishAdded.length >= 8) { sfx.oops(); setStoveBubble('Dish holds up to 8 ingredients! Tap × to swap one, or Cook & Serve!', 'warn', 'Dish Full (8/8)'); return; }
+    if (dishAdded.includes(id)) { setStoveBubble(`${ITEMS[id].label} is already in your dish — try mixing a different ingredient!`, 'hint', 'Variety bonus'); return; }
     if (!consumeOne(id)) return;
     dishAdded.push(id); sfx.place(); spawnBurst(44, 46, '#fae588', 7, 1.5);
-    setStoveBubble(`Added ${ITEMS[id].label} to ${rec.dishName}! (${dishAdded.length}/${rec.needs.length})`, 'good', 'Yum!');
+    const g = currentRecipe();
+    const cx = calcComplexity(dishAdded);
+    setStoveBubble(`Added ${ITEMS[id].label} (Stage ${ITEMS[id].stage})! Dish has ${dishAdded.length} items, Complexity ${cx.pts}/${g.targetComplex}.`, 'good', 'Building Dish');
     renderStove(); renderHud();
   }
 }
@@ -2299,18 +2458,21 @@ function clearCraftSlots() {
   sfx.putBack(); renderStove(); renderHud();
 }
 
-function tryAddItemAtStove(trayIndex) {
-  const id = tray[trayIndex];
-  if (id) onBagChipClick(id);
+function clearDishSlots() {
+  while (dishAdded.length > 0) returnOne(dishAdded.pop());
+  sfx.putBack(); renderStove(); renderHud();
 }
 
 function tryCookAtStove() {
-  const rec = currentRecipe();
-  if (!rec.needs.every(id => dishAdded.includes(id))) {
+  if (dishAdded.length < 4 || dishAdded.length > 8) {
     sfx.oops();
-    setStoveBubble(getHintMessage(), 'warn', 'Not ready yet');
+    setStoveBubble('Add between 4 and 8 ingredients before cooking your dish!', 'warn', 'Need 4–8 items');
     return;
   }
+  const g = currentRecipe();
+  lastTasting = scoreDish(g, dishAdded);
+  carryDishMesh.material.map = itemTexs[lastTasting.pres.icon]; carryDishMesh.material.needsUpdate = true;
+  servedDishMesh.material.map = itemTexs[lastTasting.pres.icon]; servedDishMesh.material.needsUpdate = true;
   cookAnimTimer = 1.6; sfx.cook(); spawnBurst(35, 46, '#f0be46', 14, 1.6);
   finishDishReady();
 }
@@ -2328,125 +2490,122 @@ function undoLastStoveStep() {
   renderHud();
 }
 
-function clearTray() {
-  clearCraftSlots();
-  tray = []; sfx.putBack();
-  if (mode === 'stove') { setStoveBubble('Cleared your Carry Tray! (Your crafted Stage 2/3 items are still safe.)', 'hint', 'Tray Cleared'); renderStove(); }
-  else showToast('Tray cleared!', 'hint', 2.4);
-  renderHud();
-}
-
 function restartCurrentOrder() {
-  tray = []; craftedBag = {}; craftSlots = []; dishAdded = []; completedSteps = []; mistakes = 0;
+  tray = []; craftedBag = {}; craftSlots = []; dishAdded = []; lastTasting = null; mistakes = 0;
   dishReady = false; dishServed = false; cookAnimTimer = 0;
   sfx.putBack();
-  const rec = currentRecipe();
   setOverlay('playing'); renderHud();
-  showToast(`Restarted ${rec.dishName}! Fresh tray and crafting bench.`, 'good', 3.4);
+  showToast(`Fresh start for ${currentRecipe().vipName}! Invent any 4–8 item dish they'll love!`, 'good', 3.4);
 }
 
 function openRecipeRequest() {
   sfx.open();
-  const rec = currentRecipe();
-  $('req-title').textContent = rec.isBoss ? `★ BOSS Crafting Tree: ${rec.dishName}` : `📋 Crafting Tree: ${rec.dishName}`;
+  const g = currentRecipe();
+  $('req-title').textContent = g.isBoss ? `★ BOSS Craving: ${g.vipName}` : `📋 Guest Craving: ${g.vipName}`;
   $('req-head').innerHTML =
-    `<img class="px" src="${allUiCast[rec.vipKey]}" width="${rec.isBoss ? 50 : 44}" height="${rec.isBoss ? 72 : 66}" alt="${rec.vipName}">` +
-    `<img class="px" src="${ATLAS.items_ui[rec.dishIcon]}" width="44" height="44" alt="${rec.dishName}">` +
-    `<div><div style="font-size:14px;font-weight:900;color:var(--cream-l);">${rec.vipName} — ${rec.needs.length} Dish Ingredients</div>` +
-    `<div class="req-quote">"${rec.orderLine}"</div></div>`;
+    `<img class="px" src="${allUiCast[g.vipKey]}" width="${g.isBoss ? 52 : 46}" height="${g.isBoss ? 75 : 68}" alt="${g.vipName}">` +
+    `<div><div style="font-size:14px;font-weight:900;color:var(--cream-l);">${g.vipName} &bull; ${g.role}</div>` +
+    `<div class="req-quote">"${g.orderLine}"</div></div>`;
 
-  const seen = new Set(); const list = [];
-  for (const id of rec.needs) collectTree(id, seen, list);
-  const elList = $('req-list'); elList.innerHTML = '';
-  // Show dish ingredients first, then Stage 3 -> Stage 2 -> Stage 1 sources!
-  list.sort((a, b) => (ITEMS[b].stage || 1) - (ITEMS[a].stage || 1));
-  list.forEach(id => {
-    const it = ITEMS[id];
-    const cr = CRAFT_BY_OUT.get(id);
-    const owned = ownsInDishOrBag(id);
-    const isFinal = rec.needs.includes(id);
-    const row = document.createElement('div');
-    row.className = `tree-item s${it.stage || 1}` + (owned ? ' owned' : '');
-    const badge = document.createElement('span');
-    badge.className = `tree-badge s${it.stage || 1}`;
-    badge.textContent = it.stage === 1 ? 'CORE' : (it.stage === 2 ? 'STAGE 2' : 'STAGE 3');
-    row.appendChild(badge);
-    const im = document.createElement('img'); im.className = 'px'; im.src = ATLAS.items_ui[id]; im.alt = it.label;
-    row.appendChild(im);
-    const txt = document.createElement('span');
-    txt.innerHTML = `<strong>${owned ? '✓ ' : ''}${it.label}</strong>${isFinal ? ' <span style="color:var(--gld-l);font-size:9px;">(DISH)</span>' : ''}`;
-    row.appendChild(txt);
-    const how = document.createElement('span');
-    how.style.cssText = 'margin-left:auto;color:var(--st-l);font-size:10px;';
-    how.textContent = cr ? `= ${cr.in.map(x => ITEMS[x].label).join(' + ')}` : `From ${stationTitle(it.station)}`;
-    row.appendChild(how);
-    elList.appendChild(row);
-  });
+  const el = $('req-list');
+  const likeHtml = g.likes.map(t => `<span class="ctag">${TAG_INFO[t] || t}</span>`).join('');
+  const badHtml = g.dislikes.map(t => `<span class="ctag no">✕ ${TAG_INFO[t] || t}</span>`).join('');
+  const best = saveData.scores[g.id];
+  el.innerHTML = `
+    <div style="display:grid;gap:8px;margin-bottom:6px;">
+      <div style="background:#222638;border:2px solid var(--grn-b);border-radius:8px;padding:8px 10px;">
+        <div style="font-size:10px;font-weight:900;color:#88d47c;text-transform:uppercase;margin-bottom:5px;">❤️ Loves Eating (Taste Match — up to 50 pts)</div>
+        <div class="crave-chips">${likeHtml}</div>
+      </div>
+      <div style="background:#222638;border:2px solid var(--red-d);border-radius:8px;padding:8px 10px;">
+        <div style="font-size:10px;font-weight:900;color:#ff9e96;text-transform:uppercase;margin-bottom:5px;">😅 Not a Fan Of (Avoid these!)</div>
+        <div class="crave-chips">${badHtml}</div>
+      </div>
+      <div style="background:#222638;border:2px solid var(--gld-b);border-radius:8px;padding:8px 10px;">
+        <div style="font-size:10px;font-weight:900;color:var(--gld-l);text-transform:uppercase;margin-bottom:3px;">⚗ Complexity Expectation (up to 50 pts)</div>
+        <div style="font-size:12px;font-weight:800;color:var(--cream-l);">${g.complexityHint} &bull; Target Complexity: <strong style="color:var(--gld-l);">${g.targetComplex}</strong></div>
+        <div style="font-size:10.5px;color:var(--st-l);margin-top:3px;">Core = +1 pt &bull; Stage 2 Craft = +2 pts &bull; Stage 3 Craft = +3 pts (+bonus!)</div>
+        ${best ? `<div style="font-size:11px;color:#88d47c;margin-top:4px;font-weight:800;">Your Best Score: ${best} / 100</div>` : ''}
+      </div>
+    </div>`;
   setOverlay('recipe');
 }
 
 function finishDishReady() {
   dishReady = true; sfx.bell(); bellTimer = 1.1;
   setOverlay('playing'); renderHud();
-  showToast(`Your ${currentRecipe().dishName} is ready! Serve it at the Green Counter!`, 'good', 5.0);
+  showToast(`Your "${lastTasting.pres.name}" is ready! Serve it to ${currentRecipe().vipName} at the Green Counter!`, 'good', 5.0);
 }
 
 function serveDish() {
-  const rec = currentRecipe();
+  const g = currentRecipe();
+  const res = lastTasting || scoreDish(g, dishAdded);
   dishServed = true; bellTimer = 2.0; ellie.facing = -1;
   sfx.win();
   spawnBurst(288, 108, '#fae588', 18, 1.8);
   spawnBurst(238, 120, '#88d47c', 12, 2.0);
   spawnBurst(328, 120, '#ed8068', 12, 2.0);
-  const earned = mistakes <= 1 ? 3 : 2;
-  saveData.stars[rec.id] = Math.max(saveData.stars[rec.id] || 0, earned);
+
+  saveData.stars[g.id] = Math.max(saveData.stars[g.id] || 0, res.stars);
+  saveData.scores[g.id] = Math.max(saveData.scores[g.id] || 0, res.total);
   const allDone = RECIPES.every(r => (saveData.stars[r.id] || 0) > 0);
   if (!activeReplay && recipeIdx === RECIPES.length - 1 && allDone) saveData.encore = (saveData.encore || 0) + 1;
   persistSave(); renderHud();
-  $('win-title').textContent = (allDone && !activeReplay && recipeIdx === RECIPES.length - 1) ? 'Grand Master Crafter!' : `${rec.dishName} Served!`;
-  $('win-stars').textContent = earned === 3 ? '★★★' : '★★☆';
-  $('win-msg').textContent = `${rec.vipName}: "${rec.praiseLine}"` + (mistakes === 0 ? ' (Perfect craft!)' : '');
+
+  $('win-title').textContent = `${res.pres.name} — ${res.total} / 100!`;
+  $('win-stars').textContent = '★'.repeat(res.stars) + '☆'.repeat(3 - res.stars);
   $('win-cast').innerHTML =
-    `<img class="px" src="${allUiCast[rec.vipKey]}" width="${rec.isBoss ? 62 : 52}" height="${rec.isBoss ? 90 : 78}" alt="${rec.vipName}">` +
-    `<img class="px" src="${ATLAS.items_ui[rec.dishIcon]}" width="42" height="42" alt="${rec.dishName}">` +
+    `<img class="px" src="${allUiCast[g.vipKey]}" width="${g.isBoss ? 62 : 52}" height="${g.isBoss ? 90 : 78}" alt="${g.vipName}">` +
+    `<img class="px" src="${ATLAS.items_ui[res.pres.icon]}" width="44" height="44" alt="${res.pres.name}">` +
     `<img class="px" src="${ATLAS.chef_ellie_ui.cheer}" width="52" height="72" alt="Chef Ellie cheering">`;
-  $('btn-next-order').textContent = activeReplay ? 'Continue Orders!' : (recipeIdx === RECIPES.length - 1 ? 'Start Encore Mode!' : 'Next VIP Guest!');
+
+  const noteHtml = res.notes.map(n => `<span class="sc-chip ${n.kind}">${n.text}</span>`).join('');
+  $('win-score-box').innerHTML = `
+    <div class="sc-row"><span class="sc-lbl">❤️ Taste Match</span><span class="sc-bar taste"><i style="width:${res.tasteScore * 2}%"></i></span><span class="sc-val">${res.tasteScore} / 50</span></div>
+    <div class="sc-row"><span class="sc-lbl">⚗ Complexity</span><span class="sc-bar comp"><i style="width:${res.complexityScore * 2}%"></i></span><span class="sc-val">${res.complexityScore} / 50</span></div>
+    <div class="sc-total">Total Score: ${res.total} / 100 <span style="font-size:11px;color:var(--st-l);">(${dishAdded.length} items • S2:${res.s2} • S3:${res.s3})</span></div>
+    <div class="sc-notes">${noteHtml}</div>
+    ${res.bossTip ? `<div style="text-align:center;font-size:10.5px;color:#ffd4ce;margin-top:6px;font-weight:800;">${res.bossTip}</div>` : ''}`;
+
+  $('win-msg').textContent = `${g.vipName}: "${res.reaction}"`;
+  $('btn-next-order').textContent = activeReplay ? 'Continue Guests!' : (recipeIdx === RECIPES.length - 1 ? 'Start Encore Mode!' : 'Next Guest!');
   setOverlay('win');
 }
 
 function startOrder(idx, isReplay = false) {
   recipeIdx = idx; activeReplay = isReplay;
   if (!isReplay) { saveData.orderIdx = idx; persistSave(); }
-  tray = []; craftedBag = {}; craftSlots = []; dishAdded = []; completedSteps = []; mistakes = 0; wbTab = 'craft';
+  tray = []; craftedBag = {}; craftSlots = []; dishAdded = []; lastTasting = null; mistakes = 0; wbTab = 'craft';
   dishReady = false; dishServed = false; greetedVip = false; bellTimer = 0; cookAnimTimer = 0;
   ellie.x = 328; ellie.y = 124; ellie.facing = -1; ellie.path = []; ellie.targetStation = null;
-  const rec = currentRecipe();
-  vipMat.map = vipTexs[rec.vipKey]; vipMat.needsUpdate = true;
-  const sc = rec.isBoss ? 1.18 : 1.0;
+  const g = currentRecipe();
+  vipMat.map = vipTexs[g.vipKey]; vipMat.needsUpdate = true;
+  const sc = g.isBoss ? 1.18 : 1.0;
   vipMesh.scale.set(sc, sc, 1);
-  bossAura.visible = !!rec.isBoss;
-  bossOrbitGroup.visible = !!rec.isBoss;
-  carryDishMesh.material.map = itemTexs[rec.dishIcon]; carryDishMesh.material.needsUpdate = true;
-  servedDishMesh.material.map = itemTexs[rec.dishIcon]; servedDishMesh.material.needsUpdate = true;
+  bossAura.visible = !!g.isBoss;
+  bossOrbitGroup.visible = !!g.isBoss;
+  carryDishMesh.material.map = itemTexs[g.dishIcon]; carryDishMesh.material.needsUpdate = true;
+  servedDishMesh.material.map = itemTexs[g.dishIcon]; servedDishMesh.material.needsUpdate = true;
   setOverlay('playing'); renderHud();
-  if (rec.isBoss) sfx.bossFanfare();
-  showToast(`${rec.vipName}: "${rec.orderLine}"`, rec.isBoss ? 'warn' : 'hint', 4.6, 'vip');
+  if (g.isBoss) sfx.bossFanfare();
+  showToast(`${g.vipName}: "${g.orderLine}"`, g.isBoss ? 'warn' : 'hint', 5.0, 'vip');
 }
 
 function openBossBoard() {
   sfx.bossFanfare();
   const grid = $('boss-grid'); grid.innerHTML = '';
-  RECIPES.forEach((rec, idx) => {
-    if (!rec.isBoss) return;
-    const st = saveData.stars[rec.id] || 0;
+  RECIPES.forEach((g, idx) => {
+    if (!g.isBoss) return;
+    const st = saveData.stars[g.id] || 0;
+    const sc = saveData.scores[g.id] || 0;
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'boss-card' + (st > 0 ? ' beaten' : '');
     card.innerHTML =
       `<span class="boss-tag">★ BOSS</span>` +
-      `<img class="px" src="${allUiCast[rec.vipKey]}" width="50" height="72" alt="${rec.vipName}">` +
-      `<div class="bn">${rec.vipName}</div>` +
-      `<div class="bd">${rec.dishName} (${rec.needs.length} items)</div>` +
+      `<img class="px" src="${allUiCast[g.vipKey]}" width="50" height="72" alt="${g.vipName}">` +
+      `<div class="bn">${g.vipName}</div>` +
+      `<div class="bd">${g.role}${sc ? ` • Best ${sc}/100` : ''}</div>` +
       `<div class="bs">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div>`;
     card.onclick = () => startOrder(idx, true);
     grid.appendChild(card);
@@ -2457,13 +2616,14 @@ function openBossBoard() {
 function openCookbook() {
   sfx.open();
   const grid = $('cb-grid'); grid.innerHTML = '';
-  const unlocked = RECIPES.filter(r => (saveData.stars[r.id] || 0) > 0).length;
-  $('book-sub').textContent = `${unlocked}/${RECIPES.length} dishes • ${saveData.discovered.length}/${CRAFT_RECIPES.length} crafted • ★ ${totalStars()}/${RECIPES.length * 3}`;
-  RECIPES.forEach((rec, idx) => {
-    const st = saveData.stars[rec.id] || 0;
+  const served = RECIPES.filter(r => (saveData.stars[r.id] || 0) > 0).length;
+  $('book-sub').textContent = `${served}/${RECIPES.length} guests served • ${saveData.discovered.length}/${CRAFT_RECIPES.length} crafted • ★ ${totalStars()}/${RECIPES.length * 3}`;
+  RECIPES.forEach((g, idx) => {
+    const st = saveData.stars[g.id] || 0;
+    const sc = saveData.scores[g.id] || 0;
     const card = document.createElement('button');
     card.type = 'button'; card.className = 'cb-card' + (st > 0 ? ' unlocked' : '');
-    card.innerHTML = `<img class="px" src="${ATLAS.items_ui[rec.dishIcon]}" alt="${rec.dishName}"><span class="cn">${idx + 1}. ${rec.dishName}</span><span class="cv">${rec.needs.length} items • ${rec.vipName}</span><span class="cs">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span>`;
+    card.innerHTML = `<img class="px" src="${allUiCast[g.vipKey]}" style="width:28px;height:40px;" alt="${g.vipName}"><span class="cn">${idx + 1}. ${g.vipName}</span><span class="cv">${g.isBoss ? '★ BOSS' : 'VIP'}${sc ? ` • ${sc}/100` : ''}</span><span class="cs">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span>`;
     card.onclick = () => startOrder(idx, true);
     grid.appendChild(card);
   });
@@ -2537,6 +2697,7 @@ $('btn-bosses').onclick = () => { unlockAudio(); mode === 'bosses' ? setOverlay(
 $('btn-recipe').onclick = () => { unlockAudio(); mode === 'recipe' ? setOverlay('playing') : openRecipeRequest(); };
 $('recipe-close').onclick = () => setOverlay('playing');
 $('btn-req-restart').onclick = () => restartCurrentOrder();
+$('btn-req-book').onclick = () => openCookbook();
 $('btn-new-game').onclick = () => { unlockAudio(); setOverlay('newgame'); };
 $('btn-ng-cancel').onclick = () => setOverlay('playing');
 $('btn-ng-confirm').onclick = () => { saveData = defaultSave(); persistSave(); startOrder(0, false); };
@@ -2582,11 +2743,13 @@ $('tab-craft').onclick = () => { wbTab = 'craft'; renderStove(); };
 $('tab-dish').onclick = () => { wbTab = 'dish'; renderStove(); };
 $('btn-do-craft').onclick = () => doCraft();
 $('btn-craft-clear').onclick = () => clearCraftSlots();
+$('btn-dish-clear').onclick = () => clearDishSlots();
 $('btn-stove-restart').onclick = () => restartCurrentOrder();
 $('btn-dish-restart').onclick = () => restartCurrentOrder();
 $('btn-dish-recipe').onclick = () => openRecipeRequest();
 $('btn-stove-hint').onclick = () => { sfx.open(); setStoveBubble(getHintMessage(), 'hint', 'Friendly Hint'); };
 $('btn-cook').onclick = () => tryCookAtStove();
+$('btn-try-again').onclick = () => startOrder(recipeIdx, activeReplay);
 $('btn-next-order').onclick = () => advanceAfterWin();
 $('btn-win-book').onclick = () => openCookbook();
 $('btn-book-reset').onclick = () => { saveData = defaultSave(); persistSave(); renderHud(); openCookbook(); };
@@ -2614,8 +2777,7 @@ function update(dt) {
   if (bellTimer > 0) bellTimer -= dt;
   if (cookAnimTimer > 0) cookAnimTimer -= dt;
 
-  const rec = currentRecipe();
-  const cookDone = rec.steps.some((s, i) => s.type === 'cook' && isStepDone(i));
+  const cookDone = dishAdded.length >= 4;
   if ((cookDone || cookAnimTimer > 0) && !dishReady && Math.random() < dt * 7) {
     const m = new THREE.Mesh(pGeo, new THREE.MeshBasicMaterial({ color: Math.random() > 0.4 ? '#f7f3e8' : '#c9e0ea' }));
     m.position.set(to3DX(35) + (Math.random() - 0.5) * 0.4, 1.65, to3DZ(46) + (Math.random() - 0.5) * 0.4);
@@ -2674,12 +2836,13 @@ function update(dt) {
 
 function sync3D(dt) {
   const rec = currentRecipe();
-  const cookDone = rec.steps.some((s, i) => s.type === 'cook' && isStepDone(i));
-  const hasAnyStep = completedSteps.length > 0;
+  const cookDone = dishAdded.length >= 4;
+  const hasAnyStep = dishAdded.length > 0 || Object.keys(craftedBag).length > 0;
+  const activeVessel = dishAdded.length > 0 ? 'frying_pan' : 'mixing_bowl';
 
   // Stove dynamic 3D vessel, flame & oven glow
   for (const [k, grp] of Object.entries(vessel3D)) {
-    grp.visible = hasAnyStep && !dishReady && k === rec.vessel;
+    grp.visible = hasAnyStep && !dishReady && k === activeVessel;
   }
   const fireOn = (cookDone || cookAnimTimer > 0) && !dishReady;
   flameDisc.visible = fireOn;
@@ -2748,13 +2911,8 @@ function sync3D(dt) {
   let beaconId = null;
   if (mode === 'playing') {
     if (dishReady) beaconId = 'counter';
-    else {
-      const next = getNextPendingIndices();
-      if (next.length > 0) {
-        const s = rec.steps[next[0]];
-        beaconId = s.type === 'cook' ? 'stove' : (tray.includes(s.id) ? 'stove' : ITEMS[s.id].station);
-      }
-    }
+    else if (tray.length >= 2 || Object.keys(craftedBag).length > 0 || dishAdded.length > 0) beaconId = 'stove';
+    else beaconId = 'pantry';
   }
   const near = mode === 'playing' ? getNearestStation(30) : null;
   const activeId = (hoverStation || near)?.id || null;

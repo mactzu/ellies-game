@@ -11,9 +11,9 @@ A kid-friendly, forgiving 3D & 2D pixel-art cooking puzzle game built for Ellie 
 3. Tap **Add** — Hungries 3D launches full-screen with Chef Ellie's pixel icon!
 
 ## Versions (All Retained!)
-- **Version 4 — Hungries of the Menu (3-Stage Crafting Edition):** [hungries-of-the-menu.html](hungries-of-the-menu.html)  
+- **Version 4 — Hungries of the Menu (3-Stage Crafting & Craving Guess Edition):** [hungries-of-the-menu.html](hungries-of-the-menu.html)  
   Live URL: `https://mactzu.github.io/ellies-game/hungries-of-the-menu.html`  
-  Expand recipes into a **3-stage crafting system**: **26 Core Ingredients** → **15 Stage 2 Crafted** (e.g. `water + yeast + flour → bread`) → **15 Stage 3 Final-Stage** (e.g. `bread + butter → toast`) → **12 VIP & Boss Dishes** (each built from **4–8** mixed Core/Stage 2/Stage 3 ingredients!). Dual-tab **Craft & Build Dish** workbench, unlimited **Crafted Bag**, visual **📋 Crafting Tree**, and Discovery tracker.
+  **3-stage crafting + open-ended dish invention!** VIPs & Bosses tell you **what flavors they generally love** (and avoid) instead of giving a fixed recipe. Combine **26 Core Ingredients** → **15 Stage 2 Crafted** (`water + yeast + flour → bread`) → **15 Stage 3 Final-Stage** (`bread + butter → toast`), invent **any 4–8 ingredient dish**, and get scored out of **100 pts** on **Taste Match (0–50)** + **Dish Complexity (0–50)** — VIPs love cozy 4–5 item dishes while **Bosses demand grand 6–8 item multi-stage crafts!**
 - **Version 3 — iPad 3D Pixel-Art & Boss VIP Edition (default `index.html`):** [index.html](index.html) / [hungries-v3-ipad.html](hungries-v3-ipad.html)  
   16 orders (**6 Classic VIPs + 4 Epic Bosses + 6 Bonus Specials**), instant **⚡ Bosses** Challenge Board, 3D Boss aura ring & orbiting stars, full iPad touch controls (tap any 3D station, tap any floating pill label, or use the translucent on-screen D-Pad & Action button), responsive Landscape & Portrait layout, and PWA Home Screen icon.
 - **Version 2 — 3D Pixel-Art Edition (retained):** [hungries-v2-3d.html](hungries-v2-3d.html) (commit `3a6f6f7`)
