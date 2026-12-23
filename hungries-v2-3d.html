@@ -1,0 +1,2187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hungries Restaurant 3D — Ellie's Game v2</title>
+<meta name="description" content="3D pixel-art edition of Hungries Restaurant: guide Chef Ellie through a cozy 3D kitchen diorama to gather cookware and ingredients and cook VIP dishes in order!">
+<style>
+  :root {
+    --dark: #1a1c2c;
+    --shadow: #2b2a42;
+    --cream-d: #b8b0a8;
+    --cream-m: #dfd7c8;
+    --cream-l: #f7f3e8;
+    --red-d: #6c2430;
+    --red-m: #a83739;
+    --red-b: #cf4e41;
+    --red-l: #ed8068;
+    --grn-d: #194d42;
+    --grn-m: #217a59;
+    --grn-b: #36ab6e;
+    --grn-l: #88d47c;
+    --gld-d: #995c24;
+    --gld-m: #d1892e;
+    --gld-b: #f0be46;
+    --gld-l: #fae588;
+    --wd-d: #3d221f;
+    --wd-m: #693b2c;
+    --wd-b: #995d3e;
+    --wd-l: #c98b5b;
+    --st-d: #3c4b66;
+    --st-m: #627c99;
+    --st-b: #91b0c4;
+    --st-l: #c9e0ea;
+    --bry-d: #4a254d;
+    --bry-m: #7c3f8a;
+    --bry-l: #c462b0;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(207, 78, 65, 0.14), transparent 42%),
+      radial-gradient(circle at 84% 88%, rgba(54, 171, 110, 0.15), transparent 44%),
+      var(--dark);
+    color: var(--cream-l);
+    font-family: "DejaVu Sans", "Liberation Sans", system-ui, -apple-system, sans-serif;
+  }
+  img.px, canvas#game {
+    image-rendering: -moz-crisp-edges;
+    image-rendering: -webkit-crisp-edges;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  #app {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 6px;
+  }
+
+  #shell {
+    background: var(--shadow);
+    border: 3px solid var(--dark);
+    box-shadow: 0 0 0 2px var(--wd-l), 0 14px 36px rgba(0, 0, 0, 0.58);
+    border-radius: 9px;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    max-width: 100vw; max-height: calc(100vh - 12px);
+  }
+
+  /* Petite Top Marquee HUD (~20% smaller text) */
+  #hud {
+    background: linear-gradient(180deg, var(--st-d) 0%, var(--shadow) 100%);
+    border-bottom: 2px solid var(--dark);
+    padding: 5px 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    flex-wrap: wrap;
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 6px; }
+  .brand {
+    background: var(--cream-l); color: var(--dark);
+    border: 2px solid #3b5dc9; outline: 1.5px solid var(--dark);
+    padding: 2px 9px; border-radius: 4px;
+    font-weight: 900; font-size: 13px; letter-spacing: 0.7px;
+    box-shadow: inset 0 -1.5px 0 var(--cream-m);
+    white-space: nowrap;
+  }
+  .ver-tag {
+    background: var(--bry-m); color: var(--gld-l);
+    border: 1.5px solid var(--dark); border-radius: 4px;
+    padding: 1px 5px; font-size: 9px; font-weight: 900; letter-spacing: 0.4px;
+  }
+  .hud-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .pill {
+    background: var(--dark); border: 1.5px solid var(--st-m); border-radius: 4px;
+    padding: 2px 7px; font-size: 10px; font-weight: 800; color: var(--cream-l);
+    white-space: nowrap;
+  }
+  .pill.order { border-color: var(--gld-b); color: var(--gld-l); }
+  .pill.stars { border-color: var(--gld-b); color: var(--gld-b); }
+  button.hud-btn, a.hud-link {
+    background: var(--st-d); color: var(--cream-l);
+    border: 1.5px solid var(--st-b); border-radius: 4px;
+    padding: 2px 7px; font-size: 10px; font-weight: 800;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
+    transition: transform 0.06s, background 0.1s; font-family: inherit; white-space: nowrap;
+  }
+  button.hud-btn:hover, a.hud-link:hover { background: var(--st-m); transform: translateY(-1px); }
+  button.hud-btn.hint { border-color: var(--gld-b); background: var(--wd-m); color: var(--gld-l); }
+  button.hud-btn.book { border-color: var(--grn-l); background: var(--grn-d); color: var(--cream-l); }
+  button.hud-btn.view { border-color: var(--bry-l); background: var(--bry-d); color: var(--cream-l); }
+  a.hud-link.v1 { border-color: var(--wd-l); background: var(--wd-d); color: var(--cream-m); }
+  button.hud-btn:disabled { opacity: 0.45; cursor: default; transform: none; }
+
+  /* 3D Canvas Stage */
+  #stage {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--wd-d);
+    line-height: 0;
+    overflow: hidden;
+  }
+  #game {
+    display: block;
+    cursor: pointer;
+    background: #231926;
+  }
+
+  /* Projected In-World Petite Station Pills (one per station, never duplicated) */
+  #world-labels {
+    position: absolute; inset: 0; pointer-events: none; z-index: 4;
+  }
+  #world-labels.hidden { display: none; }
+  .wlabel {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    background: rgba(26, 28, 44, 0.86);
+    color: var(--cream-l);
+    border: 1.5px solid var(--st-b);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 9px; font-weight: 800; line-height: 1.25;
+    letter-spacing: 0.35px; text-transform: uppercase;
+    white-space: nowrap;
+    box-shadow: 0 2px 0 rgba(26, 28, 44, 0.7);
+  }
+  .wlabel.stove { border-color: var(--red-l); }
+  .wlabel.pantry { border-color: var(--gld-b); }
+  .wlabel.cupboards { border-color: var(--wd-l); }
+  .wlabel.fridges { border-color: var(--st-l); }
+  .wlabel.counter { border-color: var(--grn-l); }
+  .wlabel.active {
+    background: rgba(26, 28, 44, 0.96);
+    border-color: var(--gld-l);
+    color: var(--gld-l);
+    box-shadow: 0 0 0 1px var(--gld-b), 0 2px 0 rgba(26, 28, 44, 0.85);
+  }
+  .wlabel.beacon {
+    border-color: var(--gld-b);
+  }
+
+  /* Compact Toast Speech Bubble */
+  #toast {
+    position: absolute; left: 50%; top: 8px;
+    transform: translateX(-50%);
+    background: var(--cream-l); color: var(--dark);
+    border: 2px solid var(--dark);
+    border-left: 5px solid var(--grn-b);
+    border-radius: 7px;
+    padding: 4px 10px;
+    display: flex; align-items: center; gap: 8px;
+    max-width: 90%;
+    line-height: 1.28;
+    font-size: 11px; font-weight: 800;
+    box-shadow: 0 4px 0 rgba(26, 28, 44, 0.5);
+    pointer-events: none;
+    opacity: 0; transition: opacity 0.18s;
+    z-index: 6;
+  }
+  #toast.show { opacity: 1; }
+  #toast.warn { border-left-color: var(--red-b); }
+  #toast.hint { border-left-color: var(--gld-b); }
+  #toast.good { border-left-color: var(--grn-b); }
+  #toast img { flex-shrink: 0; display: block; }
+
+  /* Compact Bottom Recipe Sequence + Tray Bar */
+  #bottom-bar {
+    background: var(--wd-d);
+    border-top: 2px solid var(--dark);
+    padding: 5px 9px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    flex-wrap: wrap;
+  }
+  .seq-wrap { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; flex: 1; min-width: 260px; }
+  .seq-lbl {
+    font-size: 8px; font-weight: 900; color: var(--gld-l);
+    letter-spacing: 0.5px; text-transform: uppercase; margin-right: 3px; line-height: 1.15;
+  }
+  .seq-slot {
+    background: var(--shadow); border: 1.5px solid var(--wd-b); border-radius: 5px;
+    min-width: 44px; height: 42px; padding: 2px 3px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    font-size: 7.5px; font-weight: 700; color: var(--cream-m);
+    position: relative;
+  }
+  .seq-slot img { width: 24px; height: 24px; }
+  .seq-slot.done { border-color: var(--grn-b); background: var(--grn-d); color: var(--cream-l); }
+  .seq-slot.next { border-color: var(--gld-b); background: var(--bry-d); color: var(--gld-l); box-shadow: 0 0 0 1px var(--gld-l); }
+  .seq-slot.cook { border-color: var(--red-b); background: var(--red-d); color: var(--gld-l); }
+  .seq-slot.cook.done { border-color: var(--grn-b); background: var(--grn-d); color: var(--grn-l); }
+  .seq-slot.cook b { font-size: 8px; letter-spacing: 0.25px; }
+  .seq-slot .check {
+    position: absolute; top: -4px; right: -4px;
+    background: var(--grn-b); color: var(--dark);
+    font-size: 7.5px; font-weight: 900; width: 12px; height: 12px; border-radius: 50%;
+    display: grid; place-items: center; border: 1px solid var(--dark);
+  }
+  .seq-arr { color: var(--gld-b); font-size: 12px; font-weight: 900; }
+
+  .tray-box {
+    background: var(--shadow); border: 1.5px solid var(--grn-b); border-radius: 6px;
+    padding: 3px 7px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .tray-title {
+    font-size: 8px; font-weight: 900; color: var(--grn-l);
+    letter-spacing: 0.45px; text-transform: uppercase;
+  }
+  .tray-slots { display: flex; gap: 3px; }
+  .tray-slot {
+    width: 31px; height: 31px;
+    border: 1.5px dashed var(--st-m); border-radius: 4px;
+    background: rgba(26, 28, 44, 0.55);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; padding: 0; cursor: default;
+  }
+  .tray-slot.filled { border-style: solid; border-color: var(--gld-b); background: var(--dark); cursor: pointer; }
+  .tray-slot.filled:hover { border-color: var(--gld-l); transform: translateY(-1px); }
+  .tray-slot img { width: 25px; height: 25px; }
+  .tray-slot .slot-num {
+    position: absolute; left: 2px; top: 0; font-size: 7px; font-weight: 800; color: var(--st-b);
+  }
+  .tray-slot.filled .slot-num { color: var(--gld-l); }
+
+  /* Modals (slightly smaller, airy typography) */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(26, 28, 44, 0.66);
+    display: none; align-items: center; justify-content: center;
+    padding: 12px; z-index: 20;
+  }
+  .overlay.show { display: flex; }
+
+  .modal {
+    background: var(--shadow);
+    border: 3px solid var(--dark);
+    box-shadow: 0 0 0 2px var(--wd-l), 0 14px 40px rgba(0, 0, 0, 0.65);
+    border-radius: 10px;
+    padding: 14px 18px;
+    max-width: 640px; width: 100%; max-height: 92vh; overflow-y: auto;
+    color: var(--cream-l);
+  }
+  .modal.pantry { box-shadow: 0 0 0 2px var(--red-b), 0 14px 40px rgba(0,0,0,0.65); }
+  .modal.cupboards { box-shadow: 0 0 0 2px var(--wd-l), 0 14px 40px rgba(0,0,0,0.65); }
+  .modal.fridges { box-shadow: 0 0 0 2px var(--st-b), 0 14px 40px rgba(0,0,0,0.65); }
+  .modal.stove { box-shadow: 0 0 0 2px var(--gld-b), 0 14px 40px rgba(0,0,0,0.65); max-width: 700px; }
+  .modal.win { box-shadow: 0 0 0 2px var(--grn-l), 0 14px 40px rgba(0,0,0,0.65); text-align: center; max-width: 470px; }
+
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    border-bottom: 1.5px solid var(--st-d); padding-bottom: 6px; margin-bottom: 10px;
+  }
+  .modal-head h2 { margin: 0; font-size: 15.5px; color: var(--gld-l); letter-spacing: 0.3px; }
+  .modal-sub { font-size: 10.5px; color: var(--st-l); margin-top: 2px; }
+  .close-btn {
+    background: var(--red-d); color: var(--cream-l);
+    border: 1.5px solid var(--red-l); border-radius: 5px;
+    padding: 3px 8px; font-weight: 800; font-size: 10px; cursor: pointer; font-family: inherit;
+  }
+  .close-btn:hover { background: var(--red-b); }
+
+  .btn-primary {
+    background: var(--grn-b); color: var(--dark);
+    border: 2.5px solid var(--dark); box-shadow: inset 0 -2px 0 var(--grn-m), 0 2.5px 0 var(--dark);
+    border-radius: 7px; padding: 7px 17px;
+    font-size: 13px; font-weight: 900; letter-spacing: 0.3px;
+    cursor: pointer; font-family: inherit;
+  }
+  .btn-primary:hover { background: var(--grn-l); transform: translateY(-1px); }
+  .btn-secondary {
+    background: var(--st-d); color: var(--cream-l);
+    border: 2px solid var(--dark); box-shadow: inset 0 -2px 0 var(--dark);
+    border-radius: 7px; padding: 6px 12px;
+    font-size: 11px; font-weight: 800; cursor: pointer; font-family: inherit;
+    text-decoration: none; display: inline-flex; align-items: center;
+  }
+  .btn-secondary:hover { background: var(--st-m); }
+  .btn-cook {
+    background: linear-gradient(180deg, var(--red-b), var(--red-m));
+    color: var(--gld-l);
+    border: 2.5px solid var(--dark); box-shadow: 0 2.5px 0 var(--dark);
+    border-radius: 7px; padding: 7px 14px;
+    font-size: 12px; font-weight: 900; letter-spacing: 0.4px;
+    cursor: pointer; font-family: inherit;
+  }
+  .btn-cook.ready {
+    border-color: var(--gld-l);
+    box-shadow: 0 0 0 2px var(--gld-b), 0 2.5px 0 var(--dark);
+    animation: pulseGlow 1s infinite alternate;
+  }
+  @keyframes pulseGlow { from { filter: brightness(1); } to { filter: brightness(1.18); } }
+
+  /* Title Screen */
+  .title-card {
+    max-width: 530px; text-align: center;
+    background: rgba(43, 42, 66, 0.94);
+    border: 3px solid var(--dark);
+    box-shadow: 0 0 0 2px var(--gld-b), 0 18px 44px rgba(0, 0, 0, 0.72);
+    border-radius: 12px; padding: 20px 24px;
+  }
+  .title-sign {
+    display: inline-block;
+    background: var(--cream-l); color: var(--dark);
+    border: 3px solid #3b5dc9; outline: 2px solid var(--dark);
+    padding: 5px 18px; border-radius: 6px;
+    font-size: 22px; font-weight: 900; letter-spacing: 1px;
+    box-shadow: inset 0 -3px 0 var(--cream-m);
+    margin-bottom: 5px;
+  }
+  .title-sub { font-size: 10.5px; color: var(--gld-l); font-weight: 800; letter-spacing: 0.55px; margin-bottom: 11px; }
+  .title-cast {
+    display: flex; align-items: flex-end; justify-content: center; gap: 14px;
+    background: rgba(26, 28, 44, 0.55); border: 1.5px solid var(--st-d); border-radius: 8px;
+    padding: 10px 12px; margin-bottom: 11px;
+  }
+  .title-desc { font-size: 11.5px; color: var(--cream-m); line-height: 1.48; margin: 0 0 14px; }
+  .title-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .title-controls { font-size: 9.5px; color: var(--st-b); margin-top: 11px; }
+  .kcap {
+    display: inline-block; background: var(--dark); border: 1px solid var(--st-b);
+    color: var(--gld-l); border-radius: 3px; padding: 0 4px; font-weight: 800; font-size: 9px;
+  }
+
+  /* Shelf Drawer */
+  .shelf-bg { background: var(--wd-m); border: 2px solid var(--dark); border-radius: 7px; padding: 10px; }
+  .shelf-bg.fridges { background: var(--st-d); }
+  .shelf-bg.pantry { background: var(--wd-d); }
+  .shelf-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .shelf-item {
+    background: var(--dark); border: 2px solid var(--wd-b); border-radius: 6px;
+    padding: 8px 4px 6px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    cursor: pointer; position: relative; color: var(--cream-l); font-family: inherit;
+    transition: transform 0.06s, border-color 0.1s;
+  }
+  .shelf-bg.fridges .shelf-item { border-color: var(--st-b); }
+  .shelf-item:hover, .shelf-item.cursor {
+    border-color: var(--gld-l); transform: translateY(-2px); box-shadow: 0 0 0 1.5px var(--gld-b);
+  }
+  .shelf-item.in-tray { border-color: var(--grn-b); background: var(--grn-d); }
+  .shelf-item img { width: 42px; height: 42px; }
+  .shelf-item .nm { font-size: 10px; font-weight: 800; text-align: center; }
+  .shelf-item .badge {
+    position: absolute; top: -6px; right: 5px;
+    background: var(--grn-b); color: var(--dark); font-size: 7.5px; font-weight: 900;
+    padding: 1px 5px; border-radius: 3px; border: 1px solid var(--dark);
+  }
+  .drawer-note {
+    margin-top: 8px; font-size: 10px; color: var(--cream-m);
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+
+  /* Stove & Prep Bench */
+  .stove-bench {
+    background: var(--wd-d); border: 2px solid var(--dark); border-radius: 7px;
+    padding: 10px; margin-bottom: 10px;
+  }
+  .stove-seq {
+    display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: center;
+    margin-bottom: 10px;
+  }
+  .st-slot {
+    background: var(--shadow); border: 1.5px solid var(--st-m); border-radius: 6px;
+    padding: 4px 6px; min-width: 62px;
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    font-size: 8.5px; font-weight: 800; color: var(--cream-m);
+  }
+  .st-slot img { width: 28px; height: 28px; }
+  .st-slot.done { border-color: var(--grn-b); background: var(--grn-d); color: var(--cream-l); }
+  .st-slot.now { border-color: var(--gld-l); background: var(--bry-d); color: var(--gld-l); }
+  .st-slot.cook { border-color: var(--red-b); background: var(--red-d); color: var(--gld-l); min-width: 64px; padding: 8px 6px; }
+  .st-slot.cook.done { border-color: var(--grn-b); background: var(--grn-d); color: var(--grn-l); }
+  .stove-actions { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .stove-tray-title {
+    font-size: 10px; font-weight: 900; color: var(--grn-l); text-transform: uppercase;
+    letter-spacing: 0.45px; margin-bottom: 6px;
+  }
+  .stove-tray { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .st-pick {
+    background: var(--dark); border: 2px solid var(--gld-b); border-radius: 6px;
+    padding: 6px 3px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    cursor: pointer; color: var(--cream-l); font-family: inherit; position: relative;
+  }
+  .st-pick:hover { border-color: var(--gld-l); background: var(--st-d); transform: translateY(-1px); }
+  .st-pick.empty { border-style: dashed; border-color: var(--st-d); opacity: 0.45; cursor: default; pointer-events: none; min-height: 64px; justify-content: center; font-size: 10px; }
+  .st-pick img { width: 34px; height: 34px; }
+  .st-pick .knum { position: absolute; top: 2px; left: 4px; font-size: 8px; font-weight: 900; color: var(--gld-l); }
+  .st-pick span { font-size: 8.5px; font-weight: 800; text-align: center; }
+
+  .ellie-bubble {
+    margin-top: 10px;
+    background: var(--cream-l); color: var(--dark);
+    border: 2px solid var(--dark); border-left: 6px solid var(--grn-b);
+    border-radius: 7px; padding: 7px 11px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 11px; font-weight: 800; line-height: 1.34;
+  }
+  .ellie-bubble.warn { border-left-color: var(--red-b); }
+  .ellie-bubble.hint { border-left-color: var(--gld-b); }
+  .ellie-bubble img { width: 40px; height: 55px; flex-shrink: 0; }
+  .ellie-bubble .kicker {
+    display: block; font-size: 8.5px; font-weight: 900; color: var(--red-m);
+    text-transform: uppercase; letter-spacing: 0.45px; margin-bottom: 1px;
+  }
+  .ellie-bubble.good .kicker { color: var(--grn-m); }
+  .ellie-bubble.hint .kicker { color: var(--gld-d); }
+
+  /* Cookbook */
+  .cb-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .cb-card {
+    background: var(--dark); border: 1.5px solid var(--st-d); border-radius: 7px;
+    padding: 8px 10px; display: flex; align-items: center; gap: 9px;
+  }
+  .cb-card.unlocked { border-color: var(--grn-b); }
+  .cb-card img.dish { width: 40px; height: 40px; flex-shrink: 0; }
+  .cb-card.locked img.dish { filter: brightness(0.25) contrast(1.4); }
+  .cb-info { flex: 1; min-width: 0; }
+  .cb-title { font-size: 11px; font-weight: 900; color: var(--cream-l); }
+  .cb-vip { font-size: 9.5px; color: var(--gld-b); font-weight: 700; }
+  .cb-stars { font-size: 12px; color: var(--gld-l); letter-spacing: 1px; margin-top: 1px; }
+  .cb-play {
+    background: var(--grn-d); color: var(--grn-l); border: 1.5px solid var(--grn-b);
+    border-radius: 4px; padding: 3px 8px; font-size: 9.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .cb-play:hover { background: var(--grn-b); color: var(--dark); }
+
+  /* Celebration */
+  .win-cast { display: flex; align-items: flex-end; justify-content: center; gap: 14px; margin: 8px 0 10px; }
+  .win-stars { font-size: 30px; color: var(--gld-l); letter-spacing: 5px; text-shadow: 0 2px 0 var(--dark); margin: 2px 0 6px; }
+  .win-msg { font-size: 11.5px; color: var(--cream-m); margin: 0 0 13px; line-height: 1.4; }
+
+  /* Help Table */
+  .help-tbl { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .help-tbl td { padding: 6px 8px; border-bottom: 1px solid var(--st-d); }
+  .help-tbl td:first-child { width: 155px; color: var(--gld-l); font-weight: 800; }
+</style>
+<script src="./three.min.js"></script>
+</head>
+<body>
+<div id="app">
+  <div id="shell">
+    <div id="hud">
+      <div class="brand-wrap">
+        <div class="brand">HUNGRIES RESTAURANT</div>
+        <span class="ver-tag">v2 &bull; 3D</span>
+      </div>
+      <div class="hud-group">
+        <span class="pill order" id="hud-order">Order #1: Mayor Barnaby</span>
+        <span class="pill stars" id="hud-stars">★ 0 / 18</span>
+        <button class="hud-btn book" id="btn-book">[C] Book</button>
+        <button class="hud-btn hint" id="btn-hint">[H] Hint</button>
+        <button class="hud-btn" id="btn-undo">[Z] Undo</button>
+        <button class="hud-btn view" id="btn-view">[V] Cozy 3D</button>
+        <button class="hud-btn" id="btn-mute">[M] Sound</button>
+        <a class="hud-link v1" href="./hungries-v1.html" title="Open retained Version 1 (Classic 2D)">v1 (2D)</a>
+        <button class="hud-btn" id="btn-help">?</button>
+      </div>
+    </div>
+
+    <div id="stage">
+      <canvas id="game" width="576" height="324" aria-label="Hungries Restaurant 3D pixel-art kitchen"></canvas>
+      <div id="world-labels"></div>
+      <div id="toast">
+        <img id="toast-img" class="px" width="24" height="33" alt="Speaker">
+        <span id="toast-text"></span>
+      </div>
+    </div>
+
+    <div id="bottom-bar">
+      <div class="seq-wrap" id="seq-wrap"></div>
+      <div class="tray-box">
+        <span class="tray-title" id="tray-title">Chef Ellie's Tray (0 / 6)</span>
+        <div class="tray-slots" id="tray-slots"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Title Overlay -->
+<div class="overlay show" id="ov-title">
+  <div class="title-card">
+    <div class="title-sign">HUNGRIES RESTAURANT</div>
+    <div class="title-sub">ELLIE'S GAME &bull; VERSION 2 &bull; 3D PIXEL-ART EDITION</div>
+    <div class="title-cast" id="title-cast"></div>
+    <p class="title-desc">
+      Welcome to <strong>Hungries Restaurant in 3D pixel art</strong>!<br>
+      Guide <strong>Chef Ellie</strong> under the kitchen archway to search the <strong>Pantry</strong>,
+      <strong>Cupboards</strong>, and <strong>Fridges</strong>, assemble pots, pans, ingredients, and plates
+      <strong>in order</strong> at the <strong>Stove</strong>, and serve each VIP at the <strong>Green Counter</strong>!
+    </p>
+    <div class="title-actions">
+      <button class="btn-primary" id="btn-start">Play Hungries 3D!</button>
+      <button class="btn-secondary" id="btn-title-book">Cookbook</button>
+      <a class="btn-secondary" href="./hungries-v1.html">Play v1 (2D)</a>
+      <button class="btn-secondary" id="btn-title-reset" hidden>New Game</button>
+    </div>
+    <div class="title-controls">
+      <span class="kcap">WASD</span> / <span class="kcap">Arrows</span> Move &nbsp;&bull;&nbsp;
+      <span class="kcap">Space</span> Open / Pick &nbsp;&bull;&nbsp;
+      <span class="kcap">V</span> 3D Camera &nbsp;&bull;&nbsp;
+      Or <strong>click any 3D station</strong>!
+    </div>
+  </div>
+</div>
+
+<!-- Shelf Drawer Overlay -->
+<div class="overlay" id="ov-drawer">
+  <div class="modal" id="drawer-modal">
+    <div class="modal-head">
+      <div>
+        <h2 id="drawer-title">Cupboards</h2>
+        <div class="modal-sub" id="drawer-sub">Click items to put them on Chef Ellie's tray. Click again to put them back!</div>
+      </div>
+      <button class="close-btn" id="drawer-close">Close [Esc]</button>
+    </div>
+    <div class="shelf-bg" id="drawer-bg">
+      <div class="shelf-grid" id="drawer-grid"></div>
+    </div>
+    <div class="drawer-note">
+      <span id="drawer-tray-status">Tray: 0 / 6 items</span>
+      <span><span class="kcap">Arrows</span> + <span class="kcap">Enter</span> or click &bull; <span class="kcap">Esc</span> close</span>
+    </div>
+  </div>
+</div>
+
+<!-- Stove & Prep Bench Overlay -->
+<div class="overlay" id="ov-stove">
+  <div class="modal stove">
+    <div class="modal-head">
+      <div>
+        <h2 id="stove-title">Stove &amp; Prep Bench</h2>
+        <div class="modal-sub" id="stove-sub">Add cookware, ingredients, and plates in logical order!</div>
+      </div>
+      <button class="close-btn" id="stove-close">Close [Esc]</button>
+    </div>
+
+    <div class="stove-bench">
+      <div class="stove-seq" id="stove-seq"></div>
+      <div class="stove-actions">
+        <button class="btn-cook" id="btn-cook">🔥 Cook!</button>
+        <button class="btn-secondary" id="btn-stove-undo">[Z] Undo Last</button>
+        <button class="btn-secondary" id="btn-stove-hint">[H] Friendly Hint</button>
+      </div>
+    </div>
+
+    <div class="stove-tray-title">Click a Tray Item (or press 1&ndash;6) to add it next:</div>
+    <div class="stove-tray" id="stove-tray"></div>
+
+    <div class="ellie-bubble good" id="stove-bubble">
+      <img id="stove-ellie-img" class="px" alt="Chef Ellie">
+      <div>
+        <span class="kicker" id="stove-kicker">Chef Ellie says</span>
+        <span id="stove-msg">Ready to cook! Place the first item from your tray.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cookbook Overlay -->
+<div class="overlay" id="ov-book">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2>Hungries Cookbook</h2>
+        <div class="modal-sub" id="book-sub">Replay any unlocked VIP recipe or check your stars!</div>
+      </div>
+      <button class="close-btn" id="book-close">Close [Esc]</button>
+    </div>
+    <div class="cb-grid" id="cb-grid"></div>
+    <div class="drawer-note" style="margin-top:10px;">
+      <span>Progress auto-saves separately from v1 (2D).</span>
+      <button class="close-btn" id="btn-book-reset">Reset Progress</button>
+    </div>
+  </div>
+</div>
+
+<!-- Celebration Overlay -->
+<div class="overlay" id="ov-win">
+  <div class="modal win">
+    <h2 id="win-title" style="margin:0;font-size:20px;color:var(--gld-l);">Order Complete!</h2>
+    <div class="win-stars" id="win-stars">★★★</div>
+    <div class="win-cast" id="win-cast"></div>
+    <p class="win-msg" id="win-msg"></p>
+    <div class="title-actions">
+      <button class="btn-primary" id="btn-next-order">Next VIP Guest!</button>
+      <button class="btn-secondary" id="btn-win-book">View Cookbook</button>
+    </div>
+  </div>
+</div>
+
+<!-- Help Overlay -->
+<div class="overlay" id="ov-help">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>How to Play Hungries Restaurant 3D</h2>
+      <button class="close-btn" id="help-close">Close [Esc]</button>
+    </div>
+    <table class="help-tbl">
+      <tr><td>Move Chef Ellie</td><td><span class="kcap">WASD</span> / <span class="kcap">Arrow Keys</span>, or click anywhere on the 3D floor or a station</td></tr>
+      <tr><td>Open / Interact</td><td><span class="kcap">Space</span> / <span class="kcap">Enter</span> near a station, or click any 3D station</td></tr>
+      <tr><td>Switch 3D Angle</td><td><span class="kcap">V</span> toggles between Cozy 3D and High 3D dollhouse camera</td></tr>
+      <tr><td>Classic 2D Version</td><td>Click <strong>v1 (2D)</strong> in the top bar anytime to play the original 2D edition</td></tr>
+      <tr><td>At the Stove</td><td>Click tray items (<span class="kcap">1</span>&ndash;<span class="kcap">6</span>) in order, then press Cook!</td></tr>
+      <tr><td>Shortcuts</td><td><span class="kcap">H</span> Hint &bull; <span class="kcap">Z</span> Undo &bull; <span class="kcap">C</span> Cookbook &bull; <span class="kcap">M</span> Sound &bull; <span class="kcap">Esc</span> Close</td></tr>
+    </table>
+    <p style="font-size:10.5px;color:var(--grn-l);margin:10px 0 0;text-align:center;">
+      No timers and no game-over &mdash; take your time and enjoy cooking!
+    </p>
+  </div>
+</div>
+
+<script>
+// ===========================================================================
+// EMBEDDED PIXEL-ART SPRITES (injected by build_game_v2.py)
+// ===========================================================================
+const ATLAS = {"restaurant_bg": "data:image/png;base64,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", "chef_ellie": {"idle_0": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAAD50lEQVR4nLWYT2hcVRTGfwlpCpUxJumoM452mgiTlBfbBKGLQm1rK0QpFXHTLgYSIt1UU7pQhIIKQVAwqJ2FiyGK2EI3QyVUpbGtlXbRVk3SBCaziJg2TmpeWyHBGKPpuBjvm/vm/bv32X4w8O6559zzce+555y5NYREPGGU5HFxdrImzDraRsLxUOaoTd57aCAUES3leMIoCcfPPLvDkl84+52NiA6JWh3n4lt27jbWgRLTeMIoTee/DdS7OfsLANv29CnvQuAOqDqXcWkk6wjSUATiCaN0aSSr5FSOAx0SyjEgQ2x1EIYyRwNJKBFQdRgGgQQKhXDOVe18CRRnJ2t6Dw04Fns0kXToul1FlZxQF8yxjKUP3gYg8kqSpcI5Vr9v4fpPBZtO4bdl6/uhN/uV1lXOA4OPRQBof+kP8rkHXPUu3v7T+s4t/6OUC5R34ELdIgAbazez8WX47NS4U+kR6XtGbV2ta7ilpYmxazcYu3YDgPfe7bfk4qeLwB2IJ4xSa/0iEGHs5zuWQxlC7mYL/hXS94yEcyMWsWSTc+WjOP2pvRy/0DPgsP/YaOFKwyrvnL/jSULrCL6cgTPjl5leiTjmhLx6bstTj/PWzibPjKhFYOp4P63tu13nhLx8XBWIeNm3wdlFaRMQeCPziZL8SsOqnWT9ooOEFoG/z//I1PF+ehrzjjkhP5Xudsx5BSkE3ILi7GQNCaPEf4F3a30dMWn+q9eHAHj+/V4A5ibG+XDkIgBGLGJzLIK3GsqZUNyGw/t3EOvY7NCZmygnpr7BYUsmbo/sfHolYrsRys1jJR9gEZEhHItbUB2Mw9mU9b0pXbRIaBEAON0V5YmulKMQQbkYHfm14liQGM6mWJfaxVLhnIOEUiYEqO4L21x024CtUmMq5wTZuQxfAroNqegLU6kkopfctqfP1yZUHnh66wGg0qqJsRc2pYuOsYgB5XIs44fLJ3zH1WitX2Tm6k26j90F7MVJi8BHMxmnUK77T0Iuv8BJkjaVzMEGuo/ddS1IgQSqO+JcfsFT1xw1ASisqdh8/Wqtp3MlAs3zEwCs6dqr3OWkUklWzn5B3+CwI/FUQzkI5Z0wR03HT4boorNH9gauG5iI5Or12jcvkssvYI6aRDujnGme4rnbbdZYEPnr8wnL/n+35WKB6jJqjpp00gyYvnZBCHUNo53RMGauUIqBeMIorU13+N4AGWvTHcp/z+/pA4WM1vbdSsegXQ0bH3zYkv2+MI+X7J69kAjoPDzdl0eq+wWtV7J9G2CoJ8b2xnmalqetue2N85bcrfP1Q6iWTMCr/QpKv6EICBLy2CtJ6cTAv85aw0YXWddOAAAAAElFTkSuQmCC", "idle_1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAAD2ElEQVR4nMVYS0hUURj+FDUwJlObymnK0QlGZcwHgQvB7GFgIUa0qcWAYrSxDBeFINRCgoKscBYtBgvJoM1giBWalqELe/kYaZzFRKaN5s0CJTNLp8V07pw7986959yKPhi457//f/6Pc/7XXOA/I0avoclsD9LrwPS4rr24jYjjVmejRF5d26SLCJeyyWwPEsd79peK8v7epxIiPCRieZyTZ9q50poHTExNZnvQ732sqTc7/Q4AUFxWw3wKmifA6pzGYI9LFqS6CJjM9uBgj4vJKR0HPCSYY4AGOWottDobNUkwEWB1qAeaBHw+fc5Z7VQJBKbHY6prm2SbbTVbZLpKqchSE+K0OYawdPUiAMBw0oIlXx9Wn2Xi/WufRMf3cVl83thQx7Qvcx1o3mYAAGQf/Qqve72i3sD8N/HZvfyTqRYwn0B/3CIAICM2DxnHgNsdo3KlLdTzJNu+XGmYn5mCkbEpjIxNAQAuX6oT5eTHC80TMJntQWvCIgADRt5+Fh3SIHI9UL0j4tyeZhBl4zOhq+i6JW3Hh6uaZPb+lZCdWixwXcH9SaB7dEjcmAaR0++6Co24sDdFtRpyEZhor4M1+4DiOyIPXVcY+bu2q5LQ1QvOO28yy0nAVqbLxzhuAj+evMJEex2qkr2yd0Te4SgXZc+TViU61oRFGQnVLAhMj8fAbA/id+B92hSHNOr9g3OtAIBDV6oBADOeUVzvGQAASeCqZQlzJSTZcPZ4KdJy82Q6M55QYapp7pQRAMLZ418xSLKCeXgM1wOIRGgQx/4VA2g94rzTZRN1cxwBkQQXASCUWjsKbbJGBISaUf2HkHM6GzpdNiTa9mHJ1ycjwVQJASByLsxS0M0CUEQNpjQJ2jkNVQK8AymZC202C8gsWVxWo2qjqw7sLjoBIDyqkXU05DgCsjWJAeZ2TOPl0F3VdSSsCYuYfDGL8pY1ANLewEXgxqRTLqT7/k7A7V3APVgkKs5TSShvWVNsSpoEIidit3chqq4wLAAAfPFhm4enY6M6ZyKQOucBAMQXVjBPOTabBSu9d1DT3CkrPJFgDkL6JIRhQfajQaZoV32F5r6ahYhuHmceHYHbuwBhWICxwIju1AkcnM8S14TI9zaPaP/HYznZILKLCcMCCpAKQFC104KuNDQWGPWYKYIpBkxme3CdI1c1A2isc+Qy/z1nPoE3DdcASKseKUBElkjJrG3Ko1skuLth8obNouzLwhyiyf7aFxICng9P/+wjVWU60FqVhpLkOaQs+8V3Jclzolxp7lODromIgPwHUJKzngL3d0J6Ha1G8FzBL5H1vlW71MbGAAAAAElFTkSuQmCC", "walk_0": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAADmUlEQVR4nLVYXUgUURT+VsweYqvVttptytUNNmHMH4IeAlOyh5IQIoiKFhR7EzYiikAoQqKCJGGhHsR6yB7FCHtILQ19MCr/FtZ92NDcdms3C1wysWR6mO7snZ3ZmXvX7YOBuWfO3PPdc88598xYwAmnIEoA0O1vU8mbW9sBANFIwMIzH5eyUxAlYvjwkVpFPjI0rCLCQyKPxzi5p43rjXnAxNQpiFI4OGiq9yUyBwA4dLSF2QumHmA1TmNsoEvlsawJOAVRGhvoYjJKxwEPCeYYoEFcbYZuf5spCSYCrAazgSmBUCg746zvGRKIRgKW5tZ2zWQ7BZdGVy8VWWpCvjlHGcv3bgAArBdcWA69wtqbUnz6EFLphL6uKPdbr/mY5mWuAx27rACAspM/EezdpKs3uvhLue9d+cNUC5g9MJKfBACU5FWg5BTwuG9Kq7SDup9nm5crDStLCzE5vYDJ6QUAwJ1bPkVOLl6YesApiJK7IAnAismP3xWDNIg8GxjuETEuOqyKLBCTt6L/kfo4bmhq17wfXpXfM4oFri14Ng+8nBpXJqZB5PSz/mo7rtcVGlZDLgKzPT64y+p1nxG5vF0pVO7fbUgiq7Pgqv8hs5wEbGMxdElwEfj9+j1me3xosgU1z4i8z3tMkb3dsqbScRckNSQMsyAaCVggiBL+Bd63bflwUM9fXOkGABy/2wwAiM1M4f7AKACoAtcoS5grIcmGi2dq4Siv0OjEZuTC1NLxXEMASGVPeNWqygrm5jFVD6AQoUEMh1etoPVo4+smAMiptafaozmIAPkwuvRZNpaeDXrGmQnw9IXpzYu34XRG4wBjKWayjFRf6PG4FJlZNTRtSsPBQaSv/sDBswBSqyXjTMhZKSZ4N/7UcMwD5n4AADrn/Vohfe7vBXqDS7ipjc/cEABkA5mQmEgAADznXVgdepIbAtm05KHQHEoYdU0JFMVnAAAbqk8o7iYrpWGvsqvGdbeHAZh/rjMHYfoxbK+yY6J+UWMYSLXj625Ko5GAZd+5Tt06kJhIoApFALTe4IHpFpBV0AVJb9XZgmkLnIIobfSWG2YAjY3ecuYKmvOzgMBdVs/0YcJ9Gto2b1dkP5biGfVz9ofEbMJ0OWv0E3BXwnQ4BVGivQJBlP7bX7LGYqC7yYEaWxyFK2E+phnA5YFALInLD0ZzYpiAKwbIlw+5iKtrbHHFM3qttxG4/pTqgW5WCTK1X3r4C9ZvlsRID06GAAAAAElFTkSuQmCC", "walk_1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAADlUlEQVR4nLVYXUhTURz/Tfx4iGXTVm3dcn7AEq75QdBDYEYWVIQRvdSDoNibtOihCIQKJChIKvbQg6yIDHoZRhihmRn6oFR+bDDvw0JzaW1pMMnMkvWwzt3Z7r2751znDwbn/M//nN/vno//+e+YYBB2QYzR9bmQ32RkHO5OhNjjbkuyN7e2GxLC5WwXxBghPni4TrYP9r9NEsIjIouHnJRpcrU6D5iU2gUxFgy81vX7GpoGABw40sI8C7ozwEpOY7ivU7FJDQmwC2JsuK+TiZTeBzwimPcADTLVevC423RFMAlgJTQCXQGSZIyctV9aAXMhv6m5tV0x2A7BofBVO4osMSFbX2Mcy3euAwDM5x1Ylt5g7V0JPn+UknykbytyectVF9O4zHGgY6cZAFB++icC3k2qfkMLv+Syd+UvUyxgnoHB7CUAQHFWJYrPAI+6J5RO26nyDNu4XMewqqQA45OzGJ+cBQDcuumS7eTHC90ZsAtirDR3CYAZ458WZUIaxK7WF0h/Q6ZdI0Iu2syyzT8fX4qeh8nX8YmmdkX/+2IJRvPXcGNgUVME1xI8nwF6J0YQXDUr2og9ta1q7y5cO1SgGRG5BEx1uVBaXq/aRuzx5UqA7JeGImUWxS2A4Ir7AZN9NH8tWWTukkIEl4A/Ax8w1eVCkyWgaCP27sZjijatTQronIK5kN8EQYzh/8b7vjUbNqr95WUPAOD47WYAwLxvAnf7hgAAos2cREw2byqYIyE5DRfP1sFWUanwmffFA1NLxwvZRk4PTR5cNSedCObkMREPIAuhQYjJKUjdjGrk3AIAoKfGit01TsVFBMQvo0tfEsS0CDVyJgGEmDUvpBNTGlqBSDcS8iSkJC90Oh2yTS9DNhQH9u0/ByDxtaRuBIYEvB95mrbOA+Z8AADuzbiVRvreLwO8gSiewZE5AakZsTcQ1fSNjEUAAFLOtKYPt4DCsA8AkFNzkjnLcTodWO1/khkBBPRMkC+lYa22ymVJmkYx47jMcQAALrw6BW8gishYBNZqK3oLp3B0YY9cJ8J+P/bJ/dedlpMBUq/RyFgE1SgEoJwNFmJmAWqgp3u9YIoDdkGM5TVWpD0BNPIaK5j/nmf0gYJGaXk90zJw34aWzdtk249oGFq2jL2QEPA8PG3II9VGgeuVrKEI8DTZUGsJo2AlKLfVWsKyXS3zTQdDKRmBVvqllf2sSwARQde1ghTPHvgHcsiS8XqCR28AAAAASUVORK5CYII=", "walk_2": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAADpUlEQVR4nK2YS2gUSRjHfyNRDzJqouM646hjIoyBjpqw4EHwgfGgIsKyFxUCCe5NiIi4CIIuhGVdWFkloIcQPajgJSg+Do5vkoPibhIzEOcQ2eg40URdMKghGsZDW53qx3RXNfOHhuqvHv9/VX3fV9UdQROJpFEE6Gw/arO37G8DoJDPRnTG02qcSBpFQbxxyybL/uDOfZsQHREzdMhFWSb3eteBktJE0igODd4ObPc6/x8A67fuU16FwBVQJZfRk+mwrVhoAYmkUezJdCiRyn6gI0LZB2SIpQ5CZ/vRQBFKAlQJwyBQQC4Xjly1n6+AQj4badnf5hpscTLlausViio5oSJYo4lPfx0HIPpLik+5u0w9rObFvzlbm9ybCas8/0ir0rjKeeDkkigAtT99ZLBrjme77nefrXLXxFelXKC8Ag8qxgFYMWMNK36G81f63Y1+kMrDauNqheHa6ir6nr6k7+lLAE783mrZxaOLwBVIJI1izaxxIErf8/cWoQxh9+oL/iek7x4JciMetWzZEXMrbpyzH8c7mttc/U8b1TyeN8Vv996XFKG1BVeH4Vb/I4Ymo646YXfWrV29lGObq0pmRC0Bzy62UlPb6Fkn7OZ2TUP4y67leIoIdRb82n5Wyf543pRd5KxxlwgtAV/u/cOzi600Vw666oT9StM2V10pJ4WAKCjksxGSRpHvjvd2YQVxqf7m4U4Atv/ZAsDIQD9/Z7oBMOJRG7FwXieUM6GIhgO7NxGvW+NqMzJgJqZ9J69ZNhE9MvnQZNQWEcqXx+l8gCVEhiAWUeB0Ri9yJQFOp7nREGNZQ9p1EIF5GB18NU0si/AiDxQQ5j4oX0xllEpEyoeRCpz3Qj9igVB54Md1e4Dp2Yp3gXQ6RU+mQ+liGkrAk0eXfN91ELgF8oX08tR1dwP53F8JXYMfuEyqfAIWjA4AMLNhJwybBKUw1jtmFgxl/vI6oYDOTTowFa/ae6oI0JOps+zWTCXE6mNWOZ1OMXnngpKAQCcs5LORQj4bccZ1rD5Gb+M7G7GAs60fQm/BWO8Y9SwA3KsBsPmP+0BwHgglwGvWTpTt8xzMlDy7qc43AmTMbqpT/jwv6w8KGTW1jUqroHUcl6qrnLvIKv//YRQo8xaIAZ2DliLR+Uml5YSJpFGUZ4viPvsh1GHkxIbKUTqb42yoHPW8+fqhLKk4OzLOoTPdofpq/SfctRxrplUTQ4C53+KLSDw6PhDqUiqgS+aFb5XukX3z7Uz1AAAAAElFTkSuQmCC", "walk_3": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAADlUlEQVR4nLVYXUhTURz/Tfx4iGXTVm3dcn7AEq75QdBDYEYWVIQRvdSDoNibtOihCIQKJChIKvbQg6yIDHoZRhihmRn6oFR+bDDvw0JzaW1pMMnMkvWwzt3Z7r2751znDwbn/M//nN/vno//+e+YYBB2QYzR9bmQ32RkHO5OhNjjbkuyN7e2GxLC5WwXxBghPni4TrYP9r9NEsIjIouHnJRpcrU6D5iU2gUxFgy81vX7GpoGABw40sI8C7ozwEpOY7ivU7FJDQmwC2JsuK+TiZTeBzwimPcADTLVevC423RFMAlgJTQCXQGSZIyctV9aAXMhv6m5tV0x2A7BofBVO4osMSFbX2Mcy3euAwDM5x1Ylt5g7V0JPn+UknykbytyectVF9O4zHGgY6cZAFB++icC3k2qfkMLv+Syd+UvUyxgnoHB7CUAQHFWJYrPAI+6J5RO26nyDNu4XMewqqQA45OzGJ+cBQDcuumS7eTHC90ZsAtirDR3CYAZ458WZUIaxK7WF0h/Q6ZdI0Iu2syyzT8fX4qeh8nX8YmmdkX/+2IJRvPXcGNgUVME1xI8nwF6J0YQXDUr2og9ta1q7y5cO1SgGRG5BEx1uVBaXq/aRuzx5UqA7JeGImUWxS2A4Ir7AZN9NH8tWWTukkIEl4A/Ax8w1eVCkyWgaCP27sZjijatTQronIK5kN8EQYzh/8b7vjUbNqr95WUPAOD47WYAwLxvAnf7hgAAos2cREw2byqYIyE5DRfP1sFWUanwmffFA1NLxwvZRk4PTR5cNSedCObkMREPIAuhQYjJKUjdjGrk3AIAoKfGit01TsVFBMQvo0tfEsS0CDVyJgGEmDUvpBNTGlqBSDcS8iSkJC90Oh2yTS9DNhQH9u0/ByDxtaRuBIYEvB95mrbOA+Z8AADuzbiVRvreLwO8gSiewZE5AakZsTcQ1fSNjEUAAFLOtKYPt4DCsA8AkFNzkjnLcTodWO1/khkBBPRMkC+lYa22ymVJmkYx47jMcQAALrw6BW8gishYBNZqK3oLp3B0YY9cJ8J+P/bJ/dedlpMBUq/RyFgE1SgEoJwNFmJmAWqgp3u9YIoDdkGM5TVWpD0BNPIaK5j/nmf0gYJGaXk90zJw34aWzdtk249oGFq2jL2QEPA8PG3II9VGgeuVrKEI8DTZUGsJo2AlKLfVWsKyXS3zTQdDKRmBVvqllf2sSwARQde1ghTPHvgHcsiS8XqCR28AAAAASUVORK5CYII=", "carry_0": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAADqElEQVR4nLVYW0gUURj+VkQfYrPVttppytuDCeP1NTFLA6sHKXqJQlTsKcUoKAKhAgkKki4SPcjmi69mhCFZmqEPCd4XdAMrc1tL00DJRNumh+nMntmZ2Tln3D5YmPnP5fv2nP//zz/HAZsQREmm34MBn8POPNyDCLG3pVFjr6lrsiWEq7MgSjIhPlRaotr7X7/RCOEREcdDTp5pcqN3HjApFURJnpl6Zdnva+ATAODg0VrmVbBcAVZyGoM9rTontSVAECV5sKeViZT2Ax4RzD5Agyy1FbwtjZYimASwEtqBpQC/3x4567ioAoIBn6Omrkk32R4xTdfXKBRZckK8tUYFa3dvAACc59Ow5u9F6G0GPo/4NX3839bV5x3XGpjmZc4DzXudAIDsUz8x1bHNsN/A0i/1uWP9N1MuYF6B/vhVAEB6XB7STwNtneP6Trup51m2ebnCMD8jGWMTcxibmAMA3L7VoNrJjxeWKyCIkpyZsArAibEPyyohDWI3GgtEPyGj7hEhlzxO1eabV7ai64n2OD5R3aQb/0DKwFBSCDf7lk1FcG3Bs1ng5fg7zGw4dW3EHtmWn7sP1w8nm2ZELgHT7Q3IzC4zbCN2ZbvCIP5SkaqvorgFEFxtecxkH0oKaUUmrOpEcAnY7BvGdHsDql1TujZi76w8pmszc1LAIgqCAZ8DoiTjn+N93xkPD9X+4ooXAHD8Tg0AYH5yHPd6BgAAksepISbOGwnmTEii4eKZEnhy8nR95ieVxFTb/Fy1keihyWc2nJqIYC4ew/kAqhAahJhEQaQzGpFzCwCArkI39hdm6Q4iQDmMLn0JE9MijMgtBdAey1oX0oUpDbNEZCrATjFK6sKsrDSNPVqVbGgUREl+OtCL3JQ/XAKMMLGkRPrJoiOGInRhKIiSXF5VrxkcC5RX1aO77aEcKcIwD7wfHcblC8MxI48G0y0AFMfbHAnH9aOUWXRMrZhOtji6CADoFlJUW0LpOdUhjbbAcI2DAZ8jGPA5zA4eHhAHNHNCy1R84Ox9GVC+dBBS6izyT2m4C9zq80exiPlz3dLLiPrIuHYXuDFatqQhJiDleEyL0kgsji6iACkA9KvBA1sCjP61XTAFuiBKcmJlTtQIoJFYmcP8eR7TCwoamdllTB8m3Keha/su1fZjZQFmtpjdkBDwXDz9l0uq/wWuW7KKVMBb7UGxawHJ6zNqW7FrQbUbVb7RYKskIzArv8yqny0JICLod0KylWvbv245ppflTMTAAAAAAElFTkSuQmCC", "carry_1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAADsUlEQVR4nK1YXUgUURT+VkQfYis1q52m/HswYfx9VcxSwepBil6ikBR7StmoKAKhHiQoSIqkehDzxVczxJAsy9CHAv8X1g22Mre13CxQMtFsepjueMe5O3PvtB8M3D1z7j3fnnvOueeOC4KQZEUFgPbWJoO8rqEZABAO+Vwi6wkpS7KiEsMHyst0+eCLVwYiIiTiRIyTMW2c9VsEXEwlWVGD/ue2el9CHwEAxZX13F6w9QCvcRrD/W0GjzkmIMmKOtzfxmWUjgMREtwxQIO42g7trU22JLgI8Bp0AlsCgYAz47zzLAmEQz5XXUOzabHdcrpJl5WKPDUh3p6jhuXb1wEA7rPpWA4MYP11Jj6NBgw6ga8r+nj7VS/Xutx1oGWPGwCQc/wn/F1bmHpDC7/0cdfKb65awO2BwfglAEBGXD4yTgAd3RNmpV3UeIZvXaE0LMhMxvjkLMYnZwEAN294dTl5RGHrAUlW1KyEJQBujL//rhukQeROYLlHxLjicesy35y2Fb2PjMfx0dpm0/zgqjbPKhaEtuDJDPBs4o2+MA0ip9/1FqXi2sFky2ooRGC604usnArmOyLXtmsDBXl7LUk4OguutD7klpOArU4Dk4QQgbWXI5ju9KI2yW96R+TdNYd12dtt6wadrIQlEwnLLAiHfC7Iiop/gfdtRzw81Punl9sBAEdu1QEA5qYmcKd/CAAMgWuVJdyVkGTD+ZNl8OTmm3TmprTCVN/SYyIAbGRPcNVtyAru5nGjHkAnQoMYDq66QevRxv+bAKCl1r6ibNNBBGiH0YXPmrHN2cAybkuADhjevpBuTGkSLOOWBJw0o6QvzM5ON8itumSmUJIV9fHQAPJS/ggRYGFyQcv0YyWHmCRMaSjJilp1ptEwORaoOtOIvo576mYSzDrwbmwEF8+NxMy4FaJuAaAF3tpojy6/nzKDLv9i1MUiYxEAQJ+UossSyk+juLIeAPtUZPo4HPK5wiGfK9rBIwISgNGC0LYU7z91VwW0mw7WtT6L/FMaqYWp+viDXMJ9XbeNMsKeuJE2OFaxYDBMQNrxmDalmxEZi6AQKQDM3hCBIwKsf+0UXIkuyYqaWJNrmQE0Emtyua/nMf1AQSMrp4LrYiJ8GiZt3anLfizOR9WP2RcSuwU3y3mjn8BxFhBIsqLSXoGsmOq9FYS+klWnAe21HpQmzSN5JSjGNAqEPOCbW8KlB0MxMUwgFAPk5kMe4urSpHndM6zW2wpCX0pZoJtVgmjtFwt/AejyrYdLa2skAAAAAElFTkSuQmCC", "cheer_0": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAsCAYAAAAEuLqPAAAD80lEQVR4nNWYXWgcVRTHf1vSFJStphrrjoNNs0I+nFAbhIDFGmgqKkih+KItC4b4VkjxocXSByul0IKhKXkMixRFfAktIVVcdRNpHhRi0nQ17sOWTbNu2sQqZGkNiWV8WO/kzsfO3ruYB/8wcOfMmfP/33PP3I+JoAnDtGyA5NBpl7332FkAioVMRCeelrNhWrYgfuVAt2Of+HbcJURHxBYdctGWyYPudaCk1DAtOzf3TVW/O4U8APsO9ilnoWoGVMllTKaGXRmrWYBhWvZkaliJVK4DHRHKNSBDpLoakkOnq4pQEqBKWAuqCshmayNXfS9UQLGQifQeO+sL9rTZ5PMN+hRV5oS66hrLePDxhwBE32viQfY7Hn7fzO2fsi6f7N1Vp/34B/1KcZXngYFnogC0Hb7P3MijgX7X7/3ltEdW/1aaC5QzMFFXAmD3lj3sfgs+uXLD77RTas+rxfXVQNhn80LzDmZmF5iZXQDg/Ll+xy4ubyw5XlDsOu8L+R+O0tT1qS3SZ5iWHa8vAVFmbv3hEMoQdhljnY0A/PjYQ86ky8Te2BBQA4Zp+citWNTlI3ou4+SpQQAyiyXHdslqZu1lg5nZBc6kyyK9deEaAi+5l+T8uX6uzkPrkUGfgKvz5csLMVyHdm1wyM+dITBMy/7lskF7Ahvg1882eil613pk0LGHtctDBo+8+jzdQsitceL1JUaHW2hP4HTUyUCxkIm0J4qhn44sqlJbkFeCl8M1BJXIB74qL8fr6SnHdu1EkvX0FOvpKa6dSDr2K4nXAbg89oUrhlwbMirOA1s73/QF+P3JOmKSLfWley5YvHmDi6nrzn39gaNSL0b1BATh4ufjHAdiHXt440Kvj1wIza1F/S8DubWoL8vKAnJrUVgs0TcwihUb5/jb3a7nff/2UIdcS4AIMtbZyLOdLdz++mfXs0tWM9m7q7z/W3gRagmQNyKTqWHXMtwa4N8KdBXyZLN51xLe0tIU4K0gQBfefaEKAjckxUImEm/rqfjSi13vABsZEveVELZND12v5WkzaGt+p5B3DYv3hCQQNrmFDoG8LgzODwU7yfP/czAyt6JErCRAxsjcCofbtrsIvFieXgagcW+jalj1c8HEa6eUg3609SVlX+UMyJ+k6KkMnV7LUMpAsZCJ7DvY5yOc7rkXSKxzRK95HlieXmYvTwD+bOigJgG1pjsISkNgmJa9LdER+gXI2JboUD6e/6c/KGTE23qU6kD5X45qjwRUi1D7J1XD9qec+z9XlgDw2jblJ9Vm4f8jwDAt+9AuSL4bY3/DEjtWc86z/Q1Ljj1eX9KqF60i9O75xf4vyL5pRSjfVzrG6RThP+ORwCO4Zzl0AAAAAElFTkSuQmCC"}, "chef_ellie_ui": {"idle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAACECAYAAABvTS6sAAAFwUlEQVR4nO2dXYhWRRjHX8UPMMyPbbPV1VYNVmNNXQIvgtIswSJapBtNFluMbuyDvVAMoQSJCpKsvehi0VgqCGRRxAxN1xW7UMtvfH0vNnbV1DQVFG21TO9mnpUZzsz7njn/eX3/v6tnZ+d8wH+f/848Z86cQbkyYXxtwz2f/ufPnRwU6l7SZDD6BiodCgAmujS1Wc3GtjVe52lZsc7YHps1MQPAUAAwUaSjtB2b1bwwf27iebp3703sI60pBjtiBoChAGCGoC7sMrFysR1bfxc7igFmABgKACbTUYC0nZ78L5ld9+K5XmP7cy8vVzFqRMQMAEMBwARPO5TtSGwWJEHZETMADAUAEyTVpO38uqtdtT9RWxfickbkRKy+3u+6WdoRMwAMBQADqwW5IEcvWdqXLIm3rFin7DSEHTEDwFAAMJlaEMpSYoYZAIYCgAluQYVCr4p9J0RZIu8zS5gBYCgAmEzL0XKC4/vAvRRcytHSgrJcO8QMAEMBwMBqQbe++NjYPvLtOt2nsEfFd/dNUfGZwwWvaxX+6k/sM3r1+17nTAtmABgKAAa2Lmj9hJHGPtMX3VRxvvORVK67/8o/iX06+/9TMR/KVxAUAAxsFNQ95IaxffLgmTp+Q7d/u+VY8Rcb59Cnr/jTlwIzAAwFABPFQ/lZU8aq+Ojxs4n9P/tET5pWfbjBeB4bR/+46nl3YWEGgKEAYIJbkJx8TR0mRz56ImazBRdLkaRlL7b317gu6CGEAoAJvjpa2k5Djbn+Izl5wTxB277Jb7OOV98yb9bhwlcNuvR9cNRdFa/t0haXlh0xA8BQADBRTMS2ijpMT/6AiqdOf6noc+48lnyegaMyM7Oemajij0T72q6GVFZNMwPAUAAwUVjQ6e91bacU25GUYjsSW23q9Sd1vDVXvB0xA8BQADBRWJCNVW3fiJ/yqZxnc+ubif3l5MuFAbZW62dHzAAwFABMFBb0b9fvKpYjolJsx3aepc0LVdzUscPrnCGepjEDwFAAMEEsaMB/f/l0yVJq/vsxfRs1Duf/aeVGY/srn7cY2y+c0GuKvty139hHlspdrMZWNveFGQCGAoCBrY62PSn7YPFcFdfM0MsUfZG2I1m+flvisbYndy6203NHH8uJWBlAAcDAtm+3rxfS2KzJBZvVSIuQ+Japt7XXJ/Z5uvm8im12xAwAQwHARGFBku2N1Sqe1KjT3PfVVIl8TbX1z2SrsdmRtJ0R9S+qWL5Oa8NmR8wAMBQATKaroyW++0hPK+Ee5LFzHLayt42UJC624wIzAAwFABPEgmLYsl5i+6CP3EJN7nEtkdYUAmYAGAoAJoqH8jaenbNExb8d+EHFtg1gbf3TQk6mTnWM9+rPWlCkUAAwUVuQr42EsB2JrBH1Hbqo4oVf/2/szydiZQAFABOFBW3oayv+YJd9fp7SYWf+uop/zNV5XartnVEqlrbDd8TKGAoAJrgFuezbLJEWkRaXj1w2theG9iYeu+Nd/Tealu1ImAFgKACY4BZUdemEsX1o42v6B9COhbIcfWf3dyqWa4p8lxr6wgwAQwHAwCZiLqMj2+jFherZ1Yl95FczJov29lZtj/M+3Vv0PbjADABDAcBk+hEfG+/93KRiORGTFiQtZWfVaRUvuDItsb/Nym53mEdoEn7E5yGHAoAJPgqypbCLNUmkjczOVcnfFHdjD5DlVzMkzAAwFABMFE/EbLhMpsodZgAYCgAG9qb88OYZqj201bjUlOSkjN8RqyAoABiYBcXw4oZEbvRKC6ogKACY6N6UH/Po44nHXrt+ydheyrGsBVUoFAAMrBYkU963NB3iHlAwA8BQADAUAAwFAEMBwMBGQXLkIz+Is6xJ7x4tvyMvN029ljPv5/P8GD3JWtakN30dcJ7+4r92EQJmABgKACaKWpDvpqlpbb4a+uULF5gBYCgAGHgtJJfzrwWltdyRtSBCAdDcB+kR4yOlA4+VAAAAAElFTkSuQmCC", "cheer": "data:image/png;base64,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", "carry": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAACECAYAAABvTS6sAAAFg0lEQVR4nO2dX4hVRRzHryL6IFq6brq2lbkP68Jq6qtSkiaaD27iiyiyLvaUZRgoSmCCCAZJlkQPoSL4Jlsi2qLpamwPCv4XrjfY1DItbRUUddNWfZv5XZjpzNxz5nzn7n4/Tz+HuXOOfP19nfmdOXMGFaqE8fXNz3z637h+aVCoe8mSwegbGOhQADDRpanNanbu+NRrnLZVm43tsVkTMwAMBQATRTpK27FZzVuzZyWOc+Lo8cQ+0ppisCNmABgKAGYI6sIuCysX27H1d7GjGGAGgKEAYHKdBUjb6S7+lNt1/7p+1dg+452VKkbNiJgBYCgAmOBph7Idic2CJCg7YgaAoQBggqSatJ1fjnyn2sfVTwhxOSNyIdbY6HfdPO2IGQCGAoCB1YJckLOXPO1LlsTbVm1WdhrCjpgBYCgAmFwtCGUpMcMMAEMBwAS3oFLpqop9F0R5Iu8zT5gBYCgAmFzL0XKB4/vAPQ0u5WhpQXnuHWIGgKEAYGC1oIdffGZsH/H+BN2ndEzFfT9PVPHvZ0pe1yr93ZvY58X1q73GzApmABgKAAa2L2jbyyOMfZoWPVBxsX14Jtft6nmU2Ke99z8V86H8AIICgIHNgk4MuW9sf33wGzperNt3/3C+8ouNdehzrfLh08AMAEMBwETxUH7qxNEqPnfhj8T+W7foRdO6DduN49g499sdz7sLCzMADAUAE9yC5OKrYaic+eiFmM0WXCxFkpW92N5f476gfggFABN8d7S0neY6c/1HcummeYF2cJffYR0LVpgP63Dhq2Zd+j71Qp+KN3Vqi8vKjpgBYCgAmCgWYvtFHaa7eFLFDU1zKh7z8PnkccpnZWamTnlFxRtF+6bO5kx2TTMDwFAAMFFY0OW9uraTxnYkaWxHYqtNLXxNx/sLldsRMwAMBQAThQXZWLfjW/GnYibj7FuzNLG/XHy5UGZr9X52xAwAQwHARGFBTzpPq1jOiNLYjm2cZcvnq7hlz49eY4Z4msYMAEMBwASxoLL//eXTJUup+Z8x+jbqHMY/tHansf3dz9uM7Tcv6j1FXx7pMvaRpXIXq7GVzX1hBoChAGBgu6NtT8o+XjJLxXWT9TZFX6TtSFZuO5D4W9uTOxfb6X6sf8uFWBVAAcDAjm+37xfS2KzJBZvVSIuQ+JapbWOyHF1lUAAwUViQ5OD0WhW/Or1Rxb6vpkrka6pr/ky2Ghc7SmM7EmYAGAoAJvjWRBuxnSMtD2t1gVsT+wkUAExmFhTDMfU2bB/0ieFMaWYAGAoAJlUaSdv5vkuf7TOl5mmaYaPiQo/53+h7M99WMRdiVQwFAOP9UF7azrzWD419bGnbn5B/947dX3N3dLVCAcCk2hf061m9pfCTD07/T09igxkAhgKAyWwhJpG1oCdnkvfhfFOj31NtL95Lc0tGbp+9bWzvGF+T+Nuhs5ep2Fay5kKsiqEAYFLNgmyp19A0R1lT+YsS1UfozxoyA8BQADDBX9CYtHS7caYkv7Ja6DOfmmqbvbhQO602sc+V+pkqll/NkPALGv0cCgAmiq2JH3W0qHa5EJMWJC3lcM1lFc/tmZTY32Zl/+65qOI8j6yXMAPAUAAwUbwp74K0kWkFWcOpfKYUA8wAMBQATNQW5LKYqnaYAWAoABjYm/LDlk9W7aGtxqWmhFqUMQPAUAAwMAuK7SUOedArLWgAQQHARFGOlowa+VLib+/eu2VsT/NblqMHKBQADKwWJFPe5c360PeAghkAhgKAoQBgKAAYCgAGNguSMx/5QZzWFn16tPyOvDw09W7BfPLhm6P0Iqu1RR/6WjZOb+VfuwgBMwAMBQATRS3I99DUrA5fzerkwzQwA8BQADDwWkih4F8LstlFVuPkCTMADAUA8xwQa8zpgkyGygAAAABJRU5ErkJggg=="}, "vips": {"mayor_barnaby": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAwCAYAAABwrHhvAAACz0lEQVR4nO1YQWsTQRT+YhsQkUBwiW3IwZaWBMka1INQD1qlB0UvXmyJ/gFJUSyIh9KDJykoSvacgzTUk6fixcamB70EDzHBtrQ1KYS0CZFAEBFrTQ/prLvN7s6bTTSXPFiYmfe9N9/szHvzdoEOi4MK9PqCdRHHxUKW5JsEYpO7XR5LXLVWFiZxhEJAK+6BIVGT9hJot3QJdAn0UoFfXnkPWnlTs63U3/Vci/5pnYA2+WyldkgOjeyt8oGpghkPhkaEJ/6a/tg0ZkaCuwVGztoplqnSKP+vxu8bYrczaQDA6NNkk85qCyyjgBnGlGnElGkrqE60eN59QI4CwHz1ANAvhwAAS4+BnIDPjucBMoFLVy8DAJznbiIQftmk144zLEXIW7CcSMLvl9EHYHNl0RCzubKInUIey4kkmQC5IGH7/80jW2J/JeYANKKBUpAIHcLdpU84McrBVH6jItHdkpHbmTQg9aL/oP/2UUynP3v3fKMhMDlgoyilJiJqUUqmWyxkHV5fsM4m4mGpfrlAs3L84Znjuv7zz99tkSHdhtGedQDA5N4wAODd6ydYDU/o8IH4PMbGZ1DNbejGWaluRsQwEXl9wfpgaES9itdKPwFAJTI2PmO1KJ24XR64XR7TN0k6A4okI1LKwH/yKKI965jcG0YgPq/DiJDSCjkVK5KsexN2J7RNwIjEfydwmAQ7iK28DbG0pSERKWUanfAEFqacqu5iRMyX7XpAkWQokoyBB04c819Rxz8oYmtqS0HyY+29bduOV0SG2Ul7/wPA9dmUpZOFqbzazr3YBQDc2XDgzb3T6rhZfWDrEB6WG89Oqe1IpZGw5oZof3Ta/mUkehdwP0x4/4W4hGple9+GWhKA8Q8qtjorHe865kaBSHFhx7bjYdglwCXADuGFW7dRrZV1D5Nqrdyk19paie2ilCotR8G/lpbCsFjIOnh6nv99i5EhzQ+3Bx0AAAAASUVORK5CYII=", "critic_colette": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAwCAYAAABwrHhvAAACnUlEQVR4nO1YTWgTQRT+Ko1WpYLQH7tdDBIwVbZoI956sFIEjx612oMEBC+FIqIgiCd7kEARPJUKheDBgwdJDxKsoDextKRoIpQSqamKIFi0Yg/rIZnNTnZ39r3srkXsd5r55u28b+e9ebM7wDb+ZWi6YWq6YQaZY0cQ55nedmR62xFERGszjlV8ZXWphTMf2Vg4yKU6La70+RcAINndZrXHP66DI4RkpOmGmUt14mAqCQD4MF/ytLULoYjwNRDOOeCIUCahSLRmQUlQ0i4QbxS2LUAMgX0Vkt1tZMeUECgHNd0wEzvX/TQ6sPxbDptKBLsO5B7ecuXXCosAgHTmKWu+pithWCCvgNebC/T0HwMATI1X+0MTL8IVAAB9I5NSv5gdc+Xnbpwiz8kOwZNXzyVBwrmd54At4NzgaatdzI5Zq2DnIxUQNlg5UEgPIjZ0wsGLVQCAzbk3+BqFgLXCItDRip5af/b6tDQ+cKkmrINXWtiVkFKIQq2EjZMJR1R7P5AOI9F+O6NhT9I723+Wqlvx6GjF4vwOI+UKCOeXE6M1Jm85UeH47kMAgIWNFWi6YTYVAk03zLpjf5RffwIAxE8ecAiBDk8RrJS9d2fYlb92O2+1L1zZxZly6wvRXxPg9RfF/iCh4m66bOvV3/PsfTkpIxMAAIevPpP67x+ccdhEHoLiyHnleCgCxBZ0Q1/2kfLZUELwePairfdSGkscGcbyuzy84CmgsrrUMo2ZhkrIh8q5UoAQEeTf3y3pWAKC4OZUHAsbKw6+sSRHug3dHDaCJGC+Uk2scuyHxMc39zr5WJ2ngHxBAQD793VJ/LfvX6DiKRcUpDrAvffhPPP/nIZeIOeA2z2B+AD1GgstB6LElgtgX1TaIZZYNeaHP+MaA4kmG6zjAAAAAElFTkSuQmCC", "sir_reginald": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAwCAYAAABwrHhvAAACQklEQVR4nGNgGAUUAikZnf8DZpmUjM7/X087/iOLk+ogJlIsv7ZICq8FxKgh2wHYLHtwMoaBgYGB4cHJGLKjgmQHkOpDQoCRGEWwoIUBrbhnDDDfI4NvN/ehqHn25ApB88mKAmTHUApYyNUI8+39Cb8ZFAtY4eIPT78gyRySQyDmVx8KH9lyt7capBpHugOWsBXhlNslfINkBxAdBbCgVbTIxSr//PJFKIu0KCDKAc+eXGH0nAzJejcs8Kv1nPwProcYs4nOhjeW5hOjFB4Sjh0HaJcNqQlIdgCrkS+DRvREosWp7gBlTReSxAkBkgsiXGkBJo7IDVR2QHkV6cFLVQcwMDAwGCgJwdkhyloocmvuXoOzL9x7RxsH4LKQEjDg2RBvCFDa8IDpx1cg4ZSQktH5v9VIlEFj6XKs8j9PxzFwqTvBq2V200VY1W10CWQoevoZpyNIigL0vI7cAsImTwwgKRHevb4HzmY3XcSgrOmCIobMpokDsjs3ovA9EnLhYrfOn4WL717RRD0H3IiORHD0IogydKNLINEOwJoGYAmQWqBPmhdnjhrwcmDUASTlgtvL2uDszXPUUeR8l91EcESJ77gMeAgMuANIigLVqCo4uwi1FGb4r4koiBjeXCbazMEXAvgKIeTillTQJ83LUMSg8x+9ViQpChiv70ThT9JRYmBgYGDIu3IPVeFoLhhKDsDaTMJVcymzfUbh3/3Fi1ccHWBrlhHdOyZGHTEWooMBj4Kh4QBcQfnsyRVGfHLEmA0AnpXOpVBahlIAAAAASUVORK5CYII=", "pop_star_nova": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAwCAYAAABwrHhvAAADAElEQVR4nO1XQWgTQRR920ZE8SIExBCKNVJLCLamoEUjmBxK8ZZDSqE2hxAQFAl6KB5aD1qw9CCEgiCUHloL0hzqqZQeTMEqpZCQ2EVCMYbKsr0UvAg9FBsPzSyZ3dnd2c2GiPRddmb/3//f/Pn/7wxwAgfg8QaqLXW+kfhQtUvC1YhjAFgamLRrAgAgWHEoS6JAHCd8cQDAoK9L0RlaGwcAyJIoqL/Ts9vG63xpYBIeb6Ca8MWZzgmphC+uRIfoG20PFwECs3ATQsQpIWoEUwJk9Won6tWrweMcsJmEg74urJZ37HyqgaUtUJNwAoYRUIcfgGMr5yLQLKfcBGRJFIbWxqlsHntxnqm7t10EACxkOpwjwFtKauTlT8o46Lmj2ALoJgWYdMJ6AnorV4NE4kl6FwBQOKhgeeOjIo+GIhQJ7jI8+pPRvGtrj2lkF/xkdBoAKOdkHg1FlPZsqQzPXo3AH5fhj8sAgMrmDCqbM0wZC29nlzXvLDWiSzffUfPO/scAjiOglrHwIBltjMC3eY9lWTQUcSYH2tpjOMzmcCrcx5QRHGZz2He7AOxSTi/33MKP4hdNFXAT2NsuAm4XLtbmK2NzlPz6aI2YW2tSz7klAguZDsyV51Fa7AEA3JtOaAkCCE+to/dMJ69Z639D4ogXpcUUukfSzNUDHEcyvdPM02vnqPnrr7+peXD2PTXPJ4etbUG943pjmdtupv6j2jP2eV/PJBNMAh5voKpeQbNg+0Dy3xCwXAW51KaxwtAVS/YajkDg/puGvrd9NQOAGy9L2Jp4qCvPJ4eVsV4faIjA1kS3qY7RtQz4V5NQlkQByWFmI+pL9xtbtNiIdCMgS6JgFj4nwJUDva9WlJtQbum7sW7dHSLPYbvlOXBCgLsPrJZ3qMvJ9PNflHw09vP4GbR2PePKcnI2KC2mlHfdI2lKJ/vsrjIOT60DMG9CAOcW6BkyKlXeEm55DnBvAeukWzioAADzFFw4qDi3Bc1EywlwlaEsiQK80BzPlRAbyUzwFxloIR77tTjqAAAAAElFTkSuQmCC", "prof_pumpernickel": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAwCAYAAABwrHhvAAAC4klEQVR4nO1YTWgTQRh9Ec3JlNBE0BD0UCikLrVIDwUvDYiIImJBCkUiQqg55JSDacRQWkGbIj310EqhEIMYBINYPXgwPSgUSTHVbYVCBWHZHoxFrKdQjAcz293Zn5ltVqOQd1q++XbemzfffLMJ0EILLbTQZLhYCYGgUGuEQJZESw7TQUKcnJ4BAKyUVnE9eolJODtXAACc6D0OAMjEY5ZC9puRE2IA6OvpxEpplUmuRl9PJ5bK68oCMvFYzUiEoQB6IoLZuQKShz8Y5j17Ufr9cPKaToQV9tEBevVOITk9Y1hPTAeUCeorD08sKrHiSL8ulsB8/YldL1wClsrryjaEJxZReP0K3oVxDTEdS3QfVN5lQbcFsiS6SOWqRRB0+35qVgwA3oVxHL16SxOnyTPxmOFJ0AlgoSN02lacBe4+cFZ6BICjBur2Hxi+B4DdB7g7YXGkH/7KDip+67LxV3Yw/7aMqfc/LIkJmEUoS6IrEBRq5JxfONcLAHj3YFmTJ/n0HZuQq48fLYjpAIHaCSMQgfTKA0GhtpYNKHldEVkjgrsP0E6wctXkV6pTythaNoGuCJS2zO0AAXHi4jFt/Olnc/LHp/y4/Kai5ObcCcUJpgN2r2OjfDU5DVMBZKLRcLsmfubmJAbFh1im8oMA8sIQJqNRO3qNG1EgKNRGw+06choDoTYMhNpMx1NpGTl3QhNT2w/YKEIjPPn4nZmTSsvI3d4VsedToEZeGLKVn0rLEDe3sVH16PpAQw6o8S2ZAgAM+w7h/tcv3O/ZvozUiJwf5MozWz3QoAPZ53nl2Zu5CwDOnAKnIRzx/BkBvFtgBce2wAx0i6Zh6IAsia6x4hbGilsNyNPOZzZm6gC5/ej4yzs3HBFF8FeK8J8WwCzC8qfdOhA3tzVj5HiZxXlg6+d5h1tLtFH1WMYBhz5KaSE8YBETNL0Gmi6Ay6a9/k3Dsw1Nd+D/EGBmpSyJLqsxnrl/Ace7Q8U7LKOvAAAAAElFTkSuQmCC", "queen_clementine": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAwCAYAAABwrHhvAAACjUlEQVR4nN2YMUgbURjH/6YKNbODHpGiQq0hRWspdBGLaKFiRxGsvSFjobRD6eJQOrh0snTrkOGohZK1RMGSWl0EaTBERAcbAnJx6NDFKFh6HfRdc3fvXt5372K0/yX3vvfuvd9933vflzvgskuLJayGLv4re99SgWgKujAAbBuabYvrJgDA3N8izUkG0GIJiy0c7R1BZTfr6I/rJgkiEnRxAKjsZlGcP6FMoQbAU9fzFkd729BIG1MawP30YUkKgLo4xQvNspOWNg4AALP9HzGXn+aOEfX5ibwHRAtQF5cCUEkyMvcKzysv9pErk9yx5UIeAHB8uIr1QsW2v165KswLysdQVdKb0O/JmTpu9gMAygXg3l1gZX3J7mOh4HlCGiConPUClhuCHIKWwYe48eitlH0q2Y1o74gDxr0xyQA9faMke616QQ7BzsIzoZ2dhmq560W1SB44+fq95pi2n7/t60+pH44+XqmW9kC5kAfamtFx1s68TDn6bz2+fUbgnDKum1h8GsGDd3+CnQJWAwD2e3rcxt8kvYDwJqJaIu8BXoxVRAY4PlwFACx/izrsY8PyTx0IIJ2Zwexn3W5ffyIYO2Ggs/O9GoAWS1jJHh3pjCziP+XMNeTMPgDAQCsAlHzHXp5iBABzE4Z9/eLVF/u6tHGAdGYmEEDDPaAEUF1oGgLAU85caywAVb4A5v5WU2rPQGrP8PRVb0CmyfEPHtvmURGbR8VgAAxCeHcICj0Eg9pQeAAsGwbVQGuXGsB5KBSAa3fahf1+f0aEAKruZ6oVhv8jBKEDiNzPS0JMvGQEnIbB7025Lh6g5IKLFwLK7nd/IxTJLwyes1mvr2EA/82Imxzq9QH6PIobWX8B2rbpIKYkhpYAAAAASUVORK5CYII="}, "vips_ui": {"mayor_barnaby": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABgCAYAAACtxXToAAADjklEQVR4nO2cT2gTQRTGP60FERGKpdriwWolKsai3uzB1j+gondFBfEoKYoF6UE8iAcRFCE5F5EWPXmxiKC19aCXolAr2mI1KRRtJVIQkWLqn0My1R2zm92ZNzuReb9L2N2Ztx9vvsnuzswuwLjNIuqATWu2/KKO+Tcfpl6Ral5MGex/hCybcsvXrWjQijf75VPgcSonOO8A4wmoa25BXXOL6dMoww6wLcA2nADbAmzDCbAtwDacANsCbMMJsC3ANs4nYAl1wNe3mqQ9OaVTTQ6Xb5sD6Z+RNQXBDlCt6DfyMzk8ra5G4/yq4wPOOyBy1uTMr2vdSacmgPcjz0KVi+oE5x2gfRUI2zLVivMOUB5ZDTv+P9Z3JlLcj6Mjnu2OK0Oh6vFVQBHl/wCRceGEnswFz/FTqctawmT84uvOD7ADTAWO2vcFjclWz/Zgd/E3qyvIB+cdwAmwLcA25P8Bu/a0AwAKL+4BAGq3HwYArN+0F0Dl/wa5/GB3uyfuk4EhQrXsAHoHiBZKJJIAgNWl/e/ePIoUR5Sfnsp54lLjvAPIV4jIffxzQ1Ir7veBXs+2eDbgFSJEGLsTLAw+BwCs7NCMk58HAOTrzUhlB1AHXHieL7VYo3T8/vmewPrbTuzw7jDU8gLnHWB8pSj1iBCvFCWGvIPJI0Vyi+rGpcZ5B2hnNerq8HNblwcev/7ya6Tz85igJmRzg+mat55ynT82eLYf3rkEABg7djQw/sa+2wCAfUcuAgBmsxOB5eVV5Tw3GJHQVwHR8n6zweMzcwCAxKqlAP44QjhBtGi6RlVqef55L6GkM6wT2AFUgTL1xef+1MwoAH8niD7uh3BKXLADqANWcoJoYXFVsA07wFTgSk6oFtgBpk/g5wRxRyjf+cUNOyCuE8lOWKDkhP6u2rL12lJGZbEDYnOAQDhB0H82BwBYltgNAPg2/thz/GmmKLEtNW9EDzvAtgCB3PJx4bwDOAG2Bdgm9PiZ3/y/4ODVYS0h/V25svuzNwqe7eMTRcl3T28uWz7q+gHnHVA1V4FD19aW3Z/Ke58heltoP1LjvAOq/p0hnhcwjPYbI7rfC9JFOIDfGFGEfHY4rCPkvqtaj2eHNdG+D5BXhMQFrxQlghNgW4BtOAG2BdiGE2BbgG3I7wT3n+wEADy4mVaKF7U+3wlqEvtKUWrYAZpwAmwLsI2xL0tXQu67uvVVcd4BvwGBsiPIDEiHLgAAAABJRU5ErkJggg==", "critic_colette": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABgCAYAAACtxXToAAADU0lEQVR4nO2cTWhUMRDHR3H9REGoH63FRRbcKopa8daDFRE8eqyrPciC4EUoIhYE8dQepCCCp1KhUDx48CDtQUor6E0sSkV3hSIrun4gCBY/sAc9lKjJ5n0kmbzpkvnd8jJJhpn/S/Lydh8AwzAMEy7LqAZua9/z+/9y/e1zEl+WUwy6lMg86iLzQ9vWS9f73s0DQPZKCF4BK3wPoN7rpva+FRG8AtCjq2ZwvHOT1q768adULm5Zrb0u5gYBtiJYAVgdicyLjG/vLEr1b2aqVv1GKQJLCawA1w7UzPvClxJYAbYN1R2dmMV9oSpA4KqE4BWAthMUGcJWQlTmsQheAWirgPp0JzBVRNqM8yqAhPMqUFg5n2SKwtwvvcIEvApY4v08YPzWZSP797PPpHJ56B6mOw0ErwAOALUD1KDPAab3vErr3n1SebhPru8efODUvworwFfHHaXrsfWVsfNG9tOXDru6pIUV4HuAu4+mAADgRNcR6XpUxqPsfcEK8D1AVCaj5oCsMi8IXgEcAGoHqPE2B8yWuwAAINd9MJW9OicIFqafAADAZxy3GmAFYHf493m+ZbHrVqV+4uJIbPsDpxXFtPhdqIJXgPczQawTIT4T9ITzDZaUGTWj2P27ErwC0N4MqbwYbQMAgLVFu7399+qUVN7dW9fa8ZshR6znADXzZwq9isUkADRm0pb9a3ZI5ac/Xkt+8CpgibECRMQbM45D7fEHqZw/tFVrpyoC2sFKCawAXx1fu3rUyP7ClUnt9ZNnV2G4E0nwCuAAUDtAjfdT4awx/b8BK4DaAVMGyrWIGn0uj9+I3ymyAqgdsGXnufux9a9uHkvVT/AKaPoAVEo9UCn1WLdv+gC4smTmAPUpMC0dY7edxmUFUDsguDNxKqLmYWy7wq7Fp865l/qnySRYAaYNxI5qBEYTzgSzwTbzAlaAbUOhBNN/h2ORdqeXBCuA2gFT+ofzAPDvvUASfB6QQNMpQIXfDTqCpoCZurxjq+W+xdrnF9als8/p7bEIXgHoX5AQbNywOdb+y9dPUtnUnr8ggQTaHJDVzpC/IoMMB4DaAWo4ANQOUIO+D0j7PQH1F6Cm7XgfgAQHgNoBajgA1A5Q4/2LklGos7htO1eCV8AffNMR88B6RsoAAAAASUVORK5CYII=", "sir_reginald": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABgCAYAAACtxXToAAADKklEQVR4nO2cPWhUQRDH/xETQUijpDlTmByS5DhEAmJKlSCmSCFY+BEOe4nKNUpKC9EmqCm1Ckm0sAli4QdqK0FUEpKLctGARgu1CQhG8KwWvL19X/dm3hzs/Lp7uzszzP7ffr33DlAURREk112s5bqLNSn/26QctwptXIZNr258XnL6MOWfXo0BAPYemoGrfpSdtHivgO3UBk2PLU/nAACFEprqQSo7UagCsnZo3/uG/8aCTGcEVQC3A/sebjW8VwDZiGqP2jaF0gaAxns/iF+rz0PtUM0G3isgs1kgSBnSqAKydmjf2x9v/gEA9Fxqd9ZfX/jGGo8qgNvB2NYkAGCmo+wsD+r5Yz/6AQB3oApghV0BQT0fxZPdFQDA+hplNI2oAqgN2qN2z9B4ovZfF99ZV3QMYIVMAWZtPjJVf8JbGUpnd2Tqr9MPFd4rgHw3WJm9SGUSQOOYcOT6SwC6GyRDEyAdgDTsK8H2wVEAQH5gGED0GGHXf3HlMF9wUAXwK8D0JFf9tKgCuB0kXRfY9Rv3BrSoAqgNXp64RW2SFVUAl+EDvbuc10/mC6HtHlSXndffrv1MHZMLVUDWDoN6WArvFaAJkA5AmqbHAMm3O13+mz0h8l4BibNmMv9osAsA0D97L1H73wslAMDOvqMAGp8W7zg4ncje/PAJAED5yyaA5ErwXgFs6wCzr6+uPHOWB70DFLc9FaoALsNBPWfu8age5u55gyqAy/D5G/Oh5cfPjTvrvX/z2ln/6f2rNIFZqALSGqicPe0u2H8qrek6zHxPjSogbkV7BdhqTO7pBACUkewbI+8VoAmQDkAaTYB0ANJoAqQDkIZtL/Bh7prz+sO7faHtRudW3QVdPF+ceK8ATYB0ANJoAqQDkIZtFth3ZsJ5vRx+GIzagPtECN8XU0bkxnsFaAKkA5Amcgxo9iQo6HSXm6QnQ6oALsNtK49Dy28Xe+t+X1iK+EBQ9wI8aAKkA5BGEyAdgDSaAOkApIn9RlXS9wLzHZuh5dWtzlT1o9BngzEh/3Y4K/TbYSI0AdIBSKMJkA5AGvL/6o07GwT9f3DSdmnxXgH/AMek6M0xR55XAAAAAElFTkSuQmCC", "pop_star_nova": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABgCAYAAACtxXToAAADxklEQVR4nO2cT0gXQRTHv1kRRZdAqH5IZYZJ/EhTKimD9BDSzYMipB1ECIqQOkgH7VBB4SGQQAjEgyWEHrxJeMigP4igZEVIZGKEXYQuQYcoO9hT9vmb3Z3d2Z1fzPtcZHb2vX3M+87M7jjzAwRBEPKATFF2JVOUXUn7uQVpPzDf2GQ7AMr68Lk7AICm8S4AwNLX96nE5rwCtqT9QN7PKfO2cF4BxvsZZZj6MM94W8lFz/31JaU5/dBYQKjGBP48XUQBphypRnOecUKVeeLp/EdPeWB+EMBGZZF/Xh8W5xWQ2CxASuCZDAsphOzXMo1BT+bjIgqI64D3fQ7PZFDfD8JU5glRQFoP4krIF5xXQOoNUF9SGnscMInzCog8BgSN/kS+9XmOKMCUo3zPtApRQFRD+upqGu/yfTfvvLVLy++3d7Oe8qORfZHiC4soIKoh/x5PmpmlFzmvV2bOeMp8BSpofcB5BUReEVIpQLfPB8HHhGu9i57ym58LAIDRl89y2jfU1AFQK8F5BRj/GvzzeyTUfQWbG0PZ7T7Cr2zzlFSZ5/UNNXU5V49FAUk53nF4te8dOPnYc/3DYAYAsDD5wHN9//E9oezC8rB/FABwqb3B9z5RQFKOeQY5xdVXPWUaA4LswhKUeUIUkJRj3T4b1Y7meXkPiIhxBdD8/mtiGgCwtbZKy45DfpYLKdTFnPdRpg+WnwIAfJ59DUC+BQIxroC1d/d/GdvL6sc6B3ztj7UyxRSGC1E384QowLRDWsGh/9fPDZV76s/3tPna86+/2nvPAQAV24sNRehFFJD0A3hGTTM31AEAKLvQC0B2iGgTe4+Q7v7e60d3+tbff/vDt76y/4lv/Ux7MwCZBUKjPQaoMq7KzMjpQi3/V1i58dWylr0uooCwN1Lmg/rg/4bzCpAGsB2AbaQBbAdgm8S/BaY7JuM5aDpkJhAFzivAegNkW/qQbemz9nzrDWCb1E+NESduzwEAprovR7Knrz6OrAdoYk0BU91lRvzEPWHqvAKkAWwHYJvQY8BaX2tv1loRquqtjhLXOrIilCzaswAfdW386oNJRAGmHFXcHQOw8Vzg9PCneH4V5xBmYnldx3kFSAPYDsA20gC2A7CNNIDtAGxjfD2Azg+qTo703Pzua9/a+MVbrlz9m9TpMecVYPxXZAjau8OhvTwqJm6czXmddosRpn5rzHkFGBsDVL8cFXQ/EdUuLs4rQBrAdgC2MT4LhN3TSyc+CV07mQUMIQ1gOwDbSAPYDsA2xt8EUYRob3RR7WLivAL+AqmoMmS4eeJ0AAAAAElFTkSuQmCC", "prof_pumpernickel": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABgCAYAAACtxXToAAADi0lEQVR4nO2cT0hUQRzHv0V5qpA0KJE6CIEmFuEh6JIQIUlEQQgRG4GYB097aDOSqKBSwlOHikDYJJIgif4cOmSHgggjq80gMBAWO7RFVCeJ7LD+jBnevHnzZt6O8X6fi8x7v/eb2fl95zd/9q0AwzAMwzAMwzAMwzAMky6W2Tqoq2+ed9GQuMwWC1afYbmrhvyvGPeeHPHclavC/TcT7wEAx7sO2LRrkWs3xoTy1tYtQnmgt0comyoi9QpYEdWQIi9HnNixbTOAfwpICqrnxeRHBLVnoLdnHoiuBFaArQOKiAyN3dz6d0b+7j+aEC9sPxZaLykhLqwAnYFu7C81qJ1RcwErwLVDecy3XXoaaDd+clckuyyGpStu1hcEK8DWAWVheTagiI49ewIAqH5wLvA+obPLtqwKrNcWVoDOgLIoZVXVbEARaZeut9T8AQA0LERSHvsERX7j0dNl+8bdofWooL0BrwQj4nwWkFFF0pW9LalXgPPzgPbibaFsvQ6Qsv/K7stCmc8DLHF+JkiRrS39BgCUau3SDPkZfjkJABh6+0u4z2eClljPAhQBUoK8n9+3t1Uov775KtRfsSbaIbMcedXpNO8GNVjnABlVToiKrCDdmKf6pvJ1gf6aMrOBzxGpV4DzlaAuJ9j6JeTIH5kbCnxuKp8FADRlEHhClHoFOM8BMnJO2L8p3P7ejFiOGvk7O2sBAIeelwL9jlSREsSckHoFWOeApL8djupfFXkdrADTB+SInGlbG2q/59QgAKCzcAsAEL4OBOoX/o42HwYADHZ1mTbRCFZAVEOKvC7iUTnYuEYo3/3ww+j5vv5yNh85X87uqnWAKvsTrABfFZtGXIWsBBneC2iomAIoqycFKaHw+ScAYHpuNQA+D9DiLQeo+J7rE8rdNesAANe/fkmkPlaAr4ozHZ0AgPzDUSf+TMc+wQrwVbEq8tUDF4Uy7wUSZsnNAnFp3lAe+9MzGkOJ1CvAWwdkOjoXZwKfpF4BS24WMEV3iqyDFRDVkHr27LjZmWCliPueACvA9AH5uz8djy+cMK2ioqReAdwBvhvgG+4A3w3wjfVKcPLTt8DrdEKjgnZvce1dkXoFJPbr8Yaq8IjS2V1ce4LfFLXE2ZuiRNJvjNhGXCb1CuAO8N0A33AH+G6Ab5xl1Er/NxlXs0HqFcAd4LsBvuEO8N0A3yT+myEVcfcQvBdwzF+L7E+kEai2RwAAAABJRU5ErkJggg==", "queen_clementine": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABgCAYAAACtxXToAAADdUlEQVR4nO2cMWgUQRSG/0QPzNUpzHFBYsCQEEk8EWyCMWhh0DIIolekFEQLESGFWKSxEtJZXHGoIGnlFBQTtQmIYrgg2hgC4WKR1ihEPIvLRHbYvZ2Z3Xfvjnlfc7d7OzOP9/6ZNzuzt4AgsJLLj9Zz+dE6V/vdXA23Cwe5GlZR/1LOAQBGiqgDQG1zrauVdnivgJZ5W+/nKvI6I8Va4JhaEaIA6gb0vq7IDk0BAHa+vWlaXimCSgneK4AsC0RFXqEiv/5wFwAwcCtDZUpTvFcA2RgQpwBbqMYC7xWQ+hiQduSp8V4BqfWnVkU+7bHAewWkPgZsfPgROJ4bewoAmF+9YlWPazlbRAHUDbhGkDryClFA0gq41vNUu0mzgfcKcPaead7vPjBjVe9WdTVw/PvnOwDASnUn9Pr7y4cAuCvBewWIA7gN4Cb1eYBtn9fpOz4WON6qNj4nTzc+l1dehpbTs5HpmCAK4DYgKdH7C2Y7TaIA6gYyhUsAgMHhcwCAr09uWl2/dHcy9LrLs0cBRO8vmO45igKoG1CRpLo+6f6CKIC6gbg+H3e9fm8QhevOkiiAquLdpY8AgMzZk4nq6d3+AwDY7g2a+qz0HcD/bKBjunosCki7wv0+uxexPu33yp1S0/InrmmK6W1uoor0ixuNWF5Y+AtA7gWMSawAfR8A0I+Dd3fTD2ab1me7IpQUUQB1A6Z5nAtRAHUDqg8rXr3NNr3+/Bmavh6FKCDtChcrVwEAc8+Lob8fu+5Y78UyAKC//5FbBRGIAmwLqNXX2cFGhBcrKVsUwafa+73P4cD58R71bcOpXu8VIA7gNoAbsnnA/N6orXP73uvQ8+qeQmWRVuG9AsQB3AZww+aA7NDU/q4OJ94roO13h9UMkArvFSAO4DaAG+sxQK23l1AOPJOj7g6jiJoB6sxMPwYQPyP8/GtdO+MWS+8V4OyA2uZaV6v/6U2BKIDbgDgKuQkUchNk9be9A6hxngnqa4OtZrxnAEBYNrDDewWIA7gN4KZt7gaPnDoMIOx5AzNsnwxRiAJsC3CP/jpJs4H3ChAHcBvAjTiA2wBujLOA6+hvuhKkY7oypFDZAHm7t9J5r4COcQDVukDHOIAKcQC3AdzEZgGquX/cewRdsc0G3isgNld22rvBFPKfIUOMV0843/7sgswEBcGIfz33D0Ok1gdzAAAAAElFTkSuQmCC"}, "items": {"frying_pan": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABPklEQVR4nO2Vv0vDQBTHvyni1sJ1KFiyJA1OkSpu3fx7HLsKpdC1o6uzq4urWzbRQiYpCUJIoUNTmj8gHfTSy/2WbtLvmPfu+7l3d+8FOMkgx5TQd8OK/5ZnsXGdEUCNSacnxIrd2hp0pjL3hyMU6RJPr88AgPH9wyEhBYgXAEBlgghBaj5/nInGbBXpEsQLkCwibSWNAGuuMv4rRACQTo+Wj8ubWwDA18e7FlLs1kpAfQfsuVPpjFn5wxGguI+WlcMR+ocA4gWNe9CJviIrQJ7FTrKIrCGs+dU2wuSuKx0ryiPSQfidx6sSn8lGClF2Mmsmg1PRqgfnJcKLNq79LqZvm7ovhFn0G6ghujNudLAbVliVQo5xmrLV8LvmG6vvhhWt5OX7Jy6dptxi6/9BnsXOoZK2yvp4yV7TSUrtARiSot7gOSRyAAAAAElFTkSuQmCC", "soup_pot": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAA8UlEQVR4nGNgGAUEACOxCqVkdP4j8589uUKUXhZiDb+2SIqBS92J4dvNfQwMDAwMWnEM/4mxhIkYC2AAZjgpAMUH6MFACOBSj+wzRmTF5VNmMFgYqJHqSAYGBgaGExduwdmdORlwSzDiAFkhNQBJcUCxBZ05GXA2KUF18cxVOEY2g4EBGkRSMjr/PRJyKXIpDMDM2bFg8v9nT64w0jeIaAFYGBgg6XbHgsn/GRgYGPRNZlBk4I4FkxlgZjIwIPmA2LKFGIBs1tCPAwwLLp65ysDAQHyOhqnHBTDCnZI8sWPBZIy4xBqxpJaqMEDNhDKCAADYFVj4OJUOvgAAAABJRU5ErkJggg==", "mixing_bowl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABCklEQVR4nGNgGAXDHjDik5SS0flPjCHPnlzBaQ6KBLqB86bUEGM+Q1JOC04LWZANX39kHwMDAwPD+wsQurhqFlEWwBwiaODEwMDAwBBo4/QfZgkLuuL3F/YRbTAMwNT3tiEswfABDAgaODH0tqFqJAR629LgetEBhgXICmEWEQLYDMZrATEaiQVMFJtAAKD44MSFWwwMDAwMFgZqcDYp4OKZqxhiWH1w4sItBgsDNZItwAZoHkQoFiB7kVRfYAseBgYsRYVHQi6Dvok2Sa5ENnzHgskoRQVGIQWzBAZwWYbNxeiGY7UAmyXEAGyG47QAZgmMjcuyHQsmw9m4imy89QE2y5ABvnpg+AAAynZg+hNCZmAAAAAASUVORK5CYII=", "dinner_plate": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABMklEQVR4nO2UsarCMBSGj3IfopQMhU6Fzq4V7OBzOF/uA4ij+ATOzhfu4tjBQrP5AEIn0aFcsnfoeBwkIUlzjKDi4g8dSv/zf0lzcgA+ercGPkPIUqS+/TcHbz1pkMHHekcWx0nuBX35grNiRQKkJ05ypEAGIGQp2sF8OicB0qODbIh6scNlsGjOJCBgUc8fJ7n7l4Usxa4VOPr7wa4VeKr3eKr32LWCfHSPrCu2v9hrDFf4rWAXSK/XAUNy/w9os16oZnkJQJcC8LICPp1DVqwgYBGI5nzzgAFAeQIWqYPmZWV4nt5FvKxg9r1UnWTcA15WkE3GaicA990DPdyW0a8hS3GzXlyLJ2MjxCVXsL76HkBCAK6doIOcACsYoD8uvMNOgihRwV6ADaJ0z8j+6L26ANhQGpnSRT3AAAAAAElFTkSuQmCC", "soup_bowl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAA+UlEQVR4nGNgGAXDHjASUiAlo/Mfn/yzJ1fwmoFVEtnQu9f34HWAsqYLXstYsBmObOjBvQfwWoCsVlnT5T+6JSgcZMMJGYwO7J0dYJag+ISJGoYj67l7fQ9KEMMtePbkCiMsPGGuIQXg8gFGpJAaB8iOQTccwwIpGZ3/W41EUQzQWLocrwU3oiMZGBgYGG6+/MHAwMDAUPT0M3YfYDOcVHDz5Q8MC5hwKZYzUifLkj5pXuyRjA4enbtJtiXIgGAcEAtwxQGGD2AKyTEcG8CaTBkYIGGpLs5BtMFFTz8zMDBglkc4S0Jki/ABXAYTtADdIlyAUHE9CggCAKHugMjdOA2QAAAAAElFTkSuQmCC", "dessert_plate": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABHUlEQVR4nGNgGAXDHjASUiAlo/Mfl9yzJ1cI6sepAGbw3et74GLMnxYw/OVLgPOVNV0IWoRVQkpG5z/M4J+n43C6jt10EdwiXJaw4DIcZjDMEGwApubu9T0Mypou/7FZgiKAbDjM4BdPHuC0QEJGAW4Ru+kivD5hkJLR+f/984v/H/a5/f/++cX/759f/L9//QScjQ0jy8P0oScKJlyue/HkAdyF+HyA7sN5U2pQUh5OC7BpJscRKJF8cO8BBnvnRfAwJWQJehwc3HsAQw1GJM+bUsNg7+xAUipCNjwppwUlojFiHNkSZEOwAZjluAzHagGyJQwMDHCLsAHkIMFmOE4LYJYwMEBSBT6QlNPCwMCAu7igqLDDZ/AoGEEAAFSkyOnw17SBAAAAAElFTkSuQmCC", "teapot": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABC0lEQVR4nO2Vuw2DMBCGz1GmsOgsUUR0aTIBYoKULlggC1CyQBagoGSCiAnSpEMpIrlDrOFURjZ+XQRSGv4O6/x/vocNwK5/i2ADaZJJ/XsaB9TeI9b83VJj7cRBYiAHDGCNogCaZLLLa2u9ZNwqm0vBFH3mSg/xgUa01rpeOi8gZq5DlmpEO0OsEtEkk0vz8/3iBRQsnU1d2RgAmmSyZBxKxo2g1+0ZTgPA2mMBlHkj2vlUW8jIoGApdHkN177aDDBftGkcyLWvomP3q4wMpnEgqvuu6XBJj3P1ITimJePBfujm+gSh7kEMsjT3vUvRx0pBfAqZAyDeomkciOsCYcwBVvwPFBy7f5dXX0E0dYFXeLcaAAAAAElFTkSuQmCC", "coffee_mug": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAA3ElEQVR4nGNgGAXDHjDikpCS0flPSPOzJ1dw6ocBFlyGrz+yj4GBgYGhxMkUQ55/2lYIIyXiPyFLMCRhhmMzGJtF51Ii8PoEqw9IBcjBiW4ZTh/AAN4gYmBgyPlxBUUuKacFxRKCPujZdxpDrPnGKxQDYWDelBoMtUz4DNcT/segJ/yPkBvwxgFeCy69xStNFKDchGFhAb5cT3E+wJZySLKAUEQjJ1MGBswUhdWC5huvGGo1xLAaiJwHcBmKDLBKSMno/DeaswKXHjggVA7htABmCSELiCmuRwFBAABj0lI2PBO9MAAAAABJRU5ErkJggg==", "butter": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABAklEQVR4nO2UP0/CQBxAn8bJwd2mA5Ms3XWD4OR3MAwdjZ/AOBLiLjMDafgQJCXtpmElEDZN/DczkMDgOV0p3PUnJZoufdMl/eW95q49KCkpDMf11L+JHddTq/cHpdfS/EEeMcDL87XxrHIe8PE2trrEQPrtbOLtCGCErAHpbSWmQZ+rx++NyJFNPuk5HFcbucRZGAHNYjYEEEOS2BqwfRGL2XAjsos0TbJXjuupbuee2mWd5ahpDL6OvkTR2c0AgDiM8G9byTkYWxSHEeADcHHSFaWf1bv1OoysM5lnAPA0962RtPg3xICOAJzSziXWHO46uI8ctn60v7rAsq6NkmL4AYJ+WVggrNt6AAAAAElFTkSuQmCC", "eggs": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABAklEQVR4nGNgGAUDDRjxSUrJ6PyHsZ89uYJXLclASkbn//fPL+AY2TIpGZ3/MEwVw5EtQZa7f/0EQUuYSLF43pQahrvX98D5EjIKDEd3z2HAZwlGuErJ6PxHNoQYcHDvAYaknBas8USSD3ABdXUFnHJUsYCBARJ82IKKahbgAigWwFxwcO8BrIpfPHlAUAzdFyzIEuvz9SGc25sZGJwdMAy7eRNimISMAorhMHGY/sCJDP9hEY4ziNB9gcx/8eQBhssFb2/Gag4LVlGohoNYxG4y+KKkGpjrcQGcFuByFcwSQuqIsoAUi3EBmidTFB9cuPSY6haglB1kF79ogOp1x/AGAJVCjmn58KHlAAAAAElFTkSuQmCC", "cheese": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAArElEQVR4nGNgGAVDFkjJ6PynmcFSMjr/fz3t+E+MJYykGv7gZAyKmIL5EoZnT67gNIcoC2AuRTcc2RIGBgasFuG1gJDB2CxCtwSnBdiCgxxLMCwg1dWELGFBN/zaIikGBgYGhm839xE06OHpFwzyphJ41TAR46KV8+5hNRyZJtsCmOHolsBcTrEPwpOUUGhsllBkATbDsQUZRRYQshAfwJlMKQH4io5RMApIBwCeskrrRlbEZAAAAABJRU5ErkJggg==", "milk": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAuklEQVR4nGNgGDFASkbnP00NP/ng1X8pGZ3/VLdISkbn//fPL/5///zi/8kHr+AWEaufkZDhd6/vQRG79JaJgYGBgSHQxomBgYGB4dmTK3jNwCmJzXB0S4ixCKsgPsOxWQKzCJslLHhNwQNOXLhFlDomwkooA0PfAoJxEHr0DXYJDgEGBgYGBtcfHyizYLW1CPGWkmMBKYZhAyMgkrHFAQMDA8OsvXeIsmDoBxHNLcBbXJNiEKF6YegCAGz2SLcTL2+dAAAAAElFTkSuQmCC", "beef_patty": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABFElEQVR4nO1UOw6CQBQcjTE0lIQEiQUW22zFNTyKCYUHsSDhKFzDahsKKQxuQihtiA1W4P5Y/BQ2TPl2dub9doEZM37FYooQhLSznfOKWTVWU6J57FkT2OPFNZlpgSCk3WnjgvgOtjHB9VwMZwkrkdLIaFTULY63u2ayVMXz2APxHSSslMQBIKURElZKhj2I7yCPPa2lg0Gf+ZiYKW7inDauZLKEBWMmn3A0g6JuUdStVUCNpTTS7vUYBhKEtNut7zh4gUQgvmOtQBXNGo7Lwx2Gra1p1nDJxJTVGLKGazHjOxCJakXviIqQdrZv0y8Q2wMoQ+YVW1wern7rS3Fg5C8S93iqIjGht74Km5kJU5/djP/jCbgzhCBrV1gBAAAAAElFTkSuQmCC", "fresh_fish": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABH0lEQVR4nGNgGAWjgFLASEiBlIzOf2ziz55cwalXSkbnP0yehZChRnNWYDclJQKuBtkyKRmd/x4JuQw7Fkz+/+zJFUYMC6RkdP4bzVnBUKshhsuBEHBkH0PzjVdwy549ucIIMxwZoHgTZjg54FxKBAOy4TsWTGZ49uQKIxM+TautRYi2AN3lMAC3QEpG53/5lBkoLlLWdGE4lxKBVSN6EOqbaOO3AAZcf3xgYGBARC5ykCEbCg9/JD3YANZUBNPgOmUGw24kcWINRQYYkYwcTKSAi2euovCxRvKzJ1cYO3MySDa8MyeDYceCyVjlMOKAVEs6czIYnj25wvjsyRVGbJbgze4MDAwMuIIM5gj0IgMpJzM8e3KFkeZl0SgYAQAA/IqATMn4lSAAAAAASUVORK5CYII=", "lettuce_tomato": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABEElEQVR4nGNgGAVDEkjJ6PyXktH5T4xaFnIMl+l3gnAKGf4/e3KFEZ96JlIN32okCuf3SfMS9A1e2/EZDgM3X/5gYGBgYCh6+pkBm2+I8gGy4XJG6ihy6uIcePXi9QGy17G5Hgbw+QJrJMMMZo/TRQheeYHXpbgAhgVSMjr/UQxGciW24IC5HhfAGwfpUcpwdl+JKYZhyPy+ElMGmX4nBvQUheIDdNfPXHaXZBejA6IymqihKNyVDAwMDEU9p+FyMDGKLEAHuAx9UrgPIxWhxMGzJ1cYfy66TI6dWA3HsAAXeH3+NVmGMzBgCaJnT64wSi1iwMwHZAKiczIMwEtSBojLYY4iywJClhIqqkcBUQAA661u75RmlvgAAAAASUVORK5CYII=", "strawberries": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABHklEQVR4nO2UP0vDQBxAX6SDS0cppEfXDGbKIq4uCi7Fb+FSaD9IBRc/gItTqYNQFz9CFiOStaSB4GaXbOcglmvud+kf7WTfdATuvbtcLrBnz87xVah/M/+gTuyrUPcm3cV4m7jnkqubM+t51n8hzxLvR9ybdLm9GAOQZ4noamy6KjM+ev9ksZA+Woo0qpOH7SZB6xDuXy152m4CMKyJVyNW0VehfoqO6EQB0zhdDhTld1wgLUoABrP50usSDzktSqZxyvHduSUA6ESBGKnKxUCeJd5gNgfg7frZEqyKV3F+piamrC4uHfJagdHVo1NgxiXEQJ4l3mX8AdRvf1XcGahiCjaJ1wZM0brxrXDdbF+F+uHkVPxH/Rk7lf8fvgB195orr0mMqgAAAABJRU5ErkJggg==", "whipped_cream": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAA9klEQVR4nGNgGAXUAlIyOv9pavj3zy/+S8no/CfVIkZiDGdgYGC4e30PXExZ04WBgYGB4dmTKwT141UgJaPzH9lgdKCs6ULQEiZCLqAUUGwBoTjB6T1CwYMM8AUVVh+QYjgDAyQB4PIJ/eOAVNcTAijhhm74iycPCBogIaMAZ2OLCxZiNRMD5k2pYUjKafmPbAlGEB3ce4AkQwnpw0haUjI6/+dNqYHz7Z0diDY0KacFI4iwpl1YkiufMoNBneEJTgsYGBgYbjLIMHTmZDAwMGAvm7DGwbMnVxhhltxkkMFrAbIebOKDvywiBAgW18QYQky9MHQBALFhX0vy976eAAAAAElFTkSuQmCC", "pickle_jar": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAxklEQVR4nGNgGAUEACMuCSkZnf+kGPTsyRWsZrHgMvzaIilSzGfQimP4j80SJpJMIQPQ3AKsQcTAwMCg2f+HJINwRSaGuJSMzv//hmIMDAwMDBy64kQZ/uPyS4hh519hRDZOH3DoijNcq+xn0GovRBFPj1JG4c9cdpeBQ1ccbgk6wGkBDIgaisLZr8+/JqQcAwz9VDRqwQiwAG8+QM9kVLXgx+WXWIuKmcvuYlWLC2Ato5DLI2IBtnIIpwUwS0ixAFeNNvQBAO3HNzvjJnvfAAAAAElFTkSuQmCC", "fizzy_soda": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAk0lEQVR4nGNgGAUDDRjxSUrJ6PwnxpBnT67gNAenhJSMzv/1R/YRYz5DoI0TTkuYiDKBAkBzC1jwSbLlhTMwMDAwyBmpMzw6d5MsCwZHEJHregYGAkHEwMDAoLF0OV75G9GRlFkQevQNXvlmAvoJWtA8LZeQErxgcETyyLYAbyRP1osgzpRzk3FKDf0gonmFM/QBAPYyHwk6sAvmAAAAAElFTkSuQmCC", "toast_bread": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAwUlEQVR4nGNgGAUEACM+SSkZnf8w9rMnVxiJlSNoAUxzvcMPuFjjAQ4UNdjksFmEISAlo/MfWTMpoPEAB4YlLPg0hCcpwdkr590jWg4ZMCFzkF2PbAA6H5dcvcMPlLjBsACXAcji+OSwAawWUBNgjeRri6QYGBgYGLjUnQga8O3mPjhbK+4ZRiRj9QG+SMMFcOkhK4iuL1lGtFqyLNCMiaKtBaSAUQsIArxlEXIap7oF5OQFbABvfUAqwFfxjAKcAACUTEYqzVHMcwAAAABJRU5ErkJggg==", "pasta": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAn0lEQVR4nGNgGAUEACMuCSkZnf/EGvLsyRWc5mCVkJLR+X9tkRReQx+efgFne07+h9MSFkKuuz/hNw4ZYQYGBgYGJuu3DNtzmRg8J+v8x2YJEyELKAU0t4BgEM16+xqvfAYBNxLlg4mrYvDSFFtACRi1YARYQLAsqqx9hteADD+IG3GVRwQzWnsz9kIPubDDB4Z+HFDFAnz1Ac1rtKEPAIGYNwX7pyYVAAAAAElFTkSuQmCC", "tomato_sauce": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAzUlEQVR4nGNgGOqAkRhFUjI6/7GJP3tyhaB+ggqkZHT+b89lwirnOfkfQUuw66QiwGsBrqAhRQ1O70nJ6PzfaiSKU+PNlz/g7KKnn3EGFVYfIBsuZ6SO1QJ1cQ44u0+aF6dPBjYOhoQFWCNGSkbn/93re1DEbkRHwtkaS5dj6FHWdMEa0UT5ANlwbHx8YOjHAVEWoIc5tjjABViIVUiKoURZQExEIhcXuMDAxQEh1xHjegYGAqVpnzQvUYbgK03x1kbE1AcMDMRVnUMXAABFPkNIqdScmAAAAABJRU5ErkJggg==", "burger_bun": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAA1klEQVR4nGNgGAUDDRgJKZCS0fmPS+7ZkysE9bMQMvjaIimcmrXiGOCW47IMq6CUjM5/fAajg4enXzB4Tv6H1RImUg1nN12EISZvKsGwPZcJa3CiWIDNcHQDf56Ow2oxLkvgFkjJ6PzfnovhIZwGYrOcgYEBwxJME0kwDJ/lOC14ePoFVoWEDMOlD6sPcCkm1XAGBrRkii0e5E0lSDIYPblipFtckU0MwJYXMJIpuYafuPyNod7hB+5kSitAcwswCrsTl79R1QKa+wBrKqLEQGLqiFGAAgAghFwmUwS+QQAAAABJRU5ErkJggg==", "flour": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAA60lEQVR4nGNgGAUEACMhBVIyOv/xyT97cgWvGXglpWR0/h/dPQevA6xdU/BawkTIddauKWQbTtACagC8FsDCX0JGAUOOGNczMOCJAykZnf93r+9hYGBgYLgRHYlVjfe51+RFMrLhhICypgv5kUwMmDelBm9SxrCAFNczMDAw2Ds74LWEJB/cmuaGUw6XJURb8PN0HCluId0CdtNFZFlEciTDLKLIgoN7DxBtACG1FOcDmAVJOS1Y8wNWHzx7coVRWdOFYsMZGIgorudNqWGwd3bAajAhwwlagGwJNkDIcKIsgFmCTZyY0nToAwAGj2qt42L8NAAAAABJRU5ErkJggg==", "herbs_spices": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAq0lEQVR4nGNgGAUDDRgJKZCS0fmPT/7Zkyt4zcArKSWj87/eUQivAxr3v8NrCRNe3VQANLcAp9ekZHT+H909hyhDrF1TcAYTVh/ADJeQUSDKgqO75+BMDDQPIhZCCsKvLMMq/vr8azh7X2w+Tv14fWC/o42Q/QQBUUEUpMlHWwvWXf+Ewj9iJUVdC9CBzbFntLWAFDCwyRQ5KZILaF5UECyuibGAUJ0wCvACAOa0NJLiAJQBAAAAAElFTkSuQmCC", "chocolate": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAn0lEQVR4nGNgGAUDDRixCUrJ6Pwnx7BnT65gmIchICWj81+Z7TM55jPc/cWLYQkLLsUx1vIo/Av33jFcef4ZpzgugNOCC/fekSSOCzCRpJoMQHMLcAYRrnDFF94kWTAayTCA1QeTdJSwqxYWJSjuzaDzHzmz4QwixQJWolzIwMDAcH/Cb5xyOC3Ap4kUMPQzGs0toGp9wMCAvU4YBXgBAJeeQavwZS35AAAAAElFTkSuQmCC", "hot_chili": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAA2ElEQVR4nGNgGAVDHkjJ6PzHJ89EqeEy/U4ELSHb8BXmlv+lZHT+m63O+4/LErJ8ICWj83+rkSgDAwMDQ580L8OTwn0MuHzCSInhN1/+gIsXPf3M8OzJFQzzSPKBlIzO/8spNnC+ujgHXsNJskBKRud/nzQvw6NzN+FiyD7ABYiyAGY4zMXIhuNzPVEWwAxHBsQaTtACZMORXU8KICqIyAkaghZQEu7IgIUYRcSkFlwAqw+QXY9uOCmuZ2Ag4APkIIEBUgxnYMBSVMBcT4mhBAFNit9RgAsAAN2ec0ao/57KAAAAAElFTkSuQmCC", "honey_jar": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABB0lEQVR4nGNgGAUEACMhBVIyOv/xyT97cgWvGXglpWR0/t+9vgevA5Q1XfBawoRXNxUAzS3A6TUpGZ3/W41EES6xfosi/++oMJztfe41zmAiGAfbc5kY5E0lMOQenn7BwMDAwOA5+R95cQAzXDMmCqs8zNLtuUx4UxpWC/C5nFRLcPoApvnbzX1EWYILYIQdzPVqWbvwakQHt6a5YY0PkpLpz9NxDD9Px5FkMQshBYuywjAF5yPE4qatoswCQgYQAljTLzFlEDrAVSbh9MGtaW4MDAz4Uwkss+EDWCP52ZMrjJ6T/+E1BFkcX24mqqjABwgVFURXOOgWwXxIUYWDzSIYIGTw8AEAr/5ubwIE6JMAAAAASUVORK5CYII=", "dish_egg_toast": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABbUlEQVR4nO2Uv0oDQRDGvwRBSWt3XGWKGLg2nXAhBskb2KW4Ok8QAiKEPEHA7go73yBIEu7ARmyFmCJiISKClZBotRYyy/6ZvbsiFoJfNTu7+/1udvcG+Nc25fmB+FXz26c3oUK2DjTNNx+vIg9SyjJx6eX5vkRrKS4E8PxAnDU/8/xxnuwhz5i0wyVPowPnhqv4UX4M5bJgLAAAKrWWNl4v5zJeLabaXLXeFi6QE6AaknYbl+g2gK+7rpYjYLXetu6k7AJw5sCPeaXWkhWqsNViaj0SCfD8QJiln7wfsrD1cs5WyKmsmoeTkTZ5vf9QyESVWUXhIyLRUbnGABCPBxLCXjI9RX3XEboXN05TAAgnI6SdvpaTgHSWIO30EQLWoiIi83SWaHn5pDw/EPF4gPC4qd1FFsxcR+ZRbyj/CatVEIQzMaXCOXMLoEIkQIFZAOM4THMWQBCKVRinqDeUMdcqcjtiXvsu2lX/rr4B3QmnbTMeAGUAAAAASUVORK5CYII=", "dish_tomato_pasta": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABUElEQVR4nO2VP0vDQBjGfymVgtDJRdKAiIPYZs3kVgodxS+Q3U37QWq37vkC4ih0depa6yRFaIOLUycpGKc7766X5FIEEXymu7zvPc/7J/ce/OO34VVx9oMwE+t0OXM6W69CHtx2vz/ckLmI1FzJXQMxURiBIJ4nPovRRrMdX+/RjlOguFy5Bj8Is3niA7AYbeiM+zxdPWyJALTjNFfEWiJBvn/alZGr5J1xXwqLDPPKqKmqJVFhlsfMQMCWidz4QZi9PE8A+JjGvE7ftMOfjwfavnb+LtdH0SEAjSjh5KyniXgmuRDYBY0oAdBErD0QjruQm8i9B1VETN9hqyn7KQXue5fWg0VCNrvJU7cZLyZ3hRHaYAsQjL9o2GpqRlPIlXiwWssmb90DU6QqVHIwmpwuZ95gtf4xcsiZReq1L8tIDcg2j0rnedmodn14/i6+AOB3i5OCuahrAAAAAElFTkSuQmCC", "dish_cheeseburger": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABP0lEQVR4nGNgGAUDDRiJUSQlo/Mfm/izJ1cI6mchxuBri6SwymvFMfwnZBFOCSkZnf+4DGY3XcTw83QckkXPcFrCRIzh7KaLUOSRDWdggPgQVzBiWIDN5egGYrMYlyVYfUAswGUxXguePbnCqBX3jGTLcMUD1iCS6XdiuD/hN9GG35/wm0Gm3wlrEKEkU2QF6bG6DAxvIexdwjewGuz2VgPCiMVtOdxLUjI6/+9e38PAwEBc2GID7KaLGJQ1XVCCihHdcAYGBgY3fXM4e/McdQbflJtEWbDr4kkGBgYGFEsIpiJiDUcG86bUwIMba1ExJZ2fZENxAbgPDu49QBUD0c1BieR5U2oYGBgYGOydHSgyOCmnBR4HKBkDFm6kWIRuMAMDA2YqQgfI+QFmGS4AMxTdYLwW4LIMGyCm0hnaAAAeL4Fv/Yn8SQAAAABJRU5ErkJggg==", "dish_berry_pancakes": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABcElEQVR4nO2Vv0oDQRDGv5ME8wI2yzXRKnI2gp1gwHR5ACuvuEaEFLEUFAkGfAEhXYrrfAA7hQjpBKsjVlqFa3yBWJ2FzDL7/8RK8Kt2Z3e/3+wMdwv8K6AotEHEScXn5bKIeKxcFl6PRsj8fndDzk+Od4AzKLE+ksoHcS7o5j71Xz6cN1mr5fALWQEiTqpFLmqbLHJh9MoJ4ObtYVNZaw+b1pgPYm3y3fQdR9mmATm/LHFzLQwInQFaRtzaGBEn1VV3BQAS5NK3MTCatayNNgJ6/cnAJZ7AdloakGCJQjdQEzFLpABEnFRvrw8AgPx0vxaAbphO5hh1esa6vA43/3xODQOXeALrezm2Oj2lTJFuTtnXLQ1PJJ3MAUCBWAEE0TN0GQOQ5gDw9DhDNhijXBZRgwcPDrtyEx0gkEvcmHy4lB5Mby8UyE9F5pS9AuAQUh2YnjE3NwAEoTGH+ZQNxnKsf2je18j1h9QVetX+tr4AviqoMDzOfEkAAAAASUVORK5CYII=", "dish_fish_chowder": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABL0lEQVR4nGNgGAXUBFIyOv9pavjJB6/+09wSmhlOLmAkpICQq589uYLXDJySMIMfnIxh+MuXABdn/rQARZ2C+RK8FmEIIhvMwMCAYjguS/BZxIRu+NHdc+CG4wNBl31Q+A9OxjAc3T0HI0jhFkjJ6Py/e30PhkH2O9qwWrBOdwtBR8AtQDf86ScHOPuIlRSKBuZPCxhsjj3DMAim5+71PSi+YEFXKCGjANHwBKJBmu8ARpgjWwozGKYPHTDCfOCRkMswtdwfQ8GLJw+wakR3EAxkd25kYGBgYNixYDLDsydXGFnQJdEtweUybABmODLACCJkRdh8RIyhyACeZmHBRA0ACx4GBqRk+uzJFcYdCyZT1XAUC6hhCbrhDAw4yiLkdEwo2JAdhK08onlpOvQBAA2OiA+Pk4QpAAAAAElFTkSuQmCC", "dish_chocolate_tart": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABaUlEQVR4nGNgGFFASkbnP00N//W04z+pljASa/hWI1E43/vca4ZnT64QpRevIphrkQ1HtgQG8FnGgs/wu9f3MDAwMDDciI7EkIfJMTAwMChruvzHZQkTIcOJAXev78GZALBagA40li7Hy8cHiLIAZuist68ZZr19TVgxPgukZHT+K7N9ZnDTN0cRL/JwwcpmYGBgcNM3Z1Bm+4w1mDAiBmaBjiQvSS698vwzw91fvBgpCsUHUjI6/7fnMsE1kGI4AwMDw/ZcJgxfYI2DKen8cI34LEKWh+lBB/B8AEuat6a5YWjImfkRq2ZchiIDRmTDYQBmCalALWsXAwMDA4Oypgs8LrAGEUwhOYYzMDAwzJtSA48LeBAd3HuAwd7ZAUMDId+gO+bg3gMofHiSkpLR+T9vSg2KJaQCmOFJOS3wIEJJszBLYIAYy9BdjGw4hgUwS2BsZMvwgaScFjgbPaMRVR8QAsRWPkMTAAABoZ3JA2l/8AAAAABJRU5ErkJggg=="}, "items_ui": {"frying_pan": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABmElEQVR4nO2ZPUsDQRCGX0XsIsRCMKQxBqsTFTs7f4+lrSBCWkvb1LY2tnZ2IkIqEYMgChZG9AecxTGS3ey4t7sXj4nzNOEu+5GdJ7Mfd4CiKEqdzKU20GpneZlyL8+D5L5czE+j0b8kOCp2xJtLK6XqjT7fjOuqjIg3sFC2IEW+s7UHABgNHwAA/ctzo9zhwZG7gWHx0Vzr0p0cSDch3oB39HbkT896xvdsxBnIHJl4vLsGEG9idg1wkQ+NOEdVJmbfAM3zY7MHAGBjZ9e4vr+9ifoBZILWiX9nYGId4OZ7m9iIc1B/CFwfxBvQAdSNDqBudAB14z0P0Aps711Sqao98QZK70aJ1Mhx9Tc/it3odmcZAHBy9Q7AvyKLN1D6TEzE5oSv/OD1y7g+3icT2a97I/EGgs/ENtxu1YaLPJ3EiPXFwkS22gDgzwnxBrw5MDZip4nY2Yg9A9OTPysnOMQbSH42yuWGjf1f983v1I+dExdPZn3xBoLXAUfkpvJ+4Kf8RE40jHLiDYih1c5y19sgNaAoipLEN8JEpfXgwYJYAAAAAElFTkSuQmCC", "soup_pot": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABK0lEQVR4nO2Zvw4BQRDGP6LyCKImQUKhUKs8hSgV1J5BTaG8eAqVWqEgQUItHkF7qpHcn7V3sXdj1/y627ub25kvM7uzBwiCIHBSMG2wUm35n+4/7iej3yyaNMZByZQhivxlXQEAlOt9AMDzug081xjCB8wpIQqoCEc+K9xVQFdNviWtfVXOWK9AxCuKzGy5AgD0OrVcJ7Q73GLH55MxgKgS1iugrUKqiPwK1isgDnCjrEIEVSOCqpLp3Djuz7HjG28RuHa3ClHkB6Mp32xiCM9n4y0Cu1nrFRAHuBEHuHlXIcpqynKi3V2F38mV/1kHCPIw644sLc52ZOIAN+IAN9qemPbp7W4TQH59QFKsV0B7QszVJ9AKrDvFdl8BIu+VOen/A+sVEARB4OUFz5pdchhWOuYAAAAASUVORK5CYII=", "mixing_bowl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABRklEQVR4nO2ZIRMBQRTHH+MLqEZWmCEIgiSpvoERJJJmRKNJJMH4BqokCYLADEU2qo9AMC/sY+3eedzs3vsVs8udt//f7YZ3AIIgCIIgREci7IWZbOHOWcj1cgxVS5KziCjQrtqU8Hw6YC2k1Rl+/F5nyHkDKTqByS83a2X+tlfHvf6MtRBqNF2qKeNGtXYHeDXhnwEKJs+dOIXefzx6flITFP8NYAKYCMJtZDxqv/1fE/4bQGgi1Mi32CZOiY8BStjEuHHegCwgarR7YLs/K+NKKfd2/lccdier3/lrgILJ/9uECecNyAKiRrsH8BQolvPK/K/3gu3pgzhvwNiVqDe7APBqghtd8qvFBAA87koYu2HUBCWoGdtn3JQ84r8BxGSCC9vkkfgYQHQ906BmMGlK0C51/AzoCPq+IOz7AIrzBgQh7jwAZn5mklKnim4AAAAASUVORK5CYII=", "dinner_plate": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABTUlEQVR4nO2YMWrDQBBFf0wOEYwKgypD7mCDVfgcqnWCkNLkBKlzjhQx2HcwuAqkMMa3sIswAo0YZjUyWLua1y1IM+x/Xq13AcdxHGfMPPUtMM1er5b3zqdD794AMLlHkUfSOQWe+O/xx9Q4nxeNsdVI9AaetQe0xBffH6bGvE4+Lxp9Qo2ka4CS1xLfr99MjXkdyYhmInoDrdlpyfPEL6c/U+OXbBZUn75Wkon0DfBkeOI8yVCkOrzffrsDAJTVBkDbRDoGQpO3Jq7B6/P+0lqI3oC6Ew+Fr893AEBZbRr7Q/QGfAKPprUG6LtLq38o+4BE9AYG/18o+Z1Y3Ado5ovV8n/M1kT93J3OA1LyGtEbEE87tBZoByTISD02nolDE5d++0S6Bgh+K6EZCUVLnBjfmVhDM9KVrolzxmeAY72dJvreUkdvwHEcxxk3NxCWuXfPWlaYAAAAAElFTkSuQmCC", "soup_bowl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABN0lEQVR4nO2YMYrCQBSGf8XCxlIElW0sVLDyAgrmErK38CB7C/EE262gF7AS1MJGVLC2sYvVKzLk7cz6jO5k3tdNyAwv/5fJGwIoiqIoivI+CtIF6s1eLJl/Pq5FNRQlk/8Dzk/PJb3f/IgKaHWj1OuuZrw3ULLdQMlzSS/nC1EB3LqtbhQDdhPeG2CfjktemriNwWiYGNMe4Uzkz8C7kjdxNZE/A4TugRdh7XZZ9wEzccKWPJFfA5T8d7/66wKd6UxUwPZznBjvLrfEeHK6AghpD7gmnzVkIvcGrKdRk49+GwBwWO2eXkwaX40KAGCCXurpNDwDlPyrTXB4b0DcB55NcH3AugcokXatnGkhZvKueG/A+TRK0HdZaoRLnN55ItzTKAdn5FH+mrhJeAZM9O+0oiiK19wB+nGJH5a9MJoAAAAASUVORK5CYII=", "dessert_plate": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABS0lEQVR4nO2YvQrCMBRGP3/AzVnEQegkuDpXaJ9DxLmP4OgjOIv4HAo6uwpOgoOIs5uD6CB36KUhSVspae/ZQpMb+h162wYQBEEQBKE4alkLdHvDT5p199sp894AUM+jSJFYp8ATv5y3ifMazzUA4N2eJl73BmFsnNZIdQxQ8jzx13GSauPWaBMbkxFbE84baOom8OR54jxJU3gdqu8Nwg9gbsJ5A8q7VCXPE3/crqk27vT6sTGvb/pMlM+AbfI8SVNU621NOG9A24U4WZMnaL2u3mo5BwDMokVid6qeAdPkdORlsrwGDrs9AMAPft2AdwduwhZd96H9dThvQPsmpi7gB2MA//sWUiU/ixYASvwe0H7xqUwQef0P2CZPlN8AwU0Q3Igpqi5jmjxRHQMEP5XgRmyhxInK/RMXdjJHZD2hc96AIAiCIAhF8gUCZp8CoDve0AAAAABJRU5ErkJggg==", "teapot": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABRElEQVR4nO2ZIQ7CMBSGfwinILglCILDcAKyEyAnuAAXQHIBDBIxyQnIToDBEQTJHOEaQ8CPKOm6dk3YuvfJ0XTs/+h77QAEQRCELtPzPeFwNC3KPn8+rl7v2fc52T8Y+JqIyd/SYem4SYIC8Gei9QbkAf5N7TXA3/5xsf1c2ZeOX0UJAOCA1MtaaL0B56f/Td6OU34HABzytNJ4nanuGaibvApNmKAp1UTrDRirkLq30SU/280BAJf12eoLxNEYgH5NsGrpCNcAkzclQGyT1/HtExWrU3gG1OSZhK+q45vwDBBWhzh6J7/MNgCaZyI8A+x0y2xTerZtCuEZIOqeg9WJHZNrpC66vVDV/tN6A867USbkakKXvK4Dy3lAxdWEKXnbM3J3DRDbXauKa/JEDBBbE3WTJ2JAxfT/AJG304IgCI3gBW09e4DqBr9DAAAAAElFTkSuQmCC", "coffee_mug": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABJElEQVR4nGNgGAWjYBSMglEwCkbBwAFGUjVIyej8p4bFz55cIdlubICJGoYMJGAhViEs5Ncf2YciXuJkSpR+/mlbUQVSIv4zMFAeE0M+Bgj6Hj3kiQ1xQgAWI+dSIhgYGMiPiSEfA0TnAVoDXKUboZgZ8jFAch5AB2SXQlCQ8+MKXn1JOS0MDAy4Y2LIxwDFeaBn32mi1DXfeIVVHBbC6GDelBqizB25MaAn/A+Ff+ktZWEBS+OktrWGfAyQ7YFLb5koDnVqgIF3AYVg1AMDDUY9MNBg0LdGCYHRGKAUENvmwQVGY4DS2hhXaxQGhn2PjOgYgLXnazXESLIAVz8AHYzYUQmifQ0rp43mrKCKxZSOB8HAyIkBGBgdnR4Fo2AUjIJhBQCvYFX+5M7coAAAAABJRU5ErkJggg==", "butter": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABQElEQVR4nO2YMUvDQBiGH8XJwd3Qwcku3eum6OR/EIeO4i8QR/EP6NyhFH+EoOimdBXFTUHU2UFwsQ7lE3L1I5fLpZLke7Y7ju+O90kuuQPDMAzDMAxjZiStzjhpdcax6s3HKvRfzJU9gZv20+0OACvdYWrc68td0FrMgIuWeBZiJK+J5hrQdhLfxDXyvhvNMRD6bIfyMDwDYPvkG9BNVN7AQtYASf5+kACw2N4sZSGSeF7qb8Dl8/Ey1Q41Epq4S30N+P4xihHNRKykNSpvYGpvleT7p4cArG9tAPA12vUq+Dx6L7Sg1b3zVPv64gqA3v4RMP09qLyBzF1IEoBeqn9tqV9o4rf2wd/9v/P5UX8DGjcfEyO+JrTEi9JcA4KYEJY5BspL3MUMuMwqeaHyBtQTWczbsxjU9kRmGIZhNJsfySxY7gXaa/wAAAAASUVORK5CYII=", "eggs": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABUUlEQVR4nO2YPUoDQRSAPyUXsBNJEbAIguABLBQ0pYVXCJYBL2CZCwjWXiGFrYK5gUggLCIEDOItYiGvyHPHmZ2YDLvzvmbZnZ+ded88ZnbBMAzDyJmt2IZ77cNF2fPP+SS6zxi2N/mydVA5WhL59+ljafn+wTnw28S6jOVjwBd5jZgQdLuv+QyA494VEG/CDLgYPz0DcHJ2+me9VU0030DVyMcixvqDIRBuovYGWqkHIHS7nah2ZuC/ub+7AaA/GC7Anwu1N2ATSI0zB/TpMXRnFWSH3W13gur5xuHKheYZkBmPro+WC94efq6BBopitnSvTejI6/r6/Ze3lJpongEfvlyQco1vrQs7YjqQ/AxIhMaB9QouAPdZR6/9quRnQAhdq9rEqv1p8jVQldgI+6i9AZtAapw58PL6sclxRFN7A87vTdff5FQ09nvAMAwjLd+yIHrvpox3XAAAAABJRU5ErkJggg==", "cheese": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAA70lEQVR4nO3XsQ7BUBjF8UM8hDRNiLmreBSLyYMZxOIl7GIViUVIRPoE1lqcQZOrX91bTdvz24qUnH8rACIiIn8UxUkWxUkW6nz9UCeqS6/qN8ivfd0vAADj2QYA8LgfvT6DCrhweS7u4ltCBch1rVuxBFmLdLeA7+JFrPdG9wpYv11CKSrR/gJVX+tWrhKNLzBwPcHlT+vo4/HneRfkjW+HFAAwmg69ztPeAmVtVxcAwHw5+fo6Lp8//rWECnD5/LGrBJfWPfDmXYBLW+8B8l2eVICKli9byEoFrEIvT40vUPrXaF1a+39AREREpMtew1pToDuvPDkAAAAASUVORK5CYII=", "milk": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAA8klEQVR4nO2YOwoCMRRFn2JhaWE1zBJmB1oJLsDCzbkFCzegVgqWIoIg2omVgqXdWD0wgYFk8nmE3NPNL497D0wgRAAArxRlVRdlVcea1401KBQdXwtx66vdloiIZuOJ8vz5OHub9Q8McPP3y1q5f3qr3bAR3ybyNdDUvE6TCcbVSH4GTJvX0U0wrkbyMdC2eZ0mE4zt3yp5A73YAw/Hq9f1kjeAANIggDQIII3zPjDfv+w+6A+Uy+n34zQfBpajodF71qYMgYFQzZqSvAEEkAYBpIm2DzCLzc11pELyBhBAGgSQBgGkaX06HYrsTqcByJ0furVBBboy2sAAAAAASUVORK5CYII=", "beef_patty": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABMUlEQVR4nO2YsWoCQRCGP4OENClFMJLCFDZWvoaPIqTwQSwCeRRfw8rGwhSigljaiI0pZJrFcdZbUW+dr96d2/u/nb1jwXEcx3Ec53mppBZoNDuHlPmrxSRpDS8pkx+BauxALelRt5a0gB6n68aaKb0B8y0l+eHHOwDt+hsAn902APPx9OS878kfAD+d1kULmq53AAyWW8A2ka8BST7c45cmq42PrdMbbwDdRH4GtD0fcisTVk+U3kD0dyBEEit62lyrTukNmD0QktoTsXs+JNseUA18vR7fuF9rnC2gGYlFS1z43awAmO2POyI7A+YpJAloJqwEiyLPtcjfgKAlYvVI0bqxlN6A+Tcqp9G90E4fIV8Dwr1MWMkL+RsQtFuJVDOSdIjfSsTiN3OO4ziOk8A/tsCI717BsvwAAAAASUVORK5CYII=", "fresh_fish": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABYklEQVR4nO2YPUsDQRCGH8XC0kIsxM5GUBDEzjqQPyCktEiRItZWVlapY2FhkTLgHwgEUmkngqDgDxALsbC00yaD3JjhdvNxeHvzdHe3t3P3vjuzzILjOI7jOE51WZp1gs2tve+Y8W+vT1PFlDj6/eVpJvtPrIQOtJQ+uO7HRWw2Js5jOSNx6yenAAx63YwT6TsgCojS5zsbs0W8HQFw8fKevT92RpTVyluU3gGzImjli+Kh2QBs5Qe9LlClHLC4OVoH4PjuY24fA/lrXpOeA7L2zy6vABiq57JGt9X90FyRKvanCo3ZP9wF4PH+OWi+9BzQ1L4+ARiurgG/SosTlvKW0pbyEieW9B0QtEI1I0eEeSttUXoHcndiqUZFkVd9qrMTyx922q1CnOi0W5nr0B259A4E96eLyglRXndkVj+QXA5EnxDo3jjWEb3W804pJvTEmfeq54DGz4Ucx3EcxykxP8Kmj1DzCuNQAAAAAElFTkSuQmCC", "lettuce_tomato": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABb0lEQVR4nO2ZMU7DQBBFHwgJGsoIKVg0FGmgIBIX4BgUtKljcQwUaloKbkDLBZCgSZOCBgUESklDFxpGwpOsvF4vgbXndbbXcfTfjHdtg2EYhtFm1lZ1oW52MP+5/TodR7n2eowf+Us2fvsCknx2eVI8MGQO9U2YAReS/G2/A8BAHR/tbgOQU683kjcQ/S6kky9j8v5Z2M5fPgB/E8kbiNYDruT3+j0Anh8mS8/r7WwBiyZ8Sd5AcA/omVXwrX1NaC8kb8C7B3Tim2eHyweO3+r9o4o034Ak70xcIbUsdxff8aE034CLwek+AFc3T4X9o/NjAPKLe8BtwpW8nJ/JjpJVa3MNlNW+Tt5F3Rovo7kGqtI5Ks7AUsuC9IRGj6uKGfClatLT4R3QgrVQ6WrUdybWPRCKb/JC8gai9cDscQaEm6iavNB8A5JI9xq/54EVk7yB6M/EmoV3ot9IzQuh70jba8AXlyn7PmAYhvEv+AKFP3hlIaSu3QAAAABJRU5ErkJggg==", "strawberries": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABbklEQVR4nO2Yv0rDUBSHP8XBxVGEGlw72KmP4KLgIr6Fi9A+SAQXH8C96CDo4iO4qEhWqYKrLm51MKeaS6/33LQSkpxvvLknaX7f/ZNeMAzDMAzDMErTSXqTTtKbVPX85aoevChWYgvctI+vDwA43aPQ/jp+WNLcJ9QvRO0NqN9eEktOdlT9x4Nb4Cdhv7mLQl2skdobCM6BeVcYn7nR0zuz2hkQNTeaa0CSSzfXAOhurH5fOL9X3TjL64Q08odpV6naGwiOM0niqr8OwFa/C8DzXfZnXfb2Cfwyp0TqhOHLB+A3UXsD6p14mkye/PbZLgCPRzez+zlozQmh5IXmG5AEhuRzIR/TbvIukuB09SlpLkTzDWiRZLPDy0K7mIg1ZztxLKM8eTfB0LeUz5yW9hiQRPcp7sxlVw/BZ05LewyE8CX4X+aE9hlwE02d7/5Yyo59ofYG5jqTgfjzHfefXusNVMaizlTNgGEYxlx8Ad5DrnXmNqSRAAAAAElFTkSuQmCC", "whipped_cream": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABMklEQVR4nO2YMW7CMBRAHxWHQChDJQaExB2oVE7C1CE7CyMLOwNTT1Kk9g6VEANSh6jiFmGyRCwsJ7ETy/i/0Yli///sb8cgCILwVIyzeTnO5mVf/b301VFXDHx9SGX9cvoCYDJbVp7/F7/e+rpHDOjzXRnQ6cpIugb0Od8UZcTVRPQGJIDQBA/AdecOHoArjSuAa/Ux0bYqpWOgq8zrNDURvQEJIDRD2wt9zf22RG/AuNJtmb8Wf14GMMpeH7bXrUbRG7CuAROmzPnic78BYJVvSzCbeH4DP8dvABbvbx0PpdpfXaI3YD1vqGqk5qROWzO2TK/yLZBAFWp8GlWs9wcAphROAziTAbDLPyrtyZxGa+8DKiO6CZVBXyT3RyYBhEYCCI3z7bQv2t5SR29AEFLnBs8tYWMBQXGZAAAAAElFTkSuQmCC", "pickle_jar": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABCElEQVR4nO2ZMQ6CQBBFB2PhBdCE2FlJtOA6FrbWlp7AktrWwutQaOjsjIlyAQsTrMYEouysApMN/3Usy2T+/rCbmSUCAABNPNsPgvEsbyIR5no5WeXUayqRtuhLJ/LKp/uguWyIKFxSTiR3wnkHIEAbCNBGvAsx0/jZRB5vbA8m5x0wCub9P4+GhfHBfFRrIo/jrfDsJXciMp8Hzjtg/Q/wyqebmIiIwu26cv5qMal8vzucC3HLTpjongNl/Mj/OJ4l2b+hRTjvAARoAwHaQIA2EKANBGgDAdpAgDY/1wOmSqwtuucA16zSrgTXvNK4tjjvgLgR9q0/VDfSfhDTHQcY3JEBAGrlBXifN2FGNFJgAAAAAElFTkSuQmCC", "fizzy_soda": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAz0lEQVR4nO3ZIQ7CUBAE0IEQDkEIFgRBoFHcAEEK4QxwiR6hCTcgSG6AAluFAEsaFHcAVQHu798w+WGeq9h0p/ObigIiIvLPGtbBTnf48lzkUV1MuzQ9l2AITl0/+cPp6LrIbDIFEN5E8g0oAJsCsLWsg+1N9nHdG/cBAPfyFrdRoOQbUAA28zvw7ddnv6YGBrt91Px1tYyaVwPz8zNqPo+8vxrIt2uPPcySb0AB2BSATQHYFIDN/CUuRgvPPYCyMI0l34ACsCkAm/7QiAjXG+zqHy8FBbxhAAAAAElFTkSuQmCC", "toast_bread": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABFElEQVR4nGNgGAWjYBSMgoEEjORqlJLR+Y9N/NmTK3jNJFcfLsBEjqbBBIj2NXrI1Tv8wKqu8QAHXnOI1UdsjAz/GICFPK6QoxWAxQihmBjyMcBCrsbwJCWs4ivn3aOJPlxgyMcAzvSFK+3jCkF0gB6i5OojlBeGfAwQnQeIDUFy1aPrIzZPDPkYGPXAQAOia+Jri6RQxLnUnajigG8392EV14p7xsDAMFoTIwCsVCC3dCHVHgYG/K1aGBjyMUA3D1xfsozh+pJlVDd3yMcA2a1RUoFmTBRNzB3yMTDqgYEGox4YaDDqgYEGox4YaEB2TYyrHU9vMPJigNwRNFqBIR8DZM8P0BqMmPmBUTAKRsEoGFgAADluTgV7qrtMAAAAAElFTkSuQmCC", "pasta": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAA9UlEQVR4nO2ZMQrCQBBFv8Eb2AWP4A08QRpLKw+QRqwtrCxslXSWEiy8gIewlViKIEGQnEBQi5AioJBxosPif90GNjtvPgQyCxBCiCUN6Qa/3Xl8o5D0vBfXAgBe3YX8msrWReeTla868LS7vHweRHcA8iScT6CpfcFxfhPuaJVWXjcDAGyHeS+DKE+6ahLOJ0ABayhgjfortMyuqv2hsodMoGCxGQAARv1YtD7Ea9W5zidAAWsoYA0FrKGANRSwhgLWqOdC40mqKiDslXsonQ85n4D6f2A2lU3q3k3mPsX5BChgDQWsqW0qoeVv7wd4R0YIseUJg449i9fvKhAAAAAASUVORK5CYII=", "tomato_sauce": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABHElEQVR4nGNgGAWjYGQDRmoZJCWj858U9c+eXKGK3UzUMGQgAcWhAAv57bmkhYXn5H8MDAyUx8SQj4FRDww0YCFXI6mlDiFzyM0LQz4GSPY1LMS2GomSZeHNlz+wihc9/czAwEB6TIycGMAV8nJG6gwMDAwMj87dJMliasXEkI+BUQ8MNBj1wECDUQ8MNCC5Hrh7fQ9edTeiI7GKayxdTpQ9ypouDAwMI6geILs1ig5whTy6PLExQSwY8jEw6oGBBqMeGGhAtVIIVrpQWg+QCkZjAB3QKqRxgZEXA4RqXGIBrj4xqWDIx8CoBwYakJwHYGlXXZyDLAuplfZhYMjHANljo33SvFR1yOjYKKmAWvMDMDBi5wdGwSgY6QAAqjNRK+9f6PgAAAAASUVORK5CYII=", "burger_bun": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABD0lEQVR4nO2WQQrCMBBFvyLoEaQI7sVtD+ElegMP4Rm8QS/h1qXQpeJeEPEEght1IbMwWDKTRGLSebtC0zD/ZToBFEVRlC7T8/1AMZk/XdZdzgfvvQGgH+IjMRlIF5iJH+vCaeNZha/mpGaSN8CulpJ3TdzGqbkCABbrBwC+ifwN+CY/LGsAwL2pWO9LTeRrgJu8NGEuXBP5GaDkN8t3bdNy/JONbebIANFmInkD4klsg9sToXomfwN0Frm94JusefZt5G+AkJqQIk2eSN6AdRLTPGjD1Qg38e5NYhOuidDobTRW8rv97eN5tR0ByLgHtIDYaAGxsd6FzL/Cv5G8AS0gNuy7UCyyvwspiqLE5QU8k29cZOEtywAAAABJRU5ErkJggg==", "flour": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABUklEQVR4nO2Zu0oDQRSGP0XwFURSCIIgpLWyMOCl8QlEsAipJI9gmUcIViFFHsMLaGEVsBIUQbAIIvgEVrEIR3Ag2Z05s6zDnK9aFs4w8387Z29gGIZRJ0vaAdYbzamm/mPypJrDsqb4PxC8ekn+4XqgmsDuYQcIN5GvASHUhDZ5IXkDtoC6WQktdPv/WmMDgM/J+8K6WNe+kLwB7xQk+bfnmz/nX05PvMY5fvwCrAuVNzAveS2b2wdAxnfi4C4Ui2H/AoB2tzcFfxPJGyhcbVXXvsv97R0A7W4PKG8ieQOV7YHXyyMAts6vvOp894QZcPken8UeciFmwGV1ZzQ7GM/2gBj5PR8ZM1BEVckL+RiQO+XefivqBGTcUJI3UPv7gGsgu2ehaO/EvmiTF/IzIIgJeXos6k7zuk1o8kK+BgTXRFm0yQtmQPD9V2bfRg3DAOAHRTd7nb+aPXgAAAAASUVORK5CYII=", "herbs_spices": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABAElEQVR4nGNgGAWjYBSMglEwkgEjpQZIyej8p0T/sydXKHIDEyWaBwMg2/ewkK93FKLIAY373zEwMJAfE0M+BkY9MNBg1AMDDUjO+bDS5+juOVR1iLVrCgMDA+ml0ciJAfSQl5BRYGBgYGB48eQBVR1EakwM+RgY9cBAAxZKDQi/sowk9a/Pv8Yqvi82nyz7R24M2O9oo6Y7yAZDPgao5oEgTT6GIE0+ahlHNBjyMUBxKQQD665/wit/xEqKgYGBgUEdRylELhiNAWKBzbFnNDF3yMfAqAcGGox6YKAB2aUQrlYlvcGQj4HRUYmBBhSPTlMLjNjR6VEwCkbBKBhYAABwXznV9ufVpAAAAABJRU5ErkJggg==", "chocolate": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAA3ElEQVR4nO3ZMQrCMBQG4F9RNydxKYKoa2/gEbyCh/Ao0pM5dFUX0c2lWx10kIAI2rzQxzPm/9Ym5b38NKEtQEREKev4Dswm+V2zkHfnU+lVW1e7EG2NXbqVXwwq/Wpe7OshgOYkok+gJ52wXk6/Xt8drgCA8lIFjZdKLwG3YlrjpaJPgA1YYwPWxLuQdL8O3d99pZcAT+KW8SS2xgaseT8DRT6X3Xk0bmX8Cs83wk9vZukk4Mw2fY06cNzeguall0DoSmmJPgE2YI0NWGMD1n72/4Dz91+niYhsPQC130HN8RaLxwAAAABJRU5ErkJggg==", "hot_chili": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABJklEQVR4nO2YPQ6CQBBGP42FjaUxQXobKmsrz+IF8CB6GluPYKMNrUETaxs7LMzEOGECC7uSCfNKWP6+NzMQAMMwDMPokChOiihOiqbHD33eTBeMurowpR7v158NKQoAuOeXgct51BtwelofUPK7+QQAsL09AXxN5OkRQH0TZqAulPxhOQUAZI/Xz/6mJsxAFTx5ghsgyIT1QFso+fNmBQC4nrLSdWTCNXlCvQHvb2I+56uSb4t6A956gCe/mI1L10nz37X2CfUGWvcAT17Cd/JEfw1IyUu1H4r+GuD8a+pw1BtwTqGreS+h3oC3HvD1beOKegO161Gq/arkQ9U+od5A4x6QpgwnVPKEegOV6Uh/0jihk5ZQb6A2bf/jh6I/BgzDMILwBj4VhN9lOtDqAAAAAElFTkSuQmCC", "honey_jar": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABYUlEQVR4nGNgGAWjYBSMgoEEjJQaICWj858S/c+eXKHIDUyUaB4MgGzfw0L+7vU9FDlAWdOFgYGB/JgY8jEw6oGBBqMeGGhAcs6HlT5bjUSxyjNZv8Wr/99RYazi3udeMzAwkF4ajbwYgAFYTGzPhYSBvKkEUfoenn6Bwvec/I+BgWEE1wNk5wFYyGvGRDEwMDAwfLu5jyRzqBUTIycGcKV5LnUnBgYG0mMABiiNiSEfAyykakAvbcgNeXTz0GOCWDDkY4BgOkNP+2pZu2jqoFvT3BgYGIjPC0M+BkjOA8SCn6fjUPjspotoYs9oDCzKCiNO4Xzs6uKmraLI/tEYoDQEKQVDPgZIbgtROg5ECJA6TjTkY4DkPACrKWGA2J4YOiC37YMOhnwMUNwjgwFy+8QwMNojIxXgiglSweioBKUGoM/QEIoRWIjDwOgMDbUNJDRnRmmIo4MhHwOjYBSMdAAANzx5jUJDJeMAAAAASUVORK5CYII=", "dish_egg_toast": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABwklEQVR4nO2YMUvDQBiG34qguLqVTnbQQtduhZRaxNXJLUOchP4CEUQo/gLBLUM3J1cRLS10cxXUQSdxc5U61SH9wHzmy12bZOjdPUvI5ZJL3ofvchzgcDgcRlKu1KflSn1a9DgrRQ9QNKW8H0ip34wHAICDZhsA8PnxVErqx9vnxRmQkBKm9rfnewBAtdZBUj9dzDeQ10ziakBA/HpK6Kw1yWWg8+E6gOyJc5bewKpux8Nga6EBrsP32LlUU9bOQtoGiI3tdur179dBYjvN+xLVWidmRteIfQakhDlrjT4AwG9E5z+Pfmo/boiMqEzYZ0AFJUpQ8rx2yCRd5/f9WSulmjDPAF8t9o+biTfufe0AAO42X7QG0q2deTHHAE/eu70AABwJN+omnxVVLZhjoChodlH9B1SEl6cAgKDbi5mwxwBfVYqE0azlX41jzbpJE1SDo/2T1H7mGRg9DKPj7Ms9alckkRc8eXofiaU38G99Qf8DqnpvtxUdZ8lwFjWjeh5PPuj2ABj4H1DuSnATHClJFZI53eQJcw0Q3ARHMqNCNbuokifMN0BI+zmSGV0oaY41uxKZ9ymz7l5bvzvtcNjOL/SWvlrFqOobAAAAAElFTkSuQmCC", "dish_tomato_pasta": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABiklEQVR4nO2ZP0vDQByGH4siCE4uUgsiDqJ27eQmBUfxC3R3034QdXPvFxBHoatTV/9MIoIWFycnEayDvEOOXC5pEksu92y5JL8k73O5JBcIBAKBQJ2ZK6tws9WexLWPX+8KPWajyGKzYL7ogkq+db4fv8EpEyjORDAgbH2+bCpvYOp+aCb+MGgC8HzxnbjfxskCADu9caR92nuifgaUvBIXSn738gCA++ObxDoyIWQkq4n6GDCTX9r6G+ddSQubmbwm/DVgG2VsuEYfEzN5k7Qm/DOg5J8eh5H2r1EPgJfRe2LBn9uVxPWNvY/Y9vXOamR5sTMAYHO7C9hN+GPAlryQgf9CBoTNROUNpH4bVSJlmzCTd1EfA6IsE67kz9aWAejTjnzR+WfgunsEwOHwKnFHM7GsRtL2dZ2PDf8MCPPKsxqZFlfiJpU3YH0X0l1vw2UkLWkT7799Ah4+iZ3fAy4TZWNLXvhrQMzKhCt54b8BYZv7zGtGSZuEWYm05J2VzvufoPIGAoG68wtv0ZD9jfm6cwAAAABJRU5ErkJggg==", "dish_cheeseburger": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABlUlEQVR4nO2ZP0sDMRiHH0VxdHArXcRBLYqTOCoq3fwIvaEIXTrU3bG7HTqKQ7+CW1HQUZxE8c8gXaRbP4A42KFEzHkhzV1aySXP1KbN5b3f79687xEIBAKBgM/M2LpQobjxbfL//seTlbVnbVzkP5lLOzGu+HOnYDS/FCHNT+uI8w4Y37VQ3lTxhe0OAJ/3UeLvpagPmDvhjwM65XUKj4upE/l3IO0zr8NWTjjvQOo6kJWsuSJw3gFru5AtvNuFtDkglC+e7QPQaz0CsNyYtxpIr/XF73U4GfVK/u5Cqv6+VtkcfRjI492lV6OFy4M1eaBiNP0H5x3483wJ5d9frqRxW/v2uIhKvbJ+CKhzIT8OqJQXlLd2Escvz1cBODp+sxpY9+FO+q5ywnkHMvdCtpVXcdE+BaBab0r1wR8H2rXFScaRmvw5cHt9A8Duwd6UQ0lGxKPCeQeUlVhkvWBajqgUr9abQA7rgLLXjnejk3JEp7gg/72QDtX7QdwZU+JKC7x5J858SmJ6MhMn60mN8w4EAr4zBGGJih/knodoAAAAAElFTkSuQmCC", "dish_berry_pancakes": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABw0lEQVR4nO2ZMUvDQBiG34qif8AluKiTpS6Cm2BBt/4AJzN0EcGhjoIiRcHVQXDrkM0f4KZQwU1wEp3URbr4BxQHHeJHydd8udwltV5yz9Qmd5fe+9x9oRzgcDgco6SSdQBvpvaddL/39lBJakf3TRnL0vk/MG7akRK9XJqOvb+1uRh+2EViuwbCcUxNWG9Ae9aq5E1p3L8D0DdhvQE3gVGTugrR2n8MPADA6+lXrj+Exq360KpK1htQzpInz5FMzLYmjNoRVb8HQG3CegOp98BF5wUAsNGci1yXEtw7CBM8OfIS20nPAaZStbfeQOq3Hu2Fw/pH5Do3oks/8ZB2N0zeVSFCVYV4grpIBl0V4khVKOsekJ5TmiokGqC1//x0FbkebK9EvuddhfzzWwBAe2E9VX/rDQzscCn5zzs/doBhVaHJ5QAAMP9rQqpGxTEgJU/Q2s+76nDIKO0FQjJRHgPEX1Uhzs11FwDQ3DkG0DdhvYGB9wDNdHWtHtuBJ8SN6CIlzn+PhPUGxPdA52wfgGxi2PDk+donimeA4CY4eZlRrXEpeaK4BgjpZEUyYwolzSn8PzLj8ynV2ZgupT2hcTjKzg+A87JIGbczqwAAAABJRU5ErkJggg==", "dish_fish_chowder": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABoklEQVR4nO2Yv0tCURTHP/2YncMchKbA5qCEJAocgqi5oaEtmoP+gKA52hocmougQSiiwILmgqbAQaXZPWw6hVeP9z2fj7y3+9kuT871fT/3HOVCIBAIeEk2V+hkc4VO2vtMpr1B2kyMuqCkflW7B2CruApAq/E28r3AAwOpEXog4AiJJ0PSc550OjnfA7Hf3ky8/rIDwFdmt+/np9qVgfXyixdd67hG/DegJS5oyZvYTAhxjThvYFp7IMk/3Z4DMJt5GMmG268bAFwu3PR9Loab7RIAy+t7HdBN+GdAkv94vwPgs1EfWGClegzAY/ko0oZa8sPivIGfc2UmL5gGtF6w/Q4Un1sA1JayA7+QnH1hJpcHYG5+DejtBecNqFNIkASEZqPUtRYjtjmvJa8lHhXnDfT0QHn3AICzw81IBWxTyoYt8f2T6651tXIK/PaC8wbUHpA3t5mIe2ajYiav4a8BQUsiao8MWz8qzhvo+YdnTqNxwZw+gn8GhHExoSUv+GtA+CsTtuQF/w0I2g1cUjOStEnU+6H/Y0Aj3I0GAoFEfAPD0JHUqS+wlQAAAABJRU5ErkJggg==", "dish_chocolate_tart": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABxUlEQVR4nO2ZMUvDQBiGX0XcipODpYNQEAsBwaWjgqUo/gLRyUWQujg7OnexCC5Oir9AlKKgYxdBKChCwUF0cBI3B+MQP8t9zccl9W5I7p4tuV6+5H1ylysHeDweKxRLQVgsBaHtOqO2C9hmxPQFKfXnzgYAYLp6AgB4fekarwV4A30o+fP5ydj21bt3AOZNuGuAzzBS8hwywRnWTOYNjKXtQMn3Hq6U84/ra4n6835EuVILgfQm3DEgJW8Kum5aE+4Y0DF7egZAHgvUbhpvgENJ7y7XlPNN04V+ybwB7Uin2ac8/qmcb993Yn/Pk+c0L+NnsfpcVTnufRUA6Gcj9wwEUwWrN9R9i+p4A5T8xU70jI2jD6XdtAlKnmhtTQAAVg6+AcgmMm8g8XeAEiETPLG0Rnh/Xicp+TPAV51Ph3WlXUqIjxEdaZOWyLyBv5GtW+9zE7aZ2W4rx+VK9IXns5E7BgjbJnjyxO31DQBgs7EPoG8i8wYGZiF60oWlxdgOPKH/GpES5/cjkXkDA+sLGgvHrT0Asgnb8OT5u0/kzwDBTXBMmdG941LyRH4NENI+l2RmWChpjrv/yHSY3oF0dn/A43GdH4vOrMLtnEBpAAAAAElFTkSuQmCC"}, "palette": ["#1a1c2c", "#2b2a42", "#b8b0a8", "#dfd7c8", "#f7f3e8", "#6c2430", "#a83739", "#cf4e41", "#ed8068", "#194d42", "#217a59", "#36ab6e", "#88d47c", "#995c24", "#d1892e", "#f0be46", "#fae588", "#3d221f", "#693b2c", "#995d3e", "#c98b5b", "#3c4b66", "#627c99", "#91b0c4", "#c9e0ea", "#4a254d", "#7c3f8a", "#c462b0", "#8c4a38", "#d9946c", "#f2c19b", "#4cb8d4"]};
+
+// ===========================================================================
+// GAME DATA: Items, Stations & 6 Escalating VIP Recipes (same cozy design)
+// ===========================================================================
+const ITEMS = {
+  frying_pan:     { label: 'Frying Pan',    short: 'Pan',      station: 'cupboards', kind: 'cookware' },
+  soup_pot:       { label: 'Soup Pot',      short: 'Pot',      station: 'cupboards', kind: 'cookware' },
+  mixing_bowl:    { label: 'Mixing Bowl',   short: 'Mix Bowl', station: 'cupboards', kind: 'cookware' },
+  dinner_plate:   { label: 'Dinner Plate',  short: 'Plate',    station: 'cupboards', kind: 'plate' },
+  soup_bowl:      { label: 'Soup Bowl',     short: 'Bowl',     station: 'cupboards', kind: 'plate' },
+  dessert_plate:  { label: 'Dessert Plate', short: 'Plate',    station: 'cupboards', kind: 'plate' },
+  teapot:         { label: 'Teapot',        short: 'Teapot',   station: 'cupboards', kind: 'decoy' },
+  coffee_mug:     { label: 'Coffee Mug',    short: 'Mug',      station: 'cupboards', kind: 'decoy' },
+  butter:         { label: 'Butter',        short: 'Butter',   station: 'fridges',   kind: 'ingredient' },
+  eggs:           { label: 'Eggs',          short: 'Eggs',     station: 'fridges',   kind: 'ingredient' },
+  cheese:         { label: 'Cheese',        short: 'Cheese',   station: 'fridges',   kind: 'ingredient' },
+  milk:           { label: 'Milk',          short: 'Milk',     station: 'fridges',   kind: 'ingredient' },
+  beef_patty:     { label: 'Beef Patty',    short: 'Patty',    station: 'fridges',   kind: 'ingredient' },
+  fresh_fish:     { label: 'Fresh Fish',    short: 'Fish',     station: 'fridges',   kind: 'ingredient' },
+  lettuce_tomato: { label: 'Lettuce & Tom.',short: 'Toppings', station: 'fridges',   kind: 'ingredient' },
+  strawberries:   { label: 'Strawberries',  short: 'Berries',  station: 'fridges',   kind: 'ingredient' },
+  whipped_cream:  { label: 'Whipped Cream', short: 'Cream',    station: 'fridges',   kind: 'ingredient' },
+  pickle_jar:     { label: 'Pickle Jar',    short: 'Pickles',  station: 'fridges',   kind: 'decoy' },
+  fizzy_soda:     { label: 'Fizzy Soda',    short: 'Soda',     station: 'fridges',   kind: 'decoy' },
+  toast_bread:    { label: 'Toast Bread',   short: 'Toast',    station: 'pantry',    kind: 'ingredient' },
+  pasta:          { label: 'Pasta',         short: 'Pasta',    station: 'pantry',    kind: 'ingredient' },
+  tomato_sauce:   { label: 'Tomato Sauce',  short: 'Sauce',    station: 'pantry',    kind: 'ingredient' },
+  burger_bun:     { label: 'Burger Bun',    short: 'Bun',      station: 'pantry',    kind: 'ingredient' },
+  flour:          { label: 'Flour',         short: 'Flour',    station: 'pantry',    kind: 'ingredient' },
+  herbs_spices:   { label: 'Herbs & Spices',short: 'Herbs',    station: 'pantry',    kind: 'ingredient' },
+  chocolate:      { label: 'Chocolate',     short: 'Choc.',    station: 'pantry',    kind: 'ingredient' },
+  hot_chili:      { label: 'Hot Chili',     short: 'Chili',    station: 'pantry',    kind: 'decoy' },
+  honey_jar:      { label: 'Honey Jar',     short: 'Honey',    station: 'pantry',    kind: 'decoy' },
+  dish_egg_toast:      { label: 'Sunny Egg on Toast',    short: 'Egg Toast', kind: 'dish' },
+  dish_tomato_pasta:   { label: 'Cozy Tomato Pasta',     short: 'Pasta',     kind: 'dish' },
+  dish_cheeseburger:   { label: 'Royal Cheeseburger',    short: 'Burger',    kind: 'dish' },
+  dish_berry_pancakes: { label: 'Golden Berry Pancakes', short: 'Pancakes',  kind: 'dish' },
+  dish_fish_chowder:   { label: 'Creamy Fish Chowder',   short: 'Chowder',   kind: 'dish' },
+  dish_chocolate_tart: { label: 'Crown Chocolate Tart',  short: 'Tart',      kind: 'dish' },
+};
+
+const STATION_SHELVES = {
+  cupboards: ['frying_pan','soup_pot','mixing_bowl','teapot','dinner_plate','soup_bowl','dessert_plate','coffee_mug'],
+  fridges:   ['butter','eggs','cheese','pickle_jar','milk','beef_patty','fresh_fish','fizzy_soda','lettuce_tomato','strawberries','whipped_cream'],
+  pantry:    ['toast_bread','pasta','tomato_sauce','hot_chili','burger_bun','flour','herbs_spices','chocolate','honey_jar'],
+};
+
+const RECIPES = [
+  {
+    id: 'egg_toast', vipKey: 'mayor_barnaby', vipName: 'Mayor Barnaby',
+    dishName: 'Sunny Egg on Toast', dishIcon: 'dish_egg_toast',
+    orderLine: 'One Sunny Egg on Toast, please!',
+    praiseLine: 'Splendid breakfast! Best toast in town!',
+    cookVerb: 'Cook & Sizzle!', cookShort: 'COOK', vessel: 'frying_pan',
+    steps: [
+      { type: 'item', id: 'frying_pan' },
+      { type: 'item', id: 'butter' },
+      { type: 'item', id: 'eggs' },
+      { type: 'cook', verb: 'Cook & Sizzle!', short: 'COOK' },
+      { type: 'item', id: 'dinner_plate' },
+      { type: 'item', id: 'toast_bread' },
+    ],
+  },
+  {
+    id: 'tomato_pasta', vipKey: 'critic_colette', vipName: 'Critic Colette',
+    dishName: 'Cozy Tomato Pasta', dishIcon: 'dish_tomato_pasta',
+    orderLine: 'Cozy Tomato Pasta, s\'il vous plait!',
+    praiseLine: 'Magnifique! Five golden stars in my notebook!',
+    cookVerb: 'Simmer Pasta!', cookShort: 'SIMMER', vessel: 'soup_pot',
+    steps: [
+      { type: 'item', id: 'soup_pot' },
+      { type: 'item', id: 'pasta' },
+      { type: 'item', id: 'tomato_sauce' },
+      { type: 'cook', verb: 'Simmer Pasta!', short: 'SIMMER' },
+      { type: 'item', id: 'soup_bowl' },
+      { type: 'item', id: 'cheese' },
+    ],
+  },
+  {
+    id: 'cheeseburger', vipKey: 'sir_reginald', vipName: 'Sir Reginald',
+    dishName: 'Royal Cheeseburger', dishIcon: 'dish_cheeseburger',
+    orderLine: 'A Royal Cheeseburger, good chef!',
+    praiseLine: 'Huzzah! A burger fit for a castle!',
+    cookVerb: 'Grill Burger!', cookShort: 'GRILL', vessel: 'frying_pan',
+    steps: [
+      { type: 'item', id: 'frying_pan' },
+      { type: 'item', id: 'beef_patty' },
+      { type: 'item', id: 'cheese' },
+      { type: 'cook', verb: 'Grill Burger!', short: 'GRILL' },
+      { type: 'item', id: 'dinner_plate' },
+      { type: 'item', id: 'burger_bun' },
+      { type: 'item', id: 'lettuce_tomato' },
+    ],
+  },
+  {
+    id: 'berry_pancakes', vipKey: 'pop_star_nova', vipName: 'Pop Star Nova',
+    dishName: 'Golden Berry Pancakes', dishIcon: 'dish_berry_pancakes',
+    orderLine: 'Berry Pancakes before my big show!',
+    praiseLine: 'Encore! These pancakes totally rock!',
+    cookVerb: 'Flip & Cook!', cookShort: 'FLIP', vessel: 'mixing_bowl',
+    steps: [
+      { type: 'item', id: 'mixing_bowl' },
+      { type: 'item', id: 'flour', group: 'batter' },
+      { type: 'item', id: 'milk',  group: 'batter' },
+      { type: 'item', id: 'eggs',  group: 'batter' },
+      { type: 'item', id: 'frying_pan' },
+      { type: 'cook', verb: 'Flip & Cook!', short: 'FLIP' },
+      { type: 'item', id: 'dessert_plate' },
+      { type: 'item', id: 'strawberries' },
+    ],
+  },
+  {
+    id: 'fish_chowder', vipKey: 'prof_pumpernickel', vipName: 'Prof. Pumpernickel',
+    dishName: 'Creamy Fish Chowder', dishIcon: 'dish_fish_chowder',
+    orderLine: 'One Creamy Fish Chowder, please!',
+    praiseLine: 'Fascinating! Simply delicious chemistry!',
+    cookVerb: 'Simmer Chowder!', cookShort: 'SIMMER', vessel: 'soup_pot',
+    steps: [
+      { type: 'item', id: 'soup_pot' },
+      { type: 'item', id: 'butter' },
+      { type: 'item', id: 'fresh_fish' },
+      { type: 'item', id: 'milk' },
+      { type: 'item', id: 'herbs_spices' },
+      { type: 'cook', verb: 'Simmer Chowder!', short: 'SIMMER' },
+      { type: 'item', id: 'soup_bowl' },
+    ],
+  },
+  {
+    id: 'chocolate_tart', vipKey: 'queen_clementine', vipName: 'Queen Clementine',
+    dishName: 'Crown Chocolate Tart', dishIcon: 'dish_chocolate_tart',
+    orderLine: 'Bring my royal Chocolate Tart!',
+    praiseLine: 'Royal perfection! You are Hungries\' Master Chef!',
+    cookVerb: 'Bake in Oven!', cookShort: 'BAKE', vessel: 'mixing_bowl',
+    steps: [
+      { type: 'item', id: 'mixing_bowl' },
+      { type: 'item', id: 'flour',     group: 'dough' },
+      { type: 'item', id: 'butter',    group: 'dough' },
+      { type: 'item', id: 'chocolate', group: 'dough' },
+      { type: 'cook', verb: 'Bake in Oven!', short: 'BAKE' },
+      { type: 'item', id: 'dessert_plate' },
+      { type: 'item', id: 'whipped_cream' },
+      { type: 'item', id: 'strawberries' },
+    ],
+  },
+];
+
+// ===========================================================================
+// LOGICAL SIMULATION GRID (matches v1 coordinates mapped into 3D world)
+// ===========================================================================
+const LW = 384, LH = 224;
+const to3DX = lx => (lx - 192) / 16;
+const to3DZ = ly => (ly - 112) / 16;
+const toLogX = wx => wx * 16 + 192;
+const toLogY = wz => wz * 16 + 112;
+
+const SOLID_RECTS = [
+  { x0: 0, y0: 0, x1: 16, y1: 224 },
+  { x0: 372, y0: 0, x1: 384, y1: 224 },
+  { x0: 0, y0: 206, x1: 384, y1: 224 },
+  { x0: 0, y0: 0, x1: 196, y1: 36 },
+  { x0: 196, y0: 0, x1: 384, y1: 50 },
+  { x0: 188, y0: 0, x1: 199, y1: 138 },
+  { x0: 188, y0: 202, x1: 199, y1: 224 },
+  { x0: 22, y0: 22, x1: 98, y1: 68 },
+  { x0: 118, y0: 20, x1: 182, y1: 68 },
+  { x0: 108, y0: 94, x1: 164, y1: 140 },
+  { x0: 22, y0: 158, x1: 110, y1: 204 },
+  { x0: 268, y0: 62, x1: 308, y1: 156 },
+  { x0: 226, y0: 110, x1: 250, y1: 134 },
+  { x0: 350, y0: 46, x1: 370, y1: 72 },
+  { x0: 350, y0: 180, x1: 370, y1: 208 },
+];
+
+const STATIONS = [
+  { id: 'stove',     label: 'Stove',     rect: { x0: 20, y0: 20, x1: 100, y1: 70 },  ix: 60,  iy: 84,  ly3: 2.0 },
+  { id: 'pantry',    label: 'Pantry',    rect: { x0: 116, y0: 18, x1: 184, y1: 70 }, ix: 150, iy: 84,  ly3: 2.6 },
+  { id: 'cupboards', label: 'Cupboards', rect: { x0: 106, y0: 92, x1: 166, y1: 142 },ix: 136, iy: 156, ly3: 1.9 },
+  { id: 'fridges',   label: 'Fridges',   rect: { x0: 20, y0: 156, x1: 112, y1: 206 },ix: 66,  iy: 146, ly3: 1.55 },
+  { id: 'counter',   label: 'Counter',   rect: { x0: 266, y0: 60, x1: 310, y1: 158 },ix: 326, iy: 124, ly3: 2.55 },
+];
+
+const PLAYER_RX = 7, PLAYER_RY = 4;
+function isBlocked(x, y) {
+  for (const r of SOLID_RECTS) {
+    if (x + PLAYER_RX > r.x0 && x - PLAYER_RX < r.x1 && y + PLAYER_RY > r.y0 && y - PLAYER_RY < r.y1) return true;
+  }
+  return false;
+}
+
+// 4px BFS Navigation Grid (96 x 56)
+const NAV_SZ = 4, NAV_W = LW / NAV_SZ, NAV_H = LH / NAV_SZ;
+const navBlocked = new Uint8Array(NAV_W * NAV_H);
+for (let gy = 0; gy < NAV_H; gy++) {
+  for (let gx = 0; gx < NAV_W; gx++) {
+    navBlocked[gy * NAV_W + gx] = isBlocked(gx * NAV_SZ + 2, gy * NAV_SZ + 2) ? 1 : 0;
+  }
+}
+function findNearestOpen(gx, gy) {
+  gx = Math.max(0, Math.min(NAV_W - 1, gx));
+  gy = Math.max(0, Math.min(NAV_H - 1, gy));
+  if (!navBlocked[gy * NAV_W + gx]) return [gx, gy];
+  for (let r = 1; r <= 12; r++) {
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        const nx = gx + dx, ny = gy + dy;
+        if (nx >= 0 && ny >= 0 && nx < NAV_W && ny < NAV_H && !navBlocked[ny * NAV_W + nx]) return [nx, ny];
+      }
+    }
+  }
+  return [gx, gy];
+}
+function bfsPath(sx, sy, tx, ty) {
+  const [sgx, sgy] = findNearestOpen(Math.floor(sx / NAV_SZ), Math.floor(sy / NAV_SZ));
+  const [tgx, tgy] = findNearestOpen(Math.floor(tx / NAV_SZ), Math.floor(ty / NAV_SZ));
+  const start = sgy * NAV_W + sgx, goal = tgy * NAV_W + tgx;
+  if (start === goal) return [{ x: tx, y: ty }];
+  const prev = new Int32Array(NAV_W * NAV_H).fill(-1);
+  const queue = new Int32Array(NAV_W * NAV_H);
+  let head = 0, tail = 0;
+  queue[tail++] = start; prev[start] = start;
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+  while (head < tail) {
+    const cur = queue[head++];
+    if (cur === goal) break;
+    const cx = cur % NAV_W, cy = (cur - cx) / NAV_W;
+    for (const [dx, dy] of dirs) {
+      const nx = cx + dx, ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= NAV_W || ny >= NAV_H) continue;
+      const ni = ny * NAV_W + nx;
+      if (navBlocked[ni] || prev[ni] !== -1) continue;
+      prev[ni] = cur; queue[tail++] = ni;
+    }
+  }
+  if (prev[goal] === -1) return [];
+  const raw = [];
+  let cur = goal;
+  while (cur !== start) {
+    const cx = cur % NAV_W, cy = (cur - cx) / NAV_W;
+    raw.push({ x: cx * NAV_SZ + 2, y: cy * NAV_SZ + 2 });
+    cur = prev[cur];
+  }
+  raw.reverse();
+  return raw.filter((_, i) => i % 2 === 0 || i === raw.length - 1);
+}
+
+// ===========================================================================
+// WEB AUDIO SYNTH (zero external assets)
+// ===========================================================================
+let audioCtx = null;
+function unlockAudio() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch {}
+}
+function playTone(freq, dur = 0.09, type = 'triangle', endFreq = freq, vol = 0.12, delay = 0) {
+  if (saveData.muted || !audioCtx || audioCtx.state !== 'running') return;
+  const t = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  if (endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t + dur);
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.linearRampToValueAtTime(vol, t + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start(t); osc.stop(t + dur + 0.01);
+}
+function playSizzle() {
+  if (saveData.muted || !audioCtx || audioCtx.state !== 'running') return;
+  const dur = 0.48;
+  const buf = audioCtx.createBuffer(1, Math.ceil(audioCtx.sampleRate * dur), audioCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const src = audioCtx.createBufferSource(); src.buffer = buf;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'bandpass'; filter.frequency.value = 3400; filter.Q.value = 1.4;
+  const gain = audioCtx.createGain(), t = audioCtx.currentTime;
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.linearRampToValueAtTime(0.11, t + 0.05);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(filter).connect(gain).connect(audioCtx.destination);
+  src.start(t);
+}
+const sfx = {
+  step: () => playTone(160 + Math.random() * 25, 0.035, 'triangle', 95, 0.03),
+  open: () => playTone(380, 0.07, 'sine', 520, 0.08),
+  pick: () => { playTone(523, 0.08, 'triangle', 659, 0.11); playTone(784, 0.09, 'triangle', 784, 0.09, 0.05); },
+  putBack: () => playTone(440, 0.08, 'sine', 300, 0.08),
+  place: () => playTone(480, 0.07, 'triangle', 620, 0.11),
+  oops: () => { playTone(260, 0.11, 'sine', 210, 0.11); playTone(215, 0.14, 'sine', 180, 0.09, 0.09); },
+  cook: () => { playSizzle(); playTone(587, 0.12, 'triangle', 880, 0.09, 0.25); },
+  bell: () => { playTone(1046, 0.42, 'sine', 1046, 0.14); playTone(2093, 0.28, 'sine', 2093, 0.05); },
+  win: () => { sfx.bell(); [523,659,784,1046].forEach((f,i) => playTone(f,0.22,'triangle',f,0.12,0.12+i*0.09)); },
+};
+
+// ===========================================================================
+// PERSISTENCE (separate v2 save key so v1 & v2 never collide)
+// ===========================================================================
+const SAVE_KEY = 'ellies-game:hungries:v2';
+const SKIP_SAVE = location.hash.includes('seed=') || location.search.includes('nosave=1');
+const defaultSave = () => ({ orderIdx: 0, stars: {}, encore: 0, muted: false });
+function loadSave() {
+  if (SKIP_SAVE) return defaultSave();
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    if (!raw || typeof raw !== 'object') return defaultSave();
+    return {
+      orderIdx: Math.max(0, Math.min(RECIPES.length - 1, Number(raw.orderIdx) || 0)),
+      stars: (raw.stars && typeof raw.stars === 'object') ? raw.stars : {},
+      encore: Number(raw.encore) || 0,
+      muted: !!raw.muted,
+    };
+  } catch { return defaultSave(); }
+}
+function persistSave() {
+  if (SKIP_SAVE) return;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch {}
+}
+let saveData = loadSave();
+
+// ===========================================================================
+// GAME STATE
+// ===========================================================================
+let mode = 'title';
+let recipeIdx = saveData.orderIdx;
+let activeStation = null;
+let drawerCursor = 0;
+let tray = [];
+let completedSteps = [];
+let mistakes = 0;
+let dishReady = false;
+let dishServed = false;
+let greetedVip = false;
+let activeReplay = false;
+let bellTimer = 0;
+let cookAnimTimer = 0;
+let toastTimer = 0;
+let stepSoundTimer = 0;
+let animTime = 0;
+let hoverStation = null;
+let highCam = false;
+const ellie = { x: 328, y: 124, facing: -1, path: [], targetStation: null, walkAnim: 0 };
+const held = new Set();
+
+// ===========================================================================
+// THREE.JS 0.180 — 3D PIXEL-ART DIORAMA ENGINE
+// ===========================================================================
+const $ = id => document.getElementById(id);
+const canvas = $('game');
+const PIXEL_W = 576, PIXEL_H = 324;
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+} catch (err) {
+  document.body.innerHTML = `<div style="display:grid;place-items:center;height:100%;text-align:center;padding:24px;"><div><h2>WebGL Required for 3D Edition</h2><p>${err.message}</p><a href="./hungries-v1.html" style="color:#88d47c;font-weight:bold;">Open Hungries v1 (Classic 2D)</a></div></div>`;
+  throw err;
+}
+renderer.setPixelRatio(1);
+renderer.setSize(PIXEL_W, PIXEL_H, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.BasicShadowMap; // Hard crisp pixel-art shadows!
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#231926');
+scene.fog = new THREE.Fog('#231926', 32, 62);
+
+const camera = new THREE.PerspectiveCamera(28, PIXEL_W / PIXEL_H, 0.5, 120);
+camera.position.set(0, 18.2, 18.5);
+camera.lookAt(0, 0.45, 0.25);
+
+// 4-step toon shading gradient texture (CanvasTexture avoids RedFormat issues)
+const gradCanvas = document.createElement('canvas');
+gradCanvas.width = 4; gradCanvas.height = 1;
+const gctx = gradCanvas.getContext('2d');
+['#6d6782', '#a8a2b8', '#e0d9e0', '#ffffff'].forEach((c, i) => {
+  gctx.fillStyle = c; gctx.fillRect(i, 0, 1, 1);
+});
+const gradTex = new THREE.CanvasTexture(gradCanvas);
+gradTex.magFilter = THREE.NearestFilter;
+gradTex.minFilter = THREE.NearestFilter;
+gradTex.generateMipmaps = false;
+
+function toonMat(colorOrMap, opts = {}) {
+  const params = { gradientMap: gradTex, ...opts };
+  if (colorOrMap && typeof colorOrMap === 'object' && colorOrMap.isTexture) params.map = colorOrMap;
+  else params.color = colorOrMap;
+  return new THREE.MeshToonMaterial(params);
+}
+
+// Lights
+const hemi = new THREE.HemisphereLight('#fff8ea', '#4a302d', 1.15);
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight('#fff5dc', 1.5);
+sun.position.set(9, 18, 11);
+sun.castShadow = true;
+sun.shadow.mapSize.set(512, 512);
+sun.shadow.bias = -0.0012;
+Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 12, bottom: -12, near: 2, far: 45 });
+scene.add(sun);
+
+const sconceLight = new THREE.PointLight('#f0be46', 8, 11, 1.5);
+sconceLight.position.set(to3DX(286), 2.3, to3DZ(36));
+scene.add(sconceLight);
+
+const stoveLight = new THREE.PointLight('#f0be46', 0, 8, 1.5);
+stoveLight.position.set(to3DX(35), 2.1, to3DZ(42));
+scene.add(stoveLight);
+
+// Procedural 32-color crisp pixel CanvasTextures
+function makePixelTex(w, h, drawFn, rx = 1, ry = 1) {
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d');
+  cx.imageSmoothingEnabled = false;
+  drawFn(cx, w, h);
+  const t = new THREE.CanvasTexture(cv);
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.NearestFilter;
+  t.generateMipmaps = false;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = THREE.RepeatWrapping;
+  t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rx, ry);
+  return t;
+}
+
+const texKitchenTile = makePixelTex(16, 16, (c) => {
+  c.fillStyle = '#f7f3e8'; c.fillRect(0, 0, 8, 8); c.fillRect(8, 8, 8, 8);
+  c.fillStyle = '#dfd7c8'; c.fillRect(8, 0, 8, 8); c.fillRect(0, 8, 8, 8);
+  c.fillStyle = '#b8b0a8';
+  c.fillRect(0, 0, 16, 1); c.fillRect(0, 8, 16, 1);
+  c.fillRect(0, 0, 1, 16); c.fillRect(8, 0, 1, 16);
+}, 5.5, 6);
+
+const texWoodFloor = makePixelTex(32, 16, (c) => {
+  c.fillStyle = '#995d3e'; c.fillRect(0, 0, 32, 16);
+  c.fillStyle = '#c98b5b'; c.fillRect(0, 1, 32, 1); c.fillRect(0, 9, 32, 1);
+  c.fillStyle = '#693b2c';
+  c.fillRect(0, 0, 32, 1); c.fillRect(0, 8, 32, 1);
+  c.fillRect(10, 0, 1, 8); c.fillRect(24, 8, 1, 8);
+}, 4.5, 7);
+
+const texRedBrick = makePixelTex(16, 16, (c) => {
+  c.fillStyle = '#a83739'; c.fillRect(0, 0, 16, 16);
+  c.fillStyle = '#cf4e41';
+  c.fillRect(1, 1, 6, 3); c.fillRect(9, 1, 6, 3);
+  c.fillRect(0, 5, 3, 3); c.fillRect(5, 5, 6, 3); c.fillRect(13, 5, 3, 3);
+  c.fillRect(1, 9, 6, 3); c.fillRect(9, 9, 6, 3);
+  c.fillRect(0, 13, 3, 3); c.fillRect(5, 13, 6, 3); c.fillRect(13, 13, 3, 3);
+  c.fillStyle = '#ed8068'; c.fillRect(1, 1, 4, 1); c.fillRect(9, 9, 4, 1);
+  c.fillStyle = '#6c2430';
+  c.fillRect(0, 4, 16, 1); c.fillRect(0, 8, 16, 1); c.fillRect(0, 12, 16, 1); c.fillRect(0, 15, 16, 1);
+}, 4, 1.5);
+
+const texBacksplash = makePixelTex(16, 16, (c) => {
+  c.fillStyle = '#c9e0ea'; c.fillRect(0, 0, 16, 16);
+  c.fillStyle = '#91b0c4';
+  c.fillRect(0, 0, 16, 1); c.fillRect(0, 8, 16, 1);
+  c.fillRect(0, 0, 1, 16); c.fillRect(8, 0, 1, 16);
+  c.fillStyle = '#f7f3e8'; c.fillRect(1, 1, 2, 1); c.fillRect(9, 9, 2, 1);
+}, 6, 1.5);
+
+const texCabinetWood = makePixelTex(16, 16, (c) => {
+  c.fillStyle = '#995d3e'; c.fillRect(0, 0, 16, 16);
+  c.fillStyle = '#693b2c'; c.fillRect(0, 0, 16, 1); c.fillRect(0, 15, 16, 1); c.fillRect(0, 0, 1, 16); c.fillRect(15, 0, 1, 16);
+  c.fillStyle = '#c98b5b'; c.fillRect(2, 2, 12, 1); c.fillRect(2, 2, 1, 12);
+}, 1, 1);
+
+const texRoyalRug = makePixelTex(32, 32, (c) => {
+  c.fillStyle = '#7c3f8a'; c.fillRect(0, 0, 32, 32);
+  c.fillStyle = '#4a254d'; c.fillRect(0, 0, 32, 2); c.fillRect(0, 30, 32, 2); c.fillRect(0, 0, 2, 32); c.fillRect(30, 0, 2, 32);
+  c.fillStyle = '#f0be46'; c.fillRect(3, 3, 26, 1); c.fillRect(3, 28, 26, 1); c.fillRect(3, 3, 1, 26); c.fillRect(28, 3, 1, 26);
+  c.fillRect(5, 5, 2, 2); c.fillRect(25, 5, 2, 2); c.fillRect(5, 25, 2, 2); c.fillRect(25, 25, 2, 2);
+}, 1, 1);
+
+const texCreamPlaster = makePixelTex(16, 16, (c) => {
+  c.fillStyle = '#dfd7c8'; c.fillRect(0, 0, 16, 16);
+  c.fillStyle = '#f7f3e8'; c.fillRect(0, 0, 16, 10);
+  c.fillStyle = '#b8b0a8'; c.fillRect(0, 10, 16, 1);
+}, 5, 1);
+
+function makeBox(w, h, d, mat, lx, ly, yBase = 0, cast = true, receive = true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(to3DX(lx), yBase + h / 2, to3DZ(ly));
+  m.castShadow = cast;
+  m.receiveShadow = receive;
+  return m;
+}
+function tagStation(group, id) {
+  group.traverse(obj => { if (obj.isMesh) obj.userData.stationId = id; });
+  interactiveMeshes.push(group);
+  scene.add(group);
+}
+
+const interactiveMeshes = [];
+const stationAnchors = {};
+const highlightPads = {};
+
+// --- Diorama Base & Floors ---
+const baseSlab = new THREE.Mesh(new THREE.BoxGeometry(24.2, 0.7, 13.8), toonMat('#3d221f'));
+baseSlab.position.set(0, -0.35, 0);
+baseSlab.receiveShadow = true;
+scene.add(baseSlab);
+
+const kitchenFloor = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 12.2), toonMat(texKitchenTile));
+kitchenFloor.rotation.x = -Math.PI / 2;
+kitchenFloor.position.set(to3DX(104), 0.01, to3DZ(112));
+kitchenFloor.receiveShadow = true;
+scene.add(kitchenFloor);
+
+const diningFloor = new THREE.Mesh(new THREE.PlaneGeometry(11.2, 12.2), toonMat(texWoodFloor));
+diningFloor.rotation.x = -Math.PI / 2;
+diningFloor.position.set(to3DX(284), 0.01, to3DZ(112));
+diningFloor.receiveShadow = true;
+scene.add(diningFloor);
+
+// Raised Royal Berry VIP Rug
+const rug = new THREE.Mesh(new THREE.BoxGeometry(10.0, 0.05, 4.0), toonMat(texRoyalRug));
+rug.position.set(to3DX(286), 0.025, to3DZ(117));
+rug.receiveShadow = true;
+scene.add(rug);
+
+// --- 3D Dollhouse Cutaway Walls & Overhead Archway ---
+const backWallK = makeBox(11.9, 2.35, 0.8, toonMat(texBacksplash), 103, 20, 0, true, true);
+scene.add(backWallK);
+const backCapK = makeBox(12.0, 0.16, 0.96, toonMat('#cf4e41'), 103, 20, 2.35, true, true);
+scene.add(backCapK);
+
+const backWallD = makeBox(11.2, 2.35, 0.8, toonMat(texCreamPlaster), 286, 20, 0, true, true);
+scene.add(backWallD);
+const backWainscot = makeBox(11.2, 0.72, 0.9, toonMat('#693b2c'), 286, 21, 0, false, true);
+scene.add(backWainscot);
+const backCapD = makeBox(11.3, 0.16, 0.96, toonMat('#3d221f'), 286, 20, 2.35, true, true);
+scene.add(backCapD);
+
+// 3D Framed Food Paintings on Dining Back Wall
+for (const [fx, col] of [[236, '#cf4e41'], [330, '#36ab6e']]) {
+  scene.add(makeBox(1.5, 1.1, 0.12, toonMat('#3d221f'), fx, 27, 1.0, true, true));
+  scene.add(makeBox(1.25, 0.85, 0.14, toonMat('#f7f3e8'), fx, 27.2, 1.12, false, true));
+  scene.add(makeBox(0.45, 0.45, 0.18, toonMat(col), fx, 27.4, 1.32, false, false));
+}
+// Glowing 3D Wall Sconce
+scene.add(makeBox(0.55, 0.2, 0.35, toonMat('#3d221f'), 286, 27.5, 1.25));
+const sconceGlow = new THREE.Mesh(
+  new THREE.BoxGeometry(0.45, 0.52, 0.3),
+  new THREE.MeshBasicMaterial({ color: '#fae588' }),
+);
+sconceGlow.position.set(to3DX(286), 1.65, to3DZ(27.5));
+scene.add(sconceGlow);
+
+// Dividing Red-Brick Kitchen Wall + Overhead 3D Archway!
+const divMat = toonMat(texRedBrick);
+scene.add(makeBox(0.75, 1.5, 7.6, divMat, 193.5, 79, 0));
+scene.add(makeBox(0.88, 0.15, 7.7, toonMat('#6c2430'), 193.5, 79, 1.5));
+// Archway Pillars & Lintel Bridge (Ellie walks right under!)
+scene.add(makeBox(0.92, 2.35, 0.55, toonMat('#cf4e41'), 193.5, 136, 0));
+scene.add(makeBox(0.92, 2.35, 0.55, toonMat('#cf4e41'), 193.5, 204, 0));
+scene.add(makeBox(0.98, 0.42, 4.65, toonMat('#995d3e'), 193.5, 170, 1.98));
+scene.add(makeBox(1.04, 0.14, 4.75, toonMat('#ed8068'), 193.5, 170, 2.38));
+
+// Low Cutaway Outer Curbs (clean solid terracotta/oak — zero texture stretching!)
+const curbRed = toonMat('#a83739');
+const curbRedTop = toonMat('#cf4e41');
+scene.add(makeBox(0.55, 0.34, 12.6, curbRed, 12, 112, 0));
+scene.add(makeBox(0.62, 0.08, 12.6, curbRedTop, 12, 112, 0.34));
+scene.add(makeBox(11.6, 0.3, 0.55, curbRed, 102, 210, 0));
+scene.add(makeBox(11.6, 0.08, 0.62, curbRedTop, 102, 210, 0.3));
+scene.add(makeBox(0.55, 0.34, 12.6, toonMat('#693b2c'), 374, 112, 0));
+scene.add(makeBox(11.3, 0.3, 0.55, toonMat('#693b2c'), 285, 210, 0));
+
+// Two 3D Potted Plants
+for (const [px, py] of [[360, 58], [360, 194]]) {
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.34, 0.65, 8), toonMat('#cf4e41'));
+  pot.position.set(to3DX(px), 0.325, to3DZ(py)); pot.castShadow = true; pot.receiveShadow = true;
+  scene.add(pot);
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.14, 8), toonMat('#ed8068'));
+  rim.position.set(to3DX(px), 0.65, to3DZ(py)); rim.castShadow = true;
+  scene.add(rim);
+  const leaf1 = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.6, 0.78), toonMat('#217a59'));
+  leaf1.position.set(to3DX(px), 1.0, to3DZ(py)); leaf1.castShadow = true;
+  scene.add(leaf1);
+  const leaf2 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.45, 0.5), toonMat('#36ab6e'));
+  leaf2.position.set(to3DX(px) - 0.12, 1.38, to3DZ(py) - 0.08); leaf2.castShadow = true;
+  scene.add(leaf2);
+}
+
+// --- 5 INTERACTIVE 3D STATIONS ---
+// 1. STOVE & PREP BENCH
+const stoveG = new THREE.Group();
+stoveG.add(makeBox(2.75, 1.12, 2.35, toonMat('#91b0c4'), 44, 46, 0));      // steel stove body
+stoveG.add(makeBox(2.75, 0.5, 0.42, toonMat('#627c99'), 44, 30, 1.12));    // knob backguard
+for (const kx of [29, 37, 51, 59]) {
+  const knob = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.14), toonMat('#1a1c2c'));
+  knob.position.set(to3DX(kx), 1.36, to3DZ(33.5)); stoveG.add(knob);
+}
+const ovenWinMat = new THREE.MeshBasicMaterial({ color: '#3c4b66' });
+const ovenWin = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.48, 0.08), ovenWinMat);
+ovenWin.position.set(to3DX(44), 0.52, to3DZ(64.5));
+stoveG.add(ovenWin);
+stoveG.add(makeBox(1.8, 0.08, 0.14, toonMat('#f7f3e8'), 44, 65.5, 0.82)); // oven handle
+for (const bx of [35, 53]) {
+  const bRing = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.48, 0.1, 10), toonMat('#1a1c2c'));
+  bRing.position.set(to3DX(bx), 1.17, to3DZ(46)); bRing.castShadow = true; stoveG.add(bRing);
+}
+// Burner glow disc (visible when cooking)
+const flameMat = new THREE.MeshBasicMaterial({ color: '#cf4e41' });
+const flameDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.08, 8), flameMat);
+flameDisc.position.set(to3DX(35), 1.19, to3DZ(46)); flameDisc.visible = false; stoveG.add(flameDisc);
+
+// Dynamic 3D Cookware Vessels on Stove!
+const vessel3D = { frying_pan: new THREE.Group(), soup_pot: new THREE.Group(), mixing_bowl: new THREE.Group() };
+{
+  const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.4, 0.18, 10), toonMat('#2b2a42'));
+  pan.castShadow = true; vessel3D.frying_pan.add(pan);
+  const handle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.72), toonMat('#693b2c'));
+  handle.position.set(0.12, 0.04, 0.62); handle.rotation.y = 0.25; handle.castShadow = true;
+  vessel3D.frying_pan.add(handle);
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.43, 0.56, 10), toonMat('#91b0c4'));
+  pot.position.y = 0.2; pot.castShadow = true; vessel3D.soup_pot.add(pot);
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.1, 10), toonMat('#c9e0ea'));
+  lid.position.y = 0.52; lid.castShadow = true; vessel3D.soup_pot.add(lid);
+  const lidKnob = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.18), toonMat('#f0be46'));
+  lidKnob.position.y = 0.62; vessel3D.soup_pot.add(lidKnob);
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.3, 0.42, 10), toonMat('#c9e0ea'));
+  bowl.position.y = 0.14; bowl.castShadow = true; vessel3D.mixing_bowl.add(bowl);
+  for (const g of Object.values(vessel3D)) {
+    g.position.set(to3DX(35), 1.28, to3DZ(46));
+    g.visible = false;
+    stoveG.add(g);
+  }
+}
+// Connected Oak Prep Bench
+stoveG.add(makeBox(2.0, 1.06, 2.35, toonMat(texCabinetWood), 82, 46, 0));
+stoveG.add(makeBox(2.12, 0.12, 2.45, toonMat('#c98b5b'), 82, 46, 1.04));
+stoveG.add(makeBox(1.25, 0.09, 0.9, toonMat('#f7f3e8'), 82, 46, 1.16)); // cutting board
+stoveG.add(makeBox(0.65, 0.06, 0.12, toonMat('#c9e0ea'), 80, 46, 1.25)); // knife blade
+stoveG.add(makeBox(0.3, 0.08, 0.14, toonMat('#3d221f'), 87, 46, 1.25));  // knife handle
+tagStation(stoveG, 'stove');
+
+// 2. PANTRY (Open-front tall 3D walnut bookcase with clearly visible voxel goods!)
+const pantryG = new THREE.Group();
+pantryG.add(makeBox(4.0, 2.3, 0.25, toonMat('#693b2c'), 150, 27, 0));     // warm back panel
+pantryG.add(makeBox(0.24, 2.3, 2.1, toonMat('#3d221f'), 120, 42, 0));     // left side
+pantryG.add(makeBox(0.24, 2.3, 2.1, toonMat('#3d221f'), 180, 42, 0));     // right side
+pantryG.add(makeBox(4.15, 0.2, 2.25, toonMat('#995d3e'), 150, 42, 2.26)); // roof crown
+for (const sy of [0.15, 0.85, 1.55]) {
+  pantryG.add(makeBox(3.6, 0.12, 1.9, toonMat('#c98b5b'), 150, 42, sy));
+}
+const pantryGoods = [
+  [128, 1.67, '#f7f3e8', 0.44, 0.48], [139, 1.67, '#f0be46', 0.4, 0.52],
+  [151, 1.67, '#cf4e41', 0.36, 0.44], [162, 1.67, '#a83739', 0.36, 0.42], [172, 1.67, '#d1892e', 0.38, 0.4],
+  [129, 0.97, '#d1892e', 0.65, 0.34], [145, 0.97, '#f0be46', 0.38, 0.46],
+  [156, 0.97, '#36ab6e', 0.36, 0.42], [167, 0.97, '#693b2c', 0.38, 0.4], [174, 0.97, '#cf4e41', 0.3, 0.44],
+  [130, 0.27, '#693b2c', 0.54, 0.36], [146, 0.27, '#f0be46', 0.56, 0.32],
+  [161, 0.27, '#dfd7c8', 0.5, 0.42],  [172, 0.27, '#4cb8d4', 0.38, 0.38],
+];
+for (const [gx, gy, col, w, h] of pantryGoods) {
+  pantryG.add(makeBox(w, h, 0.58, toonMat(col), gx, 51, gy));
+}
+tagStation(pantryG, 'pantry');
+
+// 3. CUPBOARDS (3D oak cabinet + OPEN-FRONT upper hutch showing stacked plates & pot!)
+const cupG = new THREE.Group();
+cupG.add(makeBox(3.5, 0.9, 2.55, toonMat(texCabinetWood), 136, 117, 0));    // lower cabinet
+cupG.add(makeBox(3.65, 0.14, 2.75, toonMat('#c98b5b'), 136, 117, 0.88));    // counter lip
+// Open-front upper hutch walls (no blocking solid box!)
+cupG.add(makeBox(3.45, 0.86, 0.2, toonMat('#c9e0ea'), 136, 99, 1.02));      // bright ceramic back panel
+cupG.add(makeBox(0.22, 0.86, 1.85, toonMat('#693b2c'), 110, 112, 1.02));    // left side
+cupG.add(makeBox(0.22, 0.86, 1.85, toonMat('#693b2c'), 162, 112, 1.02));    // right side
+cupG.add(makeBox(3.55, 0.15, 1.98, toonMat('#995d3e'), 136, 112, 1.88));    // top molding
+// Brass knobs on lower cabinet doors
+cupG.add(makeBox(0.14, 0.14, 0.14, toonMat('#f0be46'), 131, 138, 0.5));
+cupG.add(makeBox(0.14, 0.14, 0.14, toonMat('#f0be46'), 141, 138, 0.5));
+// 3D Stacked White Ceramic Plates clearly visible on open upper shelf!
+for (const py of [1.10, 1.22, 1.34]) {
+  const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.42, 0.09, 12), toonMat('#f7f3e8'));
+  pl.position.set(to3DX(124), py, to3DZ(116)); pl.castShadow = true; cupG.add(pl);
+}
+const cPot = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.35, 0.48, 12), toonMat('#627c99'));
+cPot.position.set(to3DX(147), 1.28, to3DZ(116)); cPot.castShadow = true; cupG.add(cPot);
+const cPotLid = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.08, 12), toonMat('#c9e0ea'));
+cPotLid.position.set(to3DX(147), 1.56, to3DZ(116)); cPotLid.castShadow = true; cupG.add(cPotLid);
+const cPotKnob = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.14), toonMat('#f0be46'));
+cPotKnob.position.set(to3DX(147), 1.64, to3DZ(116)); cupG.add(cPotKnob);
+tagStation(cupG, 'cupboards');
+
+// 4. FRIDGES (Waist-high double-door retro chiller so Chef Ellie stays 100% visible!)
+const fridgeG = new THREE.Group();
+fridgeG.add(makeBox(5.4, 0.94, 2.7, toonMat('#91b0c4'), 66, 181, 0));       // main chilled body
+fridgeG.add(makeBox(5.52, 0.14, 2.82, toonMat('#c9e0ea'), 66, 181, 0.92));  // glossy rounded top
+fridgeG.add(makeBox(0.08, 0.9, 2.82, toonMat('#3c4b66'), 66, 181, 0.04));   // center split seam
+// Handles on BOTH sides for crisp readability from angled camera
+for (const hy of [159, 203]) {
+  fridgeG.add(makeBox(0.14, 0.55, 0.14, toonMat('#f7f3e8'), 60, hy, 0.3));
+  fridgeG.add(makeBox(0.14, 0.55, 0.14, toonMat('#f7f3e8'), 72, hy, 0.3));
+}
+// Cute colorful magnet tiles on top edge
+fridgeG.add(makeBox(0.45, 0.05, 0.4, toonMat('#fae588'), 38, 174, 1.05));
+fridgeG.add(makeBox(0.28, 0.05, 0.28, toonMat('#36ab6e'), 48, 180, 1.05));
+fridgeG.add(makeBox(0.5, 0.05, 0.35, toonMat('#4cb8d4'), 86, 175, 1.05));
+fridgeG.add(makeBox(0.26, 0.05, 0.26, toonMat('#cf4e41'), 97, 183, 1.05));
+tagStation(fridgeG, 'fridges');
+
+// 5. GREEN ORDER & SERVING COUNTER (iconic emerald centerpiece!)
+const counterG = new THREE.Group();
+counterG.add(makeBox(2.25, 0.95, 5.55, toonMat('#217a59'), 288, 109, 0));     // emerald base
+counterG.add(makeBox(2.55, 0.16, 5.85, toonMat('#36ab6e'), 288, 109, 0.95));  // overhanging emerald top
+counterG.add(makeBox(2.42, 0.05, 5.7, toonMat('#88d47c'), 288, 109, 1.1));    // mint bevel sheen
+// Raised cream placemat & red napkin
+counterG.add(makeBox(1.38, 0.04, 1.72, toonMat('#f7f3e8'), 288, 108, 1.14, false, true));
+counterG.add(makeBox(0.88, 0.05, 0.36, toonMat('#cf4e41'), 288, 128, 1.14, true, true));
+// 3D Golden Brass Service Bell
+const bellGroup = new THREE.Group();
+const bellBase = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.08, 10), toonMat('#3d221f'));
+const bellDome = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), toonMat('#f0be46'));
+bellDome.position.y = 0.04; bellDome.castShadow = true;
+const bellPin = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 0.1), toonMat('#fae588'));
+bellPin.position.y = 0.32;
+bellGroup.add(bellBase, bellDome, bellPin);
+bellGroup.position.set(to3DX(288), 1.19, to3DZ(78));
+counterG.add(bellGroup);
+tagStation(counterG, 'counter');
+
+// Floor Highlight Pad for hovered/nearby/beacon station
+for (const st of STATIONS) {
+  const pw = (st.rect.x1 - st.rect.x0) / 16 + 0.35;
+  const pd = (st.rect.y1 - st.rect.y0) / 16 + 0.35;
+  const pad = new THREE.Mesh(
+    new THREE.RingGeometry(0.0, 0.5, 4),
+    new THREE.MeshBasicMaterial({ color: '#fae588', transparent: true, opacity: 0.25, side: THREE.DoubleSide }),
+  );
+  // Replace with crisp bordered rectangle frame
+  const fg = new THREE.LineLoop(
+    new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-pw / 2, 0, -pd / 2), new THREE.Vector3(pw / 2, 0, -pd / 2),
+      new THREE.Vector3(pw / 2, 0, pd / 2),   new THREE.Vector3(-pw / 2, 0, pd / 2),
+    ]),
+    new THREE.LineBasicMaterial({ color: '#fae588' }),
+  );
+  fg.position.set(to3DX((st.rect.x0 + st.rect.x1) / 2), 0.06, to3DZ((st.rect.y0 + st.rect.y1) / 2));
+  fg.visible = false;
+  scene.add(fg);
+  highlightPads[st.id] = fg;
+  stationAnchors[st.id] = new THREE.Vector3(to3DX((st.rect.x0 + st.rect.x1) / 2), st.ly3, to3DZ((st.rect.y0 + st.rect.y1) / 2));
+  void pad;
+}
+
+// --- HD-2D Upright Pixel Standees (alphaTest + DoubleSide + crisp pixel shadows!) ---
+function texFromDataURI(uri) {
+  const im = new Image();
+  im.src = uri;
+  const t = new THREE.Texture(im);
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.NearestFilter;
+  t.generateMipmaps = false;
+  t.colorSpace = THREE.SRGBColorSpace;
+  im.onload = () => { t.needsUpdate = true; };
+  return t;
+}
+
+const ellieTexs = {};
+for (const [k, v] of Object.entries(ATLAS.chef_ellie)) ellieTexs[k] = texFromDataURI(v);
+const vipTexs = {};
+for (const [k, v] of Object.entries(ATLAS.vips)) vipTexs[k] = texFromDataURI(v);
+const itemTexs = {};
+for (const [k, v] of Object.entries(ATLAS.items)) itemTexs[k] = texFromDataURI(v);
+
+// Chef Ellie 3D standee (bottom pivot at feet y=0, tilted toward camera)
+const ellieGeo = new THREE.PlaneGeometry(2.0, 2.75);
+ellieGeo.translate(0, 1.32, 0);
+const ellieMat = new THREE.MeshBasicMaterial({ map: ellieTexs.idle_0, alphaTest: 0.5, side: THREE.DoubleSide });
+const ellieMesh = new THREE.Mesh(ellieGeo, ellieMat);
+ellieMesh.castShadow = true;
+ellieMesh.rotation.x = -0.36;
+scene.add(ellieMesh);
+
+// Carried Dish standee right on Ellie's silver tray
+const carryDishMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.25, 1.25),
+  new THREE.MeshBasicMaterial({ map: itemTexs.dish_egg_toast, alphaTest: 0.5, side: THREE.DoubleSide }),
+);
+carryDishMesh.rotation.x = -0.36;
+carryDishMesh.visible = false;
+scene.add(carryDishMesh);
+
+// VIP Customer 3D standee (clicking VIP routes to Green Counter!)
+const vipGeo = new THREE.PlaneGeometry(2.0, 3.0);
+vipGeo.translate(0, 1.44, 0);
+const vipMat = new THREE.MeshBasicMaterial({ map: vipTexs.mayor_barnaby, alphaTest: 0.5, side: THREE.DoubleSide });
+const vipMesh = new THREE.Mesh(vipGeo, vipMat);
+vipMesh.position.set(to3DX(238), 0.04, to3DZ(128));
+vipMesh.rotation.x = -0.36;
+vipMesh.castShadow = true;
+vipMesh.userData.stationId = 'counter';
+interactiveMeshes.push(vipMesh);
+scene.add(vipMesh);
+
+// Served Dish resting on the 3D Green Counter placemat!
+const servedDishMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.42, 1.42),
+  new THREE.MeshBasicMaterial({ map: itemTexs.dish_egg_toast, alphaTest: 0.5, side: THREE.DoubleSide }),
+);
+servedDishMesh.position.set(to3DX(288), 1.62, to3DZ(108));
+servedDishMesh.rotation.x = -0.45;
+servedDishMesh.visible = false;
+servedDishMesh.castShadow = true;
+scene.add(servedDishMesh);
+
+// Hovering golden 3D breadcrumb cubes for active click-to-walk path
+const crumbGeo = new THREE.BoxGeometry(0.18, 0.12, 0.18);
+const crumbMat = new THREE.MeshBasicMaterial({ color: '#fae588' });
+const crumbPool = [];
+for (let i = 0; i < 40; i++) {
+  const m = new THREE.Mesh(crumbGeo, crumbMat);
+  m.visible = false;
+  scene.add(m);
+  crumbPool.push(m);
+}
+
+// 3D Voxel Steam & Confetti Particle Pool
+const pGeo = new THREE.BoxGeometry(0.16, 0.16, 0.16);
+const particles = [];
+const steamParticles = [];
+function spawnBurst(lx, ly, color, count = 10, yStart = 1.6) {
+  const wx = to3DX(lx), wz = to3DZ(ly);
+  for (let i = 0; i < count; i++) {
+    const m = new THREE.Mesh(pGeo, new THREE.MeshBasicMaterial({ color }));
+    m.position.set(wx, yStart, wz);
+    scene.add(m);
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 1.2 + Math.random() * 2.5;
+    particles.push({ mesh: m, vx: Math.cos(ang) * spd, vy: 2.2 + Math.random() * 2.6, vz: Math.sin(ang) * spd, life: 0.65 + Math.random() * 0.4 });
+  }
+}
+
+// Build projected HTML station pills
+const labelEls = {};
+const labelsLayer = $('world-labels');
+for (const st of STATIONS) {
+  const el = document.createElement('div');
+  el.className = `wlabel ${st.id}`;
+  el.textContent = st.label;
+  labelsLayer.appendChild(el);
+  labelEls[st.id] = el;
+}
+
+// Crisp integer CSS scaling for 480x270 WebGL buffer
+function resizeCanvas() {
+  const hudH = $('hud').offsetHeight || 38;
+  const barH = $('bottom-bar').offsetHeight || 56;
+  const availW = Math.max(480, window.innerWidth - 28);
+  const availH = Math.max(270, window.innerHeight - hudH - barH - 26);
+  const intScale = Math.floor(Math.min(availW / PIXEL_W, availH / PIXEL_H));
+  const scale = intScale >= 2 ? Math.min(intScale, 3) : Math.max(1, Math.min(availW / PIXEL_W, availH / PIXEL_H));
+  canvas.style.width = `${Math.floor(PIXEL_W * scale)}px`;
+  canvas.style.height = `${Math.floor(PIXEL_H * scale)}px`;
+}
+window.addEventListener('resize', resizeCanvas);
+
+// ===========================================================================
+// RECIPE LOGIC & KID-FRIENDLY HINTS
+// ===========================================================================
+function currentRecipe() { return RECIPES[recipeIdx]; }
+function isStepDone(idx) { return completedSteps.includes(idx); }
+function getNextPendingIndices() {
+  const rec = currentRecipe();
+  const first = rec.steps.findIndex((_, i) => !isStepDone(i));
+  if (first === -1) return [];
+  const step = rec.steps[first];
+  if (step.type === 'item' && step.group) {
+    return rec.steps.map((s, i) => (s.type === 'item' && s.group === step.group && !isStepDone(i)) ? i : -1).filter(i => i !== -1);
+  }
+  return [first];
+}
+function stationTitle(id) {
+  return { pantry: 'Pantry', cupboards: 'Cupboards', fridges: 'Fridges', stove: 'Stove & Prep Bench', counter: 'Green Counter' }[id] || id;
+}
+function getHintMessage() {
+  const rec = currentRecipe();
+  if (dishReady) return `Your ${rec.dishName} is ready! Walk to the Green Counter to serve ${rec.vipName}!`;
+  const pending = getNextPendingIndices();
+  if (pending.length === 0) return `All done! Carry the dish to the Green Counter!`;
+  const step = rec.steps[pending[0]];
+  if (step.type === 'cook') return `Everything is ready! Open the Stove & press "${step.verb}"!`;
+  const it = ITEMS[step.id];
+  if (tray.includes(step.id)) return `You have ${it.label} on your tray! Head to the Stove to add it next!`;
+  return `Next step: grab ${it.label} from the ${stationTitle(it.station)}!`;
+}
+function explainOutOfOrderItem(itemId) {
+  const rec = currentRecipe();
+  const expectedStep = rec.steps[getNextPendingIndices()[0]];
+  const clicked = ITEMS[itemId];
+  const reqIds = rec.steps.filter(s => s.type === 'item').map(s => s.id);
+  if (!reqIds.includes(itemId)) {
+    return `Hmm, ${rec.vipName} didn't ask for ${clicked.label} in their ${rec.dishName}! Click it on your tray outside the stove to put it back.`;
+  }
+  if (expectedStep.type === 'cook') return `Let's press "${expectedStep.verb}" on the stove before adding ${clicked.label}!`;
+  const expItem = ITEMS[expectedStep.id];
+  if (expItem.kind === 'cookware') return `Oops! Place the ${expItem.label} from the Cupboards on the stove first so nothing spills!`;
+  if (expItem.kind === 'plate') return `Grab a ${expItem.label} from the Cupboards first to plate your dish!`;
+  return `Almost! Add ${expItem.label} before ${clicked.label} so it cooks in the right order!`;
+}
+
+// ===========================================================================
+// UI HELPERS
+// ===========================================================================
+function showToast(text, kind = 'good', duration = 3.4, speaker = 'ellie') {
+  const t = $('toast');
+  $('toast-text').textContent = text;
+  const img = $('toast-img');
+  if (speaker === 'vip') {
+    img.src = ATLAS.vips_ui[currentRecipe().vipKey];
+    img.style.width = '24px'; img.style.height = '36px';
+  } else {
+    img.src = kind === 'good' && dishReady ? ATLAS.chef_ellie_ui.cheer : ATLAS.chef_ellie_ui.idle;
+    img.style.width = '24px'; img.style.height = '33px';
+  }
+  t.className = `show ${kind}`;
+  toastTimer = duration;
+}
+function setStoveBubble(text, kind = 'good', kicker = 'Chef Ellie says') {
+  const b = $('stove-bubble');
+  b.className = `ellie-bubble ${kind}`;
+  $('stove-kicker').textContent = kicker;
+  $('stove-msg').textContent = text;
+  $('stove-ellie-img').src = (kind === 'good' && completedSteps.length > 0) ? ATLAS.chef_ellie_ui.cheer : ATLAS.chef_ellie_ui.idle;
+}
+function setOverlay(nextMode) {
+  mode = nextMode;
+  for (const id of ['title', 'drawer', 'stove', 'book', 'win', 'help']) {
+    $(`ov-${id}`).classList.toggle('show', id === nextMode);
+  }
+  labelsLayer.classList.toggle('hidden', nextMode !== 'playing');
+  if (nextMode === 'playing') held.clear();
+}
+function totalStars() { return Object.values(saveData.stars).reduce((a, b) => a + b, 0); }
+
+function renderHud() {
+  const rec = currentRecipe();
+  const orderTag = saveData.encore > 0 && !activeReplay ? `Encore #${saveData.encore}` : `Order #${recipeIdx + 1}`;
+  $('hud-order').textContent = `${orderTag}: ${rec.vipName} — ${rec.dishName}`;
+  $('hud-stars').textContent = `★ ${totalStars()} / ${RECIPES.length * 3}`;
+  $('btn-mute').textContent = saveData.muted ? '[M] Muted' : '[M] Sound';
+  $('btn-view').textContent = highCam ? '[V] High 3D' : '[V] Cozy 3D';
+  $('btn-undo').disabled = completedSteps.length === 0 || dishServed;
+
+  const nextIndices = getNextPendingIndices();
+  const seqWrap = $('seq-wrap');
+  seqWrap.innerHTML = '';
+  const lbl = document.createElement('span');
+  lbl.className = 'seq-lbl';
+  lbl.innerHTML = 'Recipe<br>Order';
+  seqWrap.appendChild(lbl);
+
+  rec.steps.forEach((step, idx) => {
+    if (idx > 0) {
+      const a = document.createElement('span');
+      a.className = 'seq-arr'; a.innerHTML = '&rsaquo;';
+      seqWrap.appendChild(a);
+    }
+    const done = isStepDone(idx), isNext = nextIndices.includes(idx);
+    const el = document.createElement('div');
+    el.className = 'seq-slot' + (step.type === 'cook' ? ' cook' : '') + (done ? ' done' : '') + (isNext ? ' next' : '');
+    if (step.type === 'cook') {
+      el.innerHTML = `<b>${step.short}</b><span>Stove</span>`;
+    } else {
+      const im = document.createElement('img');
+      im.className = 'px'; im.src = ATLAS.items_ui[step.id]; im.alt = ITEMS[step.id].label;
+      el.appendChild(im);
+      const sp = document.createElement('span'); sp.textContent = ITEMS[step.id].short;
+      el.appendChild(sp);
+    }
+    if (done) {
+      const ck = document.createElement('span'); ck.className = 'check'; ck.textContent = '✓';
+      el.appendChild(ck);
+    }
+    seqWrap.appendChild(el);
+  });
+
+  $('tray-title').textContent = `Chef Ellie's Tray (${tray.length} / 6)`;
+  const ts = $('tray-slots'); ts.innerHTML = '';
+  for (let i = 0; i < 6; i++) {
+    const id = tray[i];
+    const btn = document.createElement('button');
+    btn.className = 'tray-slot' + (id ? ' filled' : '');
+    btn.type = 'button';
+    const num = document.createElement('span'); num.className = 'slot-num'; num.textContent = String(i + 1);
+    btn.appendChild(num);
+    if (id) {
+      const im = document.createElement('img'); im.className = 'px'; im.src = ATLAS.items_ui[id]; im.alt = ITEMS[id].label;
+      btn.title = `${ITEMS[id].label} — click to put back`;
+      btn.appendChild(im);
+      btn.onclick = () => {
+        if (mode !== 'playing') return;
+        tray.splice(i, 1); sfx.putBack();
+        showToast(`Put ${ITEMS[id].label} back in the ${stationTitle(ITEMS[id].station)}.`, 'good', 2.2);
+        renderHud();
+      };
+    }
+    ts.appendChild(btn);
+  }
+}
+
+// ===========================================================================
+// STATION INTERACTIONS
+// ===========================================================================
+function openStation(stationId) {
+  unlockAudio();
+  if (stationId === 'counter') {
+    if (dishReady && !dishServed) serveDish();
+    else if (!greetedVip) {
+      greetedVip = true; sfx.bell(); bellTimer = 0.8;
+      const rec = currentRecipe();
+      showToast(`${rec.vipName}: "${rec.orderLine}" Head into the Kitchen!`, 'hint', 4.2, 'vip');
+    } else {
+      const rec = currentRecipe();
+      showToast(`${rec.vipName} is waiting for ${rec.dishName}! ${getHintMessage()}`, 'hint', 4.0, 'vip');
+    }
+    return;
+  }
+  if (stationId === 'stove') {
+    if (dishReady) { showToast(`Your ${currentRecipe().dishName} is ready! Serve it at the Green Counter!`, 'good', 3.5); return; }
+    activeStation = 'stove'; sfx.open();
+    setOverlay('stove');
+    setStoveBubble(getHintMessage(), 'good', 'Stove & Prep Bench');
+    renderStove();
+    return;
+  }
+  activeStation = stationId; drawerCursor = 0; sfx.open();
+  setOverlay('drawer'); renderDrawer();
+}
+
+function renderDrawer() {
+  const id = activeStation;
+  $('drawer-modal').className = `modal ${id}`;
+  $('drawer-bg').className = `shelf-bg ${id}`;
+  const titles = {
+    cupboards: ['Cupboards — Cookware & Plates', 'Grab pots, pans, mixing bowls, and serving plates!'],
+    fridges:   ['Fridges — Cold & Fresh Ingredients', 'Grab fresh ingredients for your VIP order!'],
+    pantry:    ['Pantry — Dry Goods, Bread & Sauces', 'Grab dry goods, sauces, spices, and chocolate!'],
+  };
+  $('drawer-title').textContent = titles[id][0];
+  $('drawer-sub').textContent = titles[id][1];
+  $('drawer-tray-status').textContent = `Tray: ${tray.length} / 6 items`;
+  const grid = $('drawer-grid'); grid.innerHTML = '';
+  STATION_SHELVES[id].forEach((itemId, idx) => {
+    const inTray = tray.includes(itemId);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'shelf-item' + (inTray ? ' in-tray' : '') + (idx === drawerCursor ? ' cursor' : '');
+    if (inTray) {
+      const b = document.createElement('span'); b.className = 'badge'; b.textContent = 'IN TRAY';
+      btn.appendChild(b);
+    }
+    const im = document.createElement('img'); im.className = 'px'; im.src = ATLAS.items_ui[itemId]; im.alt = ITEMS[itemId].label;
+    btn.appendChild(im);
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = ITEMS[itemId].label;
+    btn.appendChild(nm);
+    btn.onclick = () => { drawerCursor = idx; toggleShelfItem(itemId); };
+    grid.appendChild(btn);
+  });
+}
+
+function toggleShelfItem(itemId) {
+  const pos = tray.indexOf(itemId);
+  if (pos !== -1) { tray.splice(pos, 1); sfx.putBack(); }
+  else if (tray.length >= 6) {
+    sfx.oops();
+    showToast("Tray is full (6 items)! Click a tray item to put it back.", 'warn', 3.0);
+  } else { tray.push(itemId); sfx.pick(); }
+  renderDrawer(); renderHud();
+}
+
+function renderStove() {
+  const rec = currentRecipe();
+  $('stove-title').textContent = `Stove & Prep Bench — ${rec.dishName}`;
+  $('stove-sub').textContent = `For ${rec.vipName} • Add cookware, ingredients, cook, and plate in order!`;
+  const nextIndices = getNextPendingIndices();
+  const nextIsCook = nextIndices.length === 1 && rec.steps[nextIndices[0]].type === 'cook';
+  const cookBtn = $('btn-cook');
+  cookBtn.textContent = `🔥 ${rec.cookVerb}`;
+  cookBtn.className = 'btn-cook' + (nextIsCook ? ' ready' : '');
+
+  const seq = $('stove-seq'); seq.innerHTML = '';
+  rec.steps.forEach((step, idx) => {
+    if (idx > 0) { const a = document.createElement('span'); a.className = 'seq-arr'; a.innerHTML = '&rsaquo;'; seq.appendChild(a); }
+    const done = isStepDone(idx), now = nextIndices.includes(idx);
+    const el = document.createElement('div');
+    el.className = 'st-slot' + (step.type === 'cook' ? ' cook' : '') + (done ? ' done' : '') + (now ? ' now' : '');
+    if (step.type === 'cook') el.innerHTML = `<b>${step.short}</b><span>${done ? '✓ Done!' : 'Stove'}</span>`;
+    else {
+      const im = document.createElement('img'); im.className = 'px'; im.src = ATLAS.items_ui[step.id]; im.alt = ITEMS[step.id].label;
+      el.appendChild(im);
+      const sp = document.createElement('span'); sp.textContent = done ? `✓ ${ITEMS[step.id].short}` : ITEMS[step.id].label;
+      el.appendChild(sp);
+    }
+    seq.appendChild(el);
+  });
+
+  const st = $('stove-tray'); st.innerHTML = '';
+  for (let i = 0; i < 6; i++) {
+    const itemId = tray[i];
+    const btn = document.createElement('button'); btn.type = 'button';
+    if (!itemId) { btn.className = 'st-pick empty'; btn.textContent = `${i + 1}`; }
+    else {
+      btn.className = 'st-pick'; btn.innerHTML = `<span class="knum">${i + 1}</span>`;
+      const im = document.createElement('img'); im.className = 'px'; im.src = ATLAS.items_ui[itemId]; im.alt = ITEMS[itemId].label;
+      btn.appendChild(im);
+      const sp = document.createElement('span'); sp.textContent = ITEMS[itemId].label;
+      btn.appendChild(sp);
+      btn.onclick = () => tryAddItemAtStove(i);
+    }
+    st.appendChild(btn);
+  }
+  $('btn-stove-undo').disabled = completedSteps.length === 0;
+}
+
+function tryAddItemAtStove(trayIndex) {
+  const itemId = tray[trayIndex]; if (!itemId) return;
+  const rec = currentRecipe();
+  const pending = getNextPendingIndices();
+  const matchIdx = pending.find(i => rec.steps[i].type === 'item' && rec.steps[i].id === itemId);
+  if (matchIdx !== undefined) {
+    completedSteps.push(matchIdx); tray.splice(trayIndex, 1);
+    sfx.place(); spawnBurst(44, 46, '#fae588', 7, 1.5);
+    if (completedSteps.length === rec.steps.length) finishDishReady();
+    else {
+      setStoveBubble(`Awesome! Added ${ITEMS[itemId].label}! ${getHintMessage()}`, 'good', 'Great job!');
+      renderStove(); renderHud();
+    }
+  } else {
+    mistakes++; sfx.oops();
+    setStoveBubble(explainOutOfOrderItem(itemId), 'warn', 'Almost! Friendly Hint');
+  }
+}
+
+function tryCookAtStove() {
+  const rec = currentRecipe();
+  const cookIdx = getNextPendingIndices().find(i => rec.steps[i].type === 'cook');
+  if (cookIdx !== undefined) {
+    completedSteps.push(cookIdx); cookAnimTimer = 1.6;
+    sfx.cook(); spawnBurst(35, 46, '#f0be46', 12, 1.55);
+    setStoveBubble(`Sizzle sizzle! ${rec.dishName} is cooked to perfection! ${getHintMessage()}`, 'good', 'Smells delicious!');
+    renderStove(); renderHud();
+  } else {
+    mistakes++; sfx.oops();
+    const exp = rec.steps[getNextPendingIndices()[0]];
+    if (exp && exp.type === 'item') setStoveBubble(`Wait a second! Add ${ITEMS[exp.id].label} before turning on the burner!`, 'warn', 'Not ready yet');
+    else setStoveBubble('Already cooked! Time to finish plating!', 'hint', 'Chef Ellie says');
+  }
+}
+
+function undoLastStoveStep() {
+  if (completedSteps.length === 0 || dishServed) return;
+  const step = currentRecipe().steps[completedSteps.pop()];
+  if (step.type === 'item' && !tray.includes(step.id)) tray.push(step.id);
+  dishReady = false; sfx.putBack();
+  const msg = step.type === 'cook' ? 'Undid cooking step!' : `Moved ${ITEMS[step.id].label} back to your tray!`;
+  if (mode === 'stove') { setStoveBubble(msg, 'hint', 'Undone'); renderStove(); }
+  else showToast(msg, 'hint', 2.4);
+  renderHud();
+}
+
+function finishDishReady() {
+  dishReady = true; sfx.bell(); bellTimer = 1.1;
+  setOverlay('playing'); renderHud();
+  showToast(`Your ${currentRecipe().dishName} is ready! Serve it at the Green Counter!`, 'good', 5.0);
+}
+
+function serveDish() {
+  const rec = currentRecipe();
+  dishServed = true; bellTimer = 2.0; ellie.facing = -1;
+  sfx.win();
+  spawnBurst(288, 108, '#fae588', 18, 1.8);
+  spawnBurst(238, 120, '#88d47c', 12, 2.0);
+  spawnBurst(328, 120, '#ed8068', 12, 2.0);
+
+  const earned = mistakes <= 1 ? 3 : 2;
+  saveData.stars[rec.id] = Math.max(saveData.stars[rec.id] || 0, earned);
+  const allDone = RECIPES.every(r => (saveData.stars[r.id] || 0) > 0);
+  if (!activeReplay && recipeIdx === RECIPES.length - 1 && allDone) saveData.encore = (saveData.encore || 0) + 1;
+  persistSave(); renderHud();
+
+  $('win-title').textContent = (allDone && !activeReplay && recipeIdx === RECIPES.length - 1) ? 'Grand Master Chef!' : `${rec.dishName} Served!`;
+  $('win-stars').textContent = earned === 3 ? '★★★' : '★★☆';
+  $('win-msg').textContent = `${rec.vipName}: "${rec.praiseLine}"` + (mistakes === 0 ? ' (Perfect order!)' : '');
+  $('win-cast').innerHTML =
+    `<img class="px" src="${ATLAS.vips_ui[rec.vipKey]}" width="52" height="78" alt="${rec.vipName}">` +
+    `<img class="px" src="${ATLAS.items_ui[rec.dishIcon]}" width="40" height="40" alt="${rec.dishName}">` +
+    `<img class="px" src="${ATLAS.chef_ellie_ui.cheer}" width="52" height="72" alt="Chef Ellie cheering">`;
+  $('btn-next-order').textContent = activeReplay ? 'Continue Orders!' : (recipeIdx === RECIPES.length - 1 ? 'Start Encore VIP Mode!' : 'Next VIP Guest!');
+  setOverlay('win');
+}
+
+function startOrder(idx, isReplay = false) {
+  recipeIdx = idx; activeReplay = isReplay;
+  if (!isReplay) { saveData.orderIdx = idx; persistSave(); }
+  tray = []; completedSteps = []; mistakes = 0;
+  dishReady = false; dishServed = false; greetedVip = false; bellTimer = 0; cookAnimTimer = 0;
+  ellie.x = 328; ellie.y = 124; ellie.facing = -1; ellie.path = []; ellie.targetStation = null;
+
+  const rec = currentRecipe();
+  vipMat.map = vipTexs[rec.vipKey]; vipMat.needsUpdate = true;
+  carryDishMesh.material.map = itemTexs[rec.dishIcon]; carryDishMesh.material.needsUpdate = true;
+  servedDishMesh.material.map = itemTexs[rec.dishIcon]; servedDishMesh.material.needsUpdate = true;
+
+  setOverlay('playing'); renderHud();
+  showToast(`${rec.vipName}: "${rec.orderLine}"`, 'hint', 4.5, 'vip');
+}
+
+function openCookbook() {
+  sfx.open();
+  const grid = $('cb-grid'); grid.innerHTML = '';
+  const unlocked = RECIPES.filter(r => (saveData.stars[r.id] || 0) > 0).length;
+  $('book-sub').textContent = `${unlocked} / ${RECIPES.length} recipes unlocked • ★ ${totalStars()} / ${RECIPES.length * 3} stars`;
+  RECIPES.forEach((rec, idx) => {
+    const st = saveData.stars[rec.id] || 0;
+    const card = document.createElement('div');
+    card.className = 'cb-card' + (st > 0 ? ' unlocked' : ' locked');
+    card.innerHTML = `<img class="px dish" src="${ATLAS.items_ui[rec.dishIcon]}" alt="${rec.dishName}">` +
+      `<div class="cb-info"><div class="cb-title">${st > 0 ? rec.dishName : 'Locked Recipe'}</div>` +
+      `<div class="cb-vip">#${idx + 1} ${rec.vipName}</div>` +
+      `<div class="cb-stars">${st > 0 ? '★'.repeat(st) + '☆'.repeat(3 - st) : '☆☆☆'}</div></div>`;
+    if (st > 0) {
+      const b = document.createElement('button'); b.className = 'cb-play'; b.textContent = 'Cook!';
+      b.onclick = () => startOrder(idx, true); card.appendChild(b);
+    }
+    grid.appendChild(card);
+  });
+  setOverlay('book');
+}
+
+// ===========================================================================
+// INPUT: KEYBOARD + 3D RAYCAST CLICK-TO-WALK
+// ===========================================================================
+const pointer = new THREE.Vector2();
+const raycaster = new THREE.Raycaster();
+const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+
+function updatePointer(e) {
+  const r = canvas.getBoundingClientRect();
+  pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+  pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+}
+function raycastStation() {
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(interactiveMeshes, true);
+  if (hits.length > 0) {
+    const sid = hits[0].object.userData.stationId;
+    if (sid) return STATIONS.find(s => s.id === sid) || null;
+  }
+  return null;
+}
+
+canvas.addEventListener('pointermove', e => {
+  if (mode !== 'playing') { hoverStation = null; return; }
+  updatePointer(e);
+  hoverStation = raycastStation();
+});
+
+canvas.addEventListener('pointerdown', e => {
+  if (mode !== 'playing') return;
+  unlockAudio(); updatePointer(e);
+  const st = raycastStation();
+  if (st) {
+    if (Math.hypot(ellie.x - st.ix, ellie.y - st.iy) <= 18) openStation(st.id);
+    else { ellie.path = bfsPath(ellie.x, ellie.y, st.ix, st.iy); ellie.targetStation = st.id; }
+  } else {
+    raycaster.setFromCamera(pointer, camera);
+    const pt = new THREE.Vector3();
+    if (raycaster.ray.intersectPlane(groundPlane, pt)) {
+      const lx = Math.max(20, Math.min(368, toLogX(pt.x)));
+      const ly = Math.max(40, Math.min(200, toLogY(pt.z)));
+      ellie.path = bfsPath(ellie.x, ellie.y, lx, ly);
+      ellie.targetStation = null;
+    }
+  }
+});
+
+function getNearestStation(maxDist = 30) {
+  let best = null, bestD = maxDist;
+  for (const st of STATIONS) {
+    const d = Math.hypot(ellie.x - st.ix, ellie.y - st.iy);
+    if (d < bestD) { bestD = d; best = st; }
+  }
+  return best;
+}
+
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
+  unlockAudio();
+  if (mode === 'title') { if (k === 'enter' || k === ' ') startOrder(saveData.orderIdx, false); return; }
+  if (k === 'escape') { if (['drawer','stove','book','help'].includes(mode)) setOverlay('playing'); return; }
+  if (k === 'm') { saveData.muted = !saveData.muted; persistSave(); renderHud(); return; }
+  if (k === 'v') { highCam = !highCam; renderHud(); return; }
+  if (mode === 'drawer') {
+    const list = STATION_SHELVES[activeStation], cols = 4;
+    if (k === 'arrowright' || k === 'd') { drawerCursor = (drawerCursor + 1) % list.length; renderDrawer(); }
+    else if (k === 'arrowleft' || k === 'a') { drawerCursor = (drawerCursor - 1 + list.length) % list.length; renderDrawer(); }
+    else if (k === 'arrowdown' || k === 's') { drawerCursor = Math.min(list.length - 1, drawerCursor + cols); renderDrawer(); }
+    else if (k === 'arrowup' || k === 'w') { drawerCursor = Math.max(0, drawerCursor - cols); renderDrawer(); }
+    else if (k === 'enter' || k === ' ') toggleShelfItem(list[drawerCursor]);
+    return;
+  }
+  if (mode === 'stove') {
+    if (k >= '1' && k <= '6') tryAddItemAtStove(Number(k) - 1);
+    else if (k === ' ' || k === 'enter') tryCookAtStove();
+    else if (k === 'z' || k === 'backspace') undoLastStoveStep();
+    else if (k === 'h') { sfx.open(); setStoveBubble(getHintMessage(), 'hint', 'Friendly Hint'); }
+    return;
+  }
+  if (mode === 'win') { if (k === 'enter' || k === ' ') advanceAfterWin(); return; }
+  if (mode === 'book' || mode === 'help') return;
+
+  held.add(k);
+  if (k === ' ' || k === 'enter') { const near = getNearestStation(30); if (near) openStation(near.id); }
+  else if (k === 'h') { sfx.open(); showToast(getHintMessage(), 'hint', 4.4); }
+  else if (k === 'z') undoLastStoveStep();
+  else if (k === 'c') openCookbook();
+  else if (k === '?' || k === '/') setOverlay('help');
+});
+window.addEventListener('keyup', e => held.delete(e.key.toLowerCase()));
+window.addEventListener('blur', () => held.clear());
+
+function advanceAfterWin() {
+  if (activeReplay) startOrder(saveData.orderIdx, false);
+  else startOrder((recipeIdx + 1) % RECIPES.length, false);
+}
+$('btn-start').onclick = () => { unlockAudio(); startOrder(saveData.orderIdx, false); };
+$('btn-title-book').onclick = () => { unlockAudio(); openCookbook(); };
+$('btn-title-reset').onclick = () => { saveData = defaultSave(); persistSave(); startOrder(0, false); };
+$('btn-book').onclick = () => mode === 'book' ? setOverlay('playing') : openCookbook();
+$('btn-hint').onclick = () => { unlockAudio(); sfx.open(); if (mode === 'stove') setStoveBubble(getHintMessage(), 'hint', 'Friendly Hint'); else showToast(getHintMessage(), 'hint', 4.4); };
+$('btn-undo').onclick = () => undoLastStoveStep();
+$('btn-view').onclick = () => { highCam = !highCam; renderHud(); };
+$('btn-mute').onclick = () => { unlockAudio(); saveData.muted = !saveData.muted; persistSave(); renderHud(); };
+$('btn-help').onclick = () => setOverlay(mode === 'help' ? 'playing' : 'help');
+$('drawer-close').onclick = () => setOverlay('playing');
+$('stove-close').onclick = () => setOverlay('playing');
+$('book-close').onclick = () => setOverlay('playing');
+$('help-close').onclick = () => setOverlay('playing');
+$('btn-cook').onclick = () => tryCookAtStove();
+$('btn-stove-undo').onclick = () => undoLastStoveStep();
+$('btn-stove-hint').onclick = () => { sfx.open(); setStoveBubble(getHintMessage(), 'hint', 'Friendly Hint'); };
+$('btn-next-order').onclick = () => advanceAfterWin();
+$('btn-win-book').onclick = () => openCookbook();
+$('btn-book-reset').onclick = () => { saveData = defaultSave(); persistSave(); renderHud(); openCookbook(); };
+
+function initTitleScreen() {
+  $('title-cast').innerHTML =
+    `<img class="px" src="${ATLAS.vips_ui.mayor_barnaby}" width="48" height="72" alt="Mayor Barnaby">` +
+    `<img class="px" src="${ATLAS.chef_ellie_ui.idle}" width="72" height="99" alt="Chef Ellie">` +
+    `<img class="px" src="${ATLAS.chef_ellie_ui.cheer}" width="72" height="99" alt="Chef Ellie cheering">` +
+    `<img class="px" src="${ATLAS.vips_ui.queen_clementine}" width="48" height="72" alt="Queen Clementine">`;
+  const hasProgress = totalStars() > 0 || saveData.orderIdx > 0;
+  $('btn-start').textContent = hasProgress ? `Continue Order #${saveData.orderIdx + 1}` : 'Play Hungries 3D!';
+  $('btn-title-reset').hidden = !hasProgress;
+}
+
+// ===========================================================================
+// SIMULATION & 3D RENDER LOOP
+// ===========================================================================
+const projVec = new THREE.Vector3();
+let camFollowX = 0;
+
+function update(dt) {
+  animTime += dt;
+  if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) $('toast').classList.remove('show'); }
+  if (bellTimer > 0) bellTimer -= dt;
+  if (cookAnimTimer > 0) cookAnimTimer -= dt;
+
+  const rec = currentRecipe();
+  const cookDone = rec.steps.some((s, i) => s.type === 'cook' && isStepDone(i));
+  if ((cookDone || cookAnimTimer > 0) && !dishReady && Math.random() < dt * 7) {
+    const m = new THREE.Mesh(pGeo, new THREE.MeshBasicMaterial({ color: Math.random() > 0.4 ? '#f7f3e8' : '#c9e0ea' }));
+    m.position.set(to3DX(35) + (Math.random() - 0.5) * 0.4, 1.65, to3DZ(46) + (Math.random() - 0.5) * 0.4);
+    scene.add(m);
+    steamParticles.push({ mesh: m, vy: 1.0 + Math.random() * 0.7, life: 0.9 });
+  }
+  if (dishServed && Math.random() < dt * 4) {
+    const m = new THREE.Mesh(pGeo, new THREE.MeshBasicMaterial({ color: '#f7f3e8' }));
+    m.position.set(to3DX(288) + (Math.random() - 0.5) * 0.45, 1.85, to3DZ(108));
+    scene.add(m);
+    steamParticles.push({ mesh: m, vy: 0.9, life: 0.85 });
+  }
+  for (const p of steamParticles) { p.mesh.position.y += p.vy * dt; p.mesh.scale.setScalar(Math.max(0.2, p.life)); p.life -= dt; if (p.life <= 0) scene.remove(p.mesh); }
+  steamParticles.splice(0, steamParticles.length, ...steamParticles.filter(p => p.life > 0));
+
+  for (const p of particles) {
+    p.mesh.position.x += p.vx * dt; p.mesh.position.y += p.vy * dt; p.mesh.position.z += p.vz * dt;
+    p.vy -= 7.5 * dt; p.mesh.rotation.x += dt * 6; p.mesh.rotation.y += dt * 4;
+    p.life -= dt; if (p.life <= 0) scene.remove(p.mesh);
+  }
+  particles.splice(0, particles.length, ...particles.filter(p => p.life > 0));
+
+  if (mode === 'playing') {
+    let dx = (held.has('arrowright') || held.has('d') ? 1 : 0) - (held.has('arrowleft') || held.has('a') ? 1 : 0);
+    let dy = (held.has('arrowdown') || held.has('s') ? 1 : 0) - (held.has('arrowup') || held.has('w') ? 1 : 0);
+    let moving = false;
+    const SPEED = 96;
+    if (dx !== 0 || dy !== 0) {
+      ellie.path = []; ellie.targetStation = null;
+      const len = Math.hypot(dx, dy);
+      dx = (dx / len) * SPEED * dt; dy = (dy / len) * SPEED * dt;
+      if (!isBlocked(ellie.x + dx, ellie.y)) ellie.x += dx;
+      if (!isBlocked(ellie.x, ellie.y + dy)) ellie.y += dy;
+      if (dx !== 0) ellie.facing = dx > 0 ? 1 : -1;
+      moving = true;
+    } else if (ellie.path.length > 0) {
+      const tgt = ellie.path[0];
+      const pdx = tgt.x - ellie.x, pdy = tgt.y - ellie.y;
+      const dist = Math.hypot(pdx, pdy), step = SPEED * dt;
+      if (dist <= step + 0.5) { ellie.x = tgt.x; ellie.y = tgt.y; ellie.path.shift(); }
+      else { ellie.x += (pdx / dist) * step; ellie.y += (pdy / dist) * step; if (Math.abs(pdx) > 0.3) ellie.facing = pdx > 0 ? 1 : -1; }
+      moving = true;
+      if (ellie.path.length === 0 && ellie.targetStation) {
+        const tid = ellie.targetStation; ellie.targetStation = null; openStation(tid);
+      }
+    }
+    if (moving) {
+      ellie.walkAnim += dt * 9;
+      stepSoundTimer -= dt;
+      if (stepSoundTimer <= 0) { sfx.step(); stepSoundTimer = 0.24; }
+    } else {
+      ellie.walkAnim = 0;
+    }
+  }
+}
+
+function sync3D(dt) {
+  const rec = currentRecipe();
+  const cookDone = rec.steps.some((s, i) => s.type === 'cook' && isStepDone(i));
+  const hasAnyStep = completedSteps.length > 0;
+
+  // Stove dynamic 3D vessel, flame & oven glow
+  for (const [k, grp] of Object.entries(vessel3D)) {
+    grp.visible = hasAnyStep && !dishReady && k === rec.vessel;
+  }
+  const fireOn = (cookDone || cookAnimTimer > 0) && !dishReady;
+  flameDisc.visible = fireOn;
+  ovenWinMat.color.set(fireOn ? '#f0be46' : '#3c4b66');
+  stoveLight.intensity = fireOn ? 18 + Math.sin(animTime * 14) * 5 : 0;
+  sconceLight.intensity = 7 + Math.sin(animTime * 3.5) * 1.2;
+
+  // Green Counter bell hop & served dish
+  bellGroup.position.y = 1.19 + (bellTimer > 0 ? Math.abs(Math.sin(animTime * 24)) * 0.14 : 0);
+  servedDishMesh.visible = dishServed;
+
+  // Chef Ellie 3D standee pose, mirror flip (DoubleSide prevents culling!), and hop
+  let fName = 'idle_0';
+  if (dishServed) fName = 'cheer_0';
+  else if (dishReady) fName = ellie.walkAnim > 0 ? (Math.floor(ellie.walkAnim) % 2 === 0 ? 'carry_0' : 'carry_1') : 'carry_0';
+  else if (ellie.walkAnim > 0) fName = ['walk_0','walk_1','walk_2','walk_3'][Math.floor(ellie.walkAnim) % 4];
+  else fName = Math.floor(animTime * 2) % 2 === 0 ? 'idle_0' : 'idle_1';
+  if (ellieMat.map !== ellieTexs[fName]) { ellieMat.map = ellieTexs[fName]; ellieMat.needsUpdate = true; }
+  const hopY = ellie.walkAnim > 0 ? Math.abs(Math.sin(ellie.walkAnim * 1.5)) * 0.15 : 0;
+  ellieMesh.position.set(to3DX(ellie.x), 0.04 + hopY, to3DZ(ellie.y));
+  ellieMesh.scale.x = ellie.facing >= 0 ? 1 : -1;
+
+  carryDishMesh.visible = dishReady && !dishServed;
+  carryDishMesh.position.set(to3DX(ellie.x) + ellie.facing * 0.05, 1.2 + hopY, to3DZ(ellie.y) + 0.42);
+
+  // VIP gentle bob / happy bounce
+  const vipHop = dishServed ? Math.abs(Math.sin(animTime * 9)) * 0.28 : (Math.sin(animTime * 2.5) > 0.7 ? 0.05 : 0);
+  vipMesh.position.y = 0.04 + vipHop;
+
+  // Hovering golden breadcrumb path cubes
+  crumbPool.forEach((m, i) => {
+    const pt = ellie.path[i * 2];
+    if (pt) {
+      m.visible = true;
+      m.position.set(to3DX(pt.x), 0.16 + Math.sin(animTime * 6 + i) * 0.05, to3DZ(pt.y));
+    } else m.visible = false;
+  });
+
+  // Smoothly framed 3D camera
+  camFollowX = THREE.MathUtils.damp(camFollowX, Math.max(-1.0, Math.min(1.0, to3DX(ellie.x) * 0.12)), 4, dt);
+  if (highCam) {
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, camFollowX * 0.3, 5, dt);
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, 25.0, 5, dt);
+    camera.position.z = THREE.MathUtils.damp(camera.position.z, 12.2, 5, dt);
+    camera.lookAt(camFollowX * 0.15, 0.2, 0.2);
+  } else {
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, camFollowX * 0.7, 5, dt);
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, 17.8, 5, dt);
+    camera.position.z = THREE.MathUtils.damp(camera.position.z, 22.8, 5, dt);
+    camera.lookAt(camFollowX * 0.35, 0.55, 0.25);
+  }
+
+  // Highlight pads + projected petite station pills (single pill per station — zero duplicates!)
+  let beaconId = null;
+  if (mode === 'playing') {
+    if (dishReady) beaconId = 'counter';
+    else {
+      const next = getNextPendingIndices();
+      if (next.length > 0) {
+        const s = rec.steps[next[0]];
+        beaconId = s.type === 'cook' ? 'stove' : (tray.includes(s.id) ? 'stove' : ITEMS[s.id].station);
+      }
+    }
+  }
+  const near = mode === 'playing' ? getNearestStation(30) : null;
+  const activeId = (hoverStation || near)?.id || null;
+
+  for (const st of STATIONS) {
+    const isAct = st.id === activeId;
+    const isBeacon = st.id === beaconId;
+    const pad = highlightPads[st.id];
+    pad.visible = isAct || (isBeacon && Math.sin(animTime * 5) > 0);
+    pad.material.color.set(isAct ? '#fae588' : '#f0be46');
+
+    if (mode === 'playing') {
+      projVec.copy(stationAnchors[st.id]).project(camera);
+      const el = labelEls[st.id];
+      el.style.left = `${(projVec.x * 0.5 + 0.5) * 100}%`;
+      el.style.top = `${(-projVec.y * 0.5 + 0.5) * 100}%`;
+      const baseLbl = st.id === 'counter' ? 'Counter' : st.label;
+      el.textContent = isAct
+        ? (st.id === 'counter' ? (dishReady ? 'Serve VIP! [Space]' : 'Order [Space]') : `${baseLbl} [Space]`)
+        : baseLbl;
+      el.className = `wlabel ${st.id}` + (isAct ? ' active' : (isBeacon ? ' beacon' : ''));
+    }
+  }
+}
+
+let lastT = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000));
+  lastT = now;
+  update(dt);
+  sync3D(dt);
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+// ===========================================================================
+// BOOT
+// ===========================================================================
+labelsLayer.classList.add('hidden');
+initTitleScreen();
+renderHud();
+resizeCanvas();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
