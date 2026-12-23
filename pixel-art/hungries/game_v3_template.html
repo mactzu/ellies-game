@@ -1,0 +1,2532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hungries 3D">
+<meta name="theme-color" content="#1a1c2c">
+<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>Hungries Restaurant 3D — iPad &amp; Bosses (v3)</title>
+<meta name="description" content="iPad-ready 3D pixel-art edition of Hungries Restaurant with 6 VIP guests and 4 epic Boss chefs, pirates, space commanders, and a Dragon King!">
+<style>
+  :root {
+    --dark: #1a1c2c;
+    --shadow: #2b2a42;
+    --cream-d: #b8b0a8;
+    --cream-m: #dfd7c8;
+    --cream-l: #f7f3e8;
+    --red-d: #6c2430;
+    --red-m: #a83739;
+    --red-b: #cf4e41;
+    --red-l: #ed8068;
+    --grn-d: #194d42;
+    --grn-m: #217a59;
+    --grn-b: #36ab6e;
+    --grn-l: #88d47c;
+    --gld-d: #995c24;
+    --gld-m: #d1892e;
+    --gld-b: #f0be46;
+    --gld-l: #fae588;
+    --wd-d: #3d221f;
+    --wd-m: #693b2c;
+    --wd-b: #995d3e;
+    --wd-l: #c98b5b;
+    --st-d: #3c4b66;
+    --st-m: #627c99;
+    --st-b: #91b0c4;
+    --st-l: #c9e0ea;
+    --bry-d: #4a254d;
+    --bry-m: #7c3f8a;
+    --bry-l: #c462b0;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100vh; height: 100dvh;
+    overflow: hidden; overscroll-behavior: none;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(207, 78, 65, 0.14), transparent 42%),
+      radial-gradient(circle at 84% 88%, rgba(54, 171, 110, 0.15), transparent 44%),
+      var(--dark);
+    color: var(--cream-l);
+    font-family: "DejaVu Sans", "Liberation Sans", system-ui, -apple-system, sans-serif;
+  }
+  img.px, canvas#game {
+    image-rendering: -moz-crisp-edges;
+    image-rendering: -webkit-crisp-edges;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  #app {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: max(5px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  }
+
+  #shell {
+    background: var(--shadow);
+    border: 3px solid var(--dark);
+    box-shadow: 0 0 0 2px var(--wd-l), 0 14px 36px rgba(0, 0, 0, 0.58);
+    border-radius: 9px;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    max-width: 100%; max-height: 100%;
+  }
+
+  /* Petite Top Marquee HUD (~20% smaller text) */
+  #hud {
+    background: linear-gradient(180deg, var(--st-d) 0%, var(--shadow) 100%);
+    border-bottom: 2px solid var(--dark);
+    padding: 5px 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    flex-wrap: wrap;
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 6px; }
+  .brand {
+    background: var(--cream-l); color: var(--dark);
+    border: 2px solid #3b5dc9; outline: 1.5px solid var(--dark);
+    padding: 2px 9px; border-radius: 4px;
+    font-weight: 900; font-size: 13px; letter-spacing: 0.7px;
+    box-shadow: inset 0 -1.5px 0 var(--cream-m);
+    white-space: nowrap;
+  }
+  .ver-tag {
+    background: var(--bry-m); color: var(--gld-l);
+    border: 1.5px solid var(--dark); border-radius: 4px;
+    padding: 1px 5px; font-size: 9px; font-weight: 900; letter-spacing: 0.4px;
+  }
+  .hud-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .pill {
+    background: var(--dark); border: 1.5px solid var(--st-m); border-radius: 4px;
+    padding: 2px 7px; font-size: 10px; font-weight: 800; color: var(--cream-l);
+    white-space: nowrap;
+  }
+  .pill.order { border-color: var(--gld-b); color: var(--gld-l); }
+  .pill.order.boss { border-color: var(--red-l); background: var(--red-d); color: var(--gld-l); }
+  .pill.stars { border-color: var(--gld-b); color: var(--gld-b); }
+  button.hud-btn.boss { border-color: var(--red-l); background: var(--red-d); color: var(--gld-l); }
+  button.hud-btn.boss:hover { background: var(--red-b); }
+  button.hud-btn.pad.on { border-color: var(--grn-l); background: var(--grn-d); color: var(--grn-l); }
+  button.hud-btn, a.hud-link {
+    background: var(--st-d); color: var(--cream-l);
+    border: 1.5px solid var(--st-b); border-radius: 4px;
+    padding: 2px 7px; font-size: 10px; font-weight: 800;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
+    transition: transform 0.06s, background 0.1s; font-family: inherit; white-space: nowrap;
+  }
+  button.hud-btn:hover, a.hud-link:hover { background: var(--st-m); transform: translateY(-1px); }
+  button.hud-btn.hint { border-color: var(--gld-b); background: var(--wd-m); color: var(--gld-l); }
+  button.hud-btn.book { border-color: var(--grn-l); background: var(--grn-d); color: var(--cream-l); }
+  button.hud-btn.view { border-color: var(--bry-l); background: var(--bry-d); color: var(--cream-l); }
+  a.hud-link.v1 { border-color: var(--wd-l); background: var(--wd-d); color: var(--cream-m); }
+  button.hud-btn:disabled { opacity: 0.45; cursor: default; transform: none; }
+
+  /* 3D Canvas Stage */
+  #stage {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--wd-d);
+    line-height: 0;
+    overflow: hidden;
+  }
+  #game {
+    display: block;
+    cursor: pointer;
+    background: #231926;
+    touch-action: none;
+  }
+
+  /* Projected In-World Tappable Petite Station Pills */
+  #world-labels {
+    position: absolute; inset: 0; pointer-events: none; z-index: 4;
+  }
+  #world-labels.hidden { display: none; }
+  .wlabel {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    background: rgba(26, 28, 44, 0.88);
+    color: var(--cream-l);
+    border: 1.5px solid var(--st-b);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-size: 9px; font-weight: 800; line-height: 1.25;
+    letter-spacing: 0.35px; text-transform: uppercase;
+    white-space: nowrap;
+    box-shadow: 0 2px 0 rgba(26, 28, 44, 0.7);
+    pointer-events: auto; cursor: pointer; font-family: inherit;
+  }
+  @media (pointer: coarse) {
+    .wlabel { padding: 4px 9px; font-size: 9.5px; }
+  }
+  .wlabel:active { transform: translate(-50%, -95%); }
+
+  /* On-Screen Translucent Pixel Touch D-Pad + Action Button for iPad */
+  #touch-controls {
+    position: absolute; inset: auto 10px 10px 10px;
+    display: none; justify-content: space-between; align-items: flex-end;
+    pointer-events: none; z-index: 5;
+  }
+  #touch-controls.show { display: flex; }
+  .dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 38px);
+    grid-template-rows: repeat(3, 38px);
+    gap: 3px;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  .tbtn {
+    background: rgba(26, 28, 44, 0.62);
+    color: var(--cream-l);
+    border: 2px solid rgba(201, 224, 234, 0.65);
+    border-radius: 8px;
+    font-size: 14px; font-weight: 900;
+    display: grid; place-items: center;
+    padding: 0; cursor: pointer;
+    touch-action: none;
+  }
+  .tbtn.held {
+    background: rgba(240, 190, 70, 0.85);
+    color: var(--dark);
+    border-color: var(--gld-l);
+  }
+  .tact {
+    width: 68px; height: 68px; border-radius: 14px;
+    background: rgba(33, 122, 89, 0.78);
+    color: var(--cream-l);
+    border: 2.5px solid var(--grn-l);
+    font-size: 10.5px; font-weight: 900; letter-spacing: 0.4px;
+    text-transform: uppercase;
+    pointer-events: auto; touch-action: none; cursor: pointer;
+    box-shadow: 0 3px 0 rgba(26, 28, 44, 0.7);
+  }
+  .tact.serve {
+    background: rgba(207, 78, 65, 0.88);
+    border-color: var(--gld-l);
+    color: var(--gld-l);
+  }
+  .tact:active { transform: translateY(2px); }
+
+  /* Boss Challenge Board Modal */
+  .boss-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .boss-card {
+    background: var(--dark); border: 2px solid var(--red-b); border-radius: 9px;
+    padding: 10px; display: flex; align-items: center; gap: 10px;
+  }
+  .boss-card.cleared { border-color: var(--gld-b); }
+  .boss-sprite {
+    width: 62px; height: 84px; flex-shrink: 0;
+    background: radial-gradient(circle, rgba(207,78,65,0.28), rgba(26,28,44,0.9));
+    border: 1.5px solid var(--red-l); border-radius: 7px;
+    display: grid; place-items: center;
+  }
+  .boss-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .boss-badge {
+    display: inline-block; width: fit-content;
+    background: var(--red-b); color: var(--gld-l);
+    font-size: 8px; font-weight: 900; padding: 1px 5px; border-radius: 3px;
+    letter-spacing: 0.4px; text-transform: uppercase;
+  }
+  .boss-name { font-size: 12.5px; font-weight: 900; color: var(--cream-l); }
+  .boss-role { font-size: 9.5px; color: var(--st-l); }
+  .boss-dish { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 800; color: var(--gld-l); }
+  .boss-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 2px; }
+  .btn-boss-go {
+    background: var(--red-b); color: var(--gld-l);
+    border: 1.5px solid var(--gld-l); border-radius: 5px;
+    padding: 4px 10px; font-size: 10px; font-weight: 900; cursor: pointer; font-family: inherit;
+  }
+  .btn-boss-go:hover { background: var(--red-l); color: var(--dark); }
+  @media (max-width: 620px) {
+    .boss-grid, .cb-grid { grid-template-columns: 1fr; }
+    .shelf-grid { grid-template-columns: repeat(3, 1fr); }
+    .stove-tray { grid-template-columns: repeat(3, 1fr); }
+  }
+  .wlabel.stove { border-color: var(--red-l); }
+  .wlabel.pantry { border-color: var(--gld-b); }
+  .wlabel.cupboards { border-color: var(--wd-l); }
+  .wlabel.fridges { border-color: var(--st-l); }
+  .wlabel.counter { border-color: var(--grn-l); }
+  .wlabel.active {
+    background: rgba(26, 28, 44, 0.96);
+    border-color: var(--gld-l);
+    color: var(--gld-l);
+    box-shadow: 0 0 0 1px var(--gld-b), 0 2px 0 rgba(26, 28, 44, 0.85);
+  }
+  .wlabel.beacon {
+    border-color: var(--gld-b);
+  }
+
+  /* Compact Toast Speech Bubble */
+  #toast {
+    position: absolute; left: 50%; top: 8px;
+    transform: translateX(-50%);
+    background: var(--cream-l); color: var(--dark);
+    border: 2px solid var(--dark);
+    border-left: 5px solid var(--grn-b);
+    border-radius: 7px;
+    padding: 4px 10px;
+    display: flex; align-items: center; gap: 8px;
+    max-width: 90%;
+    line-height: 1.28;
+    font-size: 11px; font-weight: 800;
+    box-shadow: 0 4px 0 rgba(26, 28, 44, 0.5);
+    pointer-events: none;
+    opacity: 0; transition: opacity 0.18s;
+    z-index: 6;
+  }
+  #toast.show { opacity: 1; }
+  #toast.warn { border-left-color: var(--red-b); }
+  #toast.hint { border-left-color: var(--gld-b); }
+  #toast.good { border-left-color: var(--grn-b); }
+  #toast img { flex-shrink: 0; display: block; }
+
+  /* Compact Bottom Recipe Sequence + Tray Bar */
+  #bottom-bar {
+    background: var(--wd-d);
+    border-top: 2px solid var(--dark);
+    padding: 5px 9px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    flex-wrap: wrap;
+  }
+  .seq-wrap { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; flex: 1; min-width: 260px; }
+  .seq-lbl {
+    font-size: 8px; font-weight: 900; color: var(--gld-l);
+    letter-spacing: 0.5px; text-transform: uppercase; margin-right: 3px; line-height: 1.15;
+  }
+  .seq-slot {
+    background: var(--shadow); border: 1.5px solid var(--wd-b); border-radius: 5px;
+    min-width: 44px; height: 42px; padding: 2px 3px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    font-size: 7.5px; font-weight: 700; color: var(--cream-m);
+    position: relative;
+  }
+  .seq-slot img { width: 24px; height: 24px; }
+  .seq-slot.done { border-color: var(--grn-b); background: var(--grn-d); color: var(--cream-l); }
+  .seq-slot.next { border-color: var(--gld-b); background: var(--bry-d); color: var(--gld-l); box-shadow: 0 0 0 1px var(--gld-l); }
+  .seq-slot.cook { border-color: var(--red-b); background: var(--red-d); color: var(--gld-l); }
+  .seq-slot.cook.done { border-color: var(--grn-b); background: var(--grn-d); color: var(--grn-l); }
+  .seq-slot.cook b { font-size: 8px; letter-spacing: 0.25px; }
+  .seq-slot .check {
+    position: absolute; top: -4px; right: -4px;
+    background: var(--grn-b); color: var(--dark);
+    font-size: 7.5px; font-weight: 900; width: 12px; height: 12px; border-radius: 50%;
+    display: grid; place-items: center; border: 1px solid var(--dark);
+  }
+  .seq-arr { color: var(--gld-b); font-size: 12px; font-weight: 900; }
+
+  .tray-box {
+    background: var(--shadow); border: 1.5px solid var(--grn-b); border-radius: 6px;
+    padding: 3px 7px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .tray-title {
+    font-size: 8px; font-weight: 900; color: var(--grn-l);
+    letter-spacing: 0.45px; text-transform: uppercase;
+  }
+  .tray-slots { display: flex; gap: 3px; }
+  .tray-slot {
+    width: 31px; height: 31px;
+    border: 1.5px dashed var(--st-m); border-radius: 4px;
+    background: rgba(26, 28, 44, 0.55);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; padding: 0; cursor: default;
+  }
+  .tray-slot.filled { border-style: solid; border-color: var(--gld-b); background: var(--dark); cursor: pointer; }
+  .tray-slot.filled:hover { border-color: var(--gld-l); transform: translateY(-1px); }
+  .tray-slot img { width: 25px; height: 25px; }
+  .tray-slot .slot-num {
+    position: absolute; left: 2px; top: 0; font-size: 7px; font-weight: 800; color: var(--st-b);
+  }
+  .tray-slot.filled .slot-num { color: var(--gld-l); }
+
+  /* Modals (slightly smaller, airy typography) */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(26, 28, 44, 0.66);
+    display: none; align-items: center; justify-content: center;
+    padding: 12px; z-index: 20;
+  }
+  .overlay.show { display: flex; }
+
+  .modal {
+    background: var(--shadow);
+    border: 3px solid var(--dark);
+    box-shadow: 0 0 0 2px var(--wd-l), 0 14px 40px rgba(0, 0, 0, 0.65);
+    border-radius: 10px;
+    padding: 14px 18px;
+    max-width: 640px; width: 100%; max-height: 92vh; overflow-y: auto;
+    color: var(--cream-l);
+  }
+  .modal.pantry { box-shadow: 0 0 0 2px var(--red-b), 0 14px 40px rgba(0,0,0,0.65); }
+  .modal.cupboards { box-shadow: 0 0 0 2px var(--wd-l), 0 14px 40px rgba(0,0,0,0.65); }
+  .modal.fridges { box-shadow: 0 0 0 2px var(--st-b), 0 14px 40px rgba(0,0,0,0.65); }
+  .modal.stove { box-shadow: 0 0 0 2px var(--gld-b), 0 14px 40px rgba(0,0,0,0.65); max-width: 700px; }
+  .modal.win { box-shadow: 0 0 0 2px var(--grn-l), 0 14px 40px rgba(0,0,0,0.65); text-align: center; max-width: 470px; }
+
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    border-bottom: 1.5px solid var(--st-d); padding-bottom: 6px; margin-bottom: 10px;
+  }
+  .modal-head h2 { margin: 0; font-size: 15.5px; color: var(--gld-l); letter-spacing: 0.3px; }
+  .modal-sub { font-size: 10.5px; color: var(--st-l); margin-top: 2px; }
+  .close-btn {
+    background: var(--red-d); color: var(--cream-l);
+    border: 1.5px solid var(--red-l); border-radius: 5px;
+    padding: 3px 8px; font-weight: 800; font-size: 10px; cursor: pointer; font-family: inherit;
+  }
+  .close-btn:hover { background: var(--red-b); }
+
+  .btn-primary {
+    background: var(--grn-b); color: var(--dark);
+    border: 2.5px solid var(--dark); box-shadow: inset 0 -2px 0 var(--grn-m), 0 2.5px 0 var(--dark);
+    border-radius: 7px; padding: 7px 17px;
+    font-size: 13px; font-weight: 900; letter-spacing: 0.3px;
+    cursor: pointer; font-family: inherit;
+  }
+  .btn-primary:hover { background: var(--grn-l); transform: translateY(-1px); }
+  .btn-secondary {
+    background: var(--st-d); color: var(--cream-l);
+    border: 2px solid var(--dark); box-shadow: inset 0 -2px 0 var(--dark);
+    border-radius: 7px; padding: 6px 12px;
+    font-size: 11px; font-weight: 800; cursor: pointer; font-family: inherit;
+    text-decoration: none; display: inline-flex; align-items: center;
+  }
+  .btn-secondary:hover { background: var(--st-m); }
+  .btn-cook {
+    background: linear-gradient(180deg, var(--red-b), var(--red-m));
+    color: var(--gld-l);
+    border: 2.5px solid var(--dark); box-shadow: 0 2.5px 0 var(--dark);
+    border-radius: 7px; padding: 7px 14px;
+    font-size: 12px; font-weight: 900; letter-spacing: 0.4px;
+    cursor: pointer; font-family: inherit;
+  }
+  .btn-cook.ready {
+    border-color: var(--gld-l);
+    box-shadow: 0 0 0 2px var(--gld-b), 0 2.5px 0 var(--dark);
+    animation: pulseGlow 1s infinite alternate;
+  }
+  @keyframes pulseGlow { from { filter: brightness(1); } to { filter: brightness(1.18); } }
+
+  /* Title Screen */
+  .title-card {
+    max-width: 530px; text-align: center;
+    background: rgba(43, 42, 66, 0.94);
+    border: 3px solid var(--dark);
+    box-shadow: 0 0 0 2px var(--gld-b), 0 18px 44px rgba(0, 0, 0, 0.72);
+    border-radius: 12px; padding: 20px 24px;
+  }
+  .title-sign {
+    display: inline-block;
+    background: var(--cream-l); color: var(--dark);
+    border: 3px solid #3b5dc9; outline: 2px solid var(--dark);
+    padding: 5px 18px; border-radius: 6px;
+    font-size: 22px; font-weight: 900; letter-spacing: 1px;
+    box-shadow: inset 0 -3px 0 var(--cream-m);
+    margin-bottom: 5px;
+  }
+  .title-sub { font-size: 10.5px; color: var(--gld-l); font-weight: 800; letter-spacing: 0.55px; margin-bottom: 11px; }
+  .title-cast {
+    display: flex; align-items: flex-end; justify-content: center; gap: 14px;
+    background: rgba(26, 28, 44, 0.55); border: 1.5px solid var(--st-d); border-radius: 8px;
+    padding: 10px 12px; margin-bottom: 11px;
+  }
+  .title-desc { font-size: 11.5px; color: var(--cream-m); line-height: 1.48; margin: 0 0 14px; }
+  .title-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .title-controls { font-size: 9.5px; color: var(--st-b); margin-top: 11px; }
+  .kcap {
+    display: inline-block; background: var(--dark); border: 1px solid var(--st-b);
+    color: var(--gld-l); border-radius: 3px; padding: 0 4px; font-weight: 800; font-size: 9px;
+  }
+
+  /* Shelf Drawer */
+  .shelf-bg { background: var(--wd-m); border: 2px solid var(--dark); border-radius: 7px; padding: 10px; }
+  .shelf-bg.fridges { background: var(--st-d); }
+  .shelf-bg.pantry { background: var(--wd-d); }
+  .shelf-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .shelf-item {
+    background: var(--dark); border: 2px solid var(--wd-b); border-radius: 6px;
+    padding: 8px 4px 6px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    cursor: pointer; position: relative; color: var(--cream-l); font-family: inherit;
+    transition: transform 0.06s, border-color 0.1s;
+  }
+  .shelf-bg.fridges .shelf-item { border-color: var(--st-b); }
+  .shelf-item:hover, .shelf-item.cursor {
+    border-color: var(--gld-l); transform: translateY(-2px); box-shadow: 0 0 0 1.5px var(--gld-b);
+  }
+  .shelf-item.in-tray { border-color: var(--grn-b); background: var(--grn-d); }
+  .shelf-item img { width: 42px; height: 42px; }
+  .shelf-item .nm { font-size: 10px; font-weight: 800; text-align: center; }
+  .shelf-item .badge {
+    position: absolute; top: -6px; right: 5px;
+    background: var(--grn-b); color: var(--dark); font-size: 7.5px; font-weight: 900;
+    padding: 1px 5px; border-radius: 3px; border: 1px solid var(--dark);
+  }
+  .drawer-note {
+    margin-top: 8px; font-size: 10px; color: var(--cream-m);
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+
+  /* Stove & Prep Bench */
+  .stove-bench {
+    background: var(--wd-d); border: 2px solid var(--dark); border-radius: 7px;
+    padding: 10px; margin-bottom: 10px;
+  }
+  .stove-seq {
+    display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: center;
+    margin-bottom: 10px;
+  }
+  .st-slot {
+    background: var(--shadow); border: 1.5px solid var(--st-m); border-radius: 6px;
+    padding: 4px 6px; min-width: 62px;
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    font-size: 8.5px; font-weight: 800; color: var(--cream-m);
+  }
+  .st-slot img { width: 28px; height: 28px; }
+  .st-slot.done { border-color: var(--grn-b); background: var(--grn-d); color: var(--cream-l); }
+  .st-slot.now { border-color: var(--gld-l); background: var(--bry-d); color: var(--gld-l); }
+  .st-slot.cook { border-color: var(--red-b); background: var(--red-d); color: var(--gld-l); min-width: 64px; padding: 8px 6px; }
+  .st-slot.cook.done { border-color: var(--grn-b); background: var(--grn-d); color: var(--grn-l); }
+  .stove-actions { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .stove-tray-title {
+    font-size: 10px; font-weight: 900; color: var(--grn-l); text-transform: uppercase;
+    letter-spacing: 0.45px; margin-bottom: 6px;
+  }
+  .stove-tray { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .st-pick {
+    background: var(--dark); border: 2px solid var(--gld-b); border-radius: 6px;
+    padding: 6px 3px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    cursor: pointer; color: var(--cream-l); font-family: inherit; position: relative;
+  }
+  .st-pick:hover { border-color: var(--gld-l); background: var(--st-d); transform: translateY(-1px); }
+  .st-pick.empty { border-style: dashed; border-color: var(--st-d); opacity: 0.45; cursor: default; pointer-events: none; min-height: 64px; justify-content: center; font-size: 10px; }
+  .st-pick img { width: 34px; height: 34px; }
+  .st-pick .knum { position: absolute; top: 2px; left: 4px; font-size: 8px; font-weight: 900; color: var(--gld-l); }
+  .st-pick span { font-size: 8.5px; font-weight: 800; text-align: center; }
+
+  .ellie-bubble {
+    margin-top: 10px;
+    background: var(--cream-l); color: var(--dark);
+    border: 2px solid var(--dark); border-left: 6px solid var(--grn-b);
+    border-radius: 7px; padding: 7px 11px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 11px; font-weight: 800; line-height: 1.34;
+  }
+  .ellie-bubble.warn { border-left-color: var(--red-b); }
+  .ellie-bubble.hint { border-left-color: var(--gld-b); }
+  .ellie-bubble img { width: 40px; height: 55px; flex-shrink: 0; }
+  .ellie-bubble .kicker {
+    display: block; font-size: 8.5px; font-weight: 900; color: var(--red-m);
+    text-transform: uppercase; letter-spacing: 0.45px; margin-bottom: 1px;
+  }
+  .ellie-bubble.good .kicker { color: var(--grn-m); }
+  .ellie-bubble.hint .kicker { color: var(--gld-d); }
+
+  /* Cookbook */
+  .cb-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .cb-card {
+    background: var(--dark); border: 1.5px solid var(--st-d); border-radius: 7px;
+    padding: 8px 10px; display: flex; align-items: center; gap: 9px;
+  }
+  .cb-card.unlocked { border-color: var(--grn-b); }
+  .cb-card img.dish { width: 40px; height: 40px; flex-shrink: 0; }
+  .cb-card.locked img.dish { filter: brightness(0.25) contrast(1.4); }
+  .cb-info { flex: 1; min-width: 0; }
+  .cb-title { font-size: 11px; font-weight: 900; color: var(--cream-l); }
+  .cb-vip { font-size: 9.5px; color: var(--gld-b); font-weight: 700; }
+  .cb-stars { font-size: 12px; color: var(--gld-l); letter-spacing: 1px; margin-top: 1px; }
+  .cb-play {
+    background: var(--grn-d); color: var(--grn-l); border: 1.5px solid var(--grn-b);
+    border-radius: 4px; padding: 3px 8px; font-size: 9.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .cb-play:hover { background: var(--grn-b); color: var(--dark); }
+
+  /* Celebration */
+  .win-cast { display: flex; align-items: flex-end; justify-content: center; gap: 14px; margin: 8px 0 10px; }
+  .win-stars { font-size: 30px; color: var(--gld-l); letter-spacing: 5px; text-shadow: 0 2px 0 var(--dark); margin: 2px 0 6px; }
+  .win-msg { font-size: 11.5px; color: var(--cream-m); margin: 0 0 13px; line-height: 1.4; }
+
+  /* Help Table */
+  .help-tbl { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .help-tbl td { padding: 6px 8px; border-bottom: 1px solid var(--st-d); }
+  .help-tbl td:first-child { width: 155px; color: var(--gld-l); font-weight: 800; }
+</style>
+<script src="./three.min.js"></script>
+</head>
+<body>
+<div id="app">
+  <div id="shell">
+    <div id="hud">
+      <div class="brand-wrap">
+        <div class="brand">HUNGRIES RESTAURANT</div>
+        <span class="ver-tag">v3 &bull; 3D iPad</span>
+      </div>
+      <div class="hud-group">
+        <span class="pill order" id="hud-order">Order #1: Mayor Barnaby</span>
+        <span class="pill stars" id="hud-stars">★ 0 / 30</span>
+        <button class="hud-btn boss" id="btn-bosses">⚡ Bosses</button>
+        <button class="hud-btn book" id="btn-book">[C] Book</button>
+        <button class="hud-btn hint" id="btn-hint">[H] Hint</button>
+        <button class="hud-btn" id="btn-undo">[Z] Undo</button>
+        <button class="hud-btn view" id="btn-view">[V] Cozy 3D</button>
+        <button class="hud-btn pad" id="btn-pad" title="Show/Hide iPad Touch Controls">Pad</button>
+        <button class="hud-btn" id="btn-mute">[M] Sound</button>
+        <a class="hud-link v1" href="./hungries-v1.html" title="Play retained Version 1 (2D)">v1</a>
+        <a class="hud-link v1" href="./hungries-v2-3d.html" title="Play retained Version 2 (3D)">v2</a>
+        <button class="hud-btn" id="btn-help">?</button>
+      </div>
+    </div>
+
+    <div id="stage">
+      <canvas id="game" width="576" height="324" aria-label="Hungries Restaurant 3D pixel-art kitchen"></canvas>
+      <div id="world-labels"></div>
+      <div id="touch-controls">
+        <div class="dpad" aria-label="Touch directional pad">
+          <div></div><button class="tbtn" type="button" data-dir="up" aria-label="Walk up">&#9650;</button><div></div>
+          <button class="tbtn" type="button" data-dir="left" aria-label="Walk left">&#9664;</button><div></div><button class="tbtn" type="button" data-dir="right" aria-label="Walk right">&#9654;</button>
+          <div></div><button class="tbtn" type="button" data-dir="down" aria-label="Walk down">&#9660;</button><div></div>
+        </div>
+        <button class="tact" type="button" id="btn-touch-act">Open</button>
+      </div>
+      <div id="toast">
+        <img id="toast-img" class="px" width="24" height="33" alt="Speaker">
+        <span id="toast-text"></span>
+      </div>
+    </div>
+
+    <div id="bottom-bar">
+      <div class="seq-wrap" id="seq-wrap"></div>
+      <div class="tray-box">
+        <span class="tray-title" id="tray-title">Chef Ellie's Tray (0 / 6)</span>
+        <div class="tray-slots" id="tray-slots"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Title Overlay -->
+<div class="overlay show" id="ov-title">
+  <div class="title-card">
+    <div class="title-sign">HUNGRIES RESTAURANT</div>
+    <div class="title-sub">ELLIE'S GAME &bull; VERSION 3 &bull; 3D iPAD &amp; BOSS EDITION</div>
+    <div class="title-cast" id="title-cast"></div>
+    <p class="title-desc">
+      Now with <strong>4 Epic Boss VIPs</strong> (<strong>10 Orders Total</strong>) &amp; full <strong>iPad Touch Controls</strong>!<br>
+      Tap or walk under the kitchen archway to search the <strong>Pantry</strong>, <strong>Cupboards</strong>, and <strong>Fridges</strong>,
+      cook in order at the <strong>Stove</strong>, and impress every VIP &amp; Boss at the <strong>Green Counter</strong>!
+    </p>
+    <div class="title-actions">
+      <button class="btn-primary" id="btn-start">Play Hungries 3D!</button>
+      <button class="btn-cook" id="btn-title-bosses">⚡ Challenge Bosses!</button>
+      <button class="btn-secondary" id="btn-title-book">Cookbook</button>
+      <button class="btn-secondary" id="btn-title-reset" hidden>New Game</button>
+    </div>
+    <div class="title-controls">
+      <strong>iPad / Touch:</strong> Tap any 3D station, pill label, or use the D-Pad &nbsp;&bull;&nbsp;
+      <strong>Keyboard:</strong> <span class="kcap">WASD</span> / <span class="kcap">Arrows</span> + <span class="kcap">Space</span> &nbsp;&bull;&nbsp;
+      <span class="kcap">V</span> 3D Angle
+    </div>
+  </div>
+</div>
+
+<!-- Shelf Drawer Overlay -->
+<div class="overlay" id="ov-drawer">
+  <div class="modal" id="drawer-modal">
+    <div class="modal-head">
+      <div>
+        <h2 id="drawer-title">Cupboards</h2>
+        <div class="modal-sub" id="drawer-sub">Click items to put them on Chef Ellie's tray. Click again to put them back!</div>
+      </div>
+      <button class="close-btn" id="drawer-close">Close [Esc]</button>
+    </div>
+    <div class="shelf-bg" id="drawer-bg">
+      <div class="shelf-grid" id="drawer-grid"></div>
+    </div>
+    <div class="drawer-note">
+      <span id="drawer-tray-status">Tray: 0 / 6 items</span>
+      <span><span class="kcap">Arrows</span> + <span class="kcap">Enter</span> or click &bull; <span class="kcap">Esc</span> close</span>
+    </div>
+  </div>
+</div>
+
+<!-- Stove & Prep Bench Overlay -->
+<div class="overlay" id="ov-stove">
+  <div class="modal stove">
+    <div class="modal-head">
+      <div>
+        <h2 id="stove-title">Stove &amp; Prep Bench</h2>
+        <div class="modal-sub" id="stove-sub">Add cookware, ingredients, and plates in logical order!</div>
+      </div>
+      <button class="close-btn" id="stove-close">Close [Esc]</button>
+    </div>
+
+    <div class="stove-bench">
+      <div class="stove-seq" id="stove-seq"></div>
+      <div class="stove-actions">
+        <button class="btn-cook" id="btn-cook">🔥 Cook!</button>
+        <button class="btn-secondary" id="btn-stove-undo">[Z] Undo Last</button>
+        <button class="btn-secondary" id="btn-stove-hint">[H] Friendly Hint</button>
+      </div>
+    </div>
+
+    <div class="stove-tray-title">Click a Tray Item (or press 1&ndash;6) to add it next:</div>
+    <div class="stove-tray" id="stove-tray"></div>
+
+    <div class="ellie-bubble good" id="stove-bubble">
+      <img id="stove-ellie-img" class="px" alt="Chef Ellie">
+      <div>
+        <span class="kicker" id="stove-kicker">Chef Ellie says</span>
+        <span id="stove-msg">Ready to cook! Place the first item from your tray.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cookbook Overlay -->
+<div class="overlay" id="ov-book">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2>Hungries Cookbook</h2>
+        <div class="modal-sub" id="book-sub">Replay any unlocked VIP recipe or check your stars!</div>
+      </div>
+      <button class="close-btn" id="book-close">Close [Esc]</button>
+    </div>
+    <div class="cb-grid" id="cb-grid"></div>
+    <div class="drawer-note" style="margin-top:10px;">
+      <span>Progress auto-saves separately from v1 (2D).</span>
+      <button class="close-btn" id="btn-book-reset">Reset Progress</button>
+    </div>
+  </div>
+</div>
+
+<!-- Celebration Overlay -->
+<div class="overlay" id="ov-win">
+  <div class="modal win">
+    <h2 id="win-title" style="margin:0;font-size:20px;color:var(--gld-l);">Order Complete!</h2>
+    <div class="win-stars" id="win-stars">★★★</div>
+    <div class="win-cast" id="win-cast"></div>
+    <p class="win-msg" id="win-msg"></p>
+    <div class="title-actions">
+      <button class="btn-primary" id="btn-next-order">Next VIP Guest!</button>
+      <button class="btn-secondary" id="btn-win-book">View Cookbook</button>
+    </div>
+  </div>
+</div>
+
+<!-- Boss Challenge Board Overlay -->
+<div class="overlay" id="ov-bosses">
+  <div class="modal" style="max-width:680px;box-shadow:0 0 0 2px var(--red-l),0 14px 40px rgba(0,0,0,0.65);">
+    <div class="modal-head">
+      <div>
+        <h2>⚡ Boss Challenge Board</h2>
+        <div class="modal-sub">Jump straight into any Boss encounter! Big multi-step recipes &mdash; make 2 trips to the Stove if your 6-slot tray fills up!</div>
+      </div>
+      <button class="close-btn" id="bosses-close">Close [Esc]</button>
+    </div>
+    <div class="boss-grid" id="boss-grid"></div>
+  </div>
+</div>
+
+<!-- Help Overlay -->
+<div class="overlay" id="ov-help">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>How to Play Hungries Restaurant 3D</h2>
+      <button class="close-btn" id="help-close">Close [Esc]</button>
+    </div>
+    <table class="help-tbl">
+      <tr><td>Move Chef Ellie</td><td><span class="kcap">WASD</span> / <span class="kcap">Arrow Keys</span>, or click anywhere on the 3D floor or a station</td></tr>
+      <tr><td>Open / Interact</td><td><span class="kcap">Space</span> / <span class="kcap">Enter</span> near a station, or click any 3D station</td></tr>
+      <tr><td>Switch 3D Angle</td><td><span class="kcap">V</span> toggles between Cozy 3D and High 3D dollhouse camera</td></tr>
+      <tr><td>Classic 2D Version</td><td>Click <strong>v1 (2D)</strong> in the top bar anytime to play the original 2D edition</td></tr>
+      <tr><td>At the Stove</td><td>Click tray items (<span class="kcap">1</span>&ndash;<span class="kcap">6</span>) in order, then press Cook!</td></tr>
+      <tr><td>Shortcuts</td><td><span class="kcap">H</span> Hint &bull; <span class="kcap">Z</span> Undo &bull; <span class="kcap">C</span> Cookbook &bull; <span class="kcap">M</span> Sound &bull; <span class="kcap">Esc</span> Close</td></tr>
+    </table>
+    <p style="font-size:10.5px;color:var(--grn-l);margin:10px 0 0;text-align:center;">
+      No timers and no game-over &mdash; take your time and enjoy cooking!
+    </p>
+  </div>
+</div>
+
+<script>
+// ===========================================================================
+// EMBEDDED PIXEL-ART SPRITES (injected by build_game_v2.py)
+// ===========================================================================
+const ATLAS = /*__ATLAS_PAYLOAD__*/ null;
+
+// ===========================================================================
+// GAME DATA: Items, Stations & 6 Escalating VIP Recipes (same cozy design)
+// ===========================================================================
+const ITEMS = {
+  frying_pan:     { label: 'Frying Pan',    short: 'Pan',      station: 'cupboards', kind: 'cookware' },
+  soup_pot:       { label: 'Soup Pot',      short: 'Pot',      station: 'cupboards', kind: 'cookware' },
+  mixing_bowl:    { label: 'Mixing Bowl',   short: 'Mix Bowl', station: 'cupboards', kind: 'cookware' },
+  dinner_plate:   { label: 'Dinner Plate',  short: 'Plate',    station: 'cupboards', kind: 'plate' },
+  soup_bowl:      { label: 'Soup Bowl',     short: 'Bowl',     station: 'cupboards', kind: 'plate' },
+  dessert_plate:  { label: 'Dessert Plate', short: 'Plate',    station: 'cupboards', kind: 'plate' },
+  teapot:         { label: 'Teapot',        short: 'Teapot',   station: 'cupboards', kind: 'decoy' },
+  coffee_mug:     { label: 'Coffee Mug',    short: 'Mug',      station: 'cupboards', kind: 'decoy' },
+  butter:         { label: 'Butter',        short: 'Butter',   station: 'fridges',   kind: 'ingredient' },
+  eggs:           { label: 'Eggs',          short: 'Eggs',     station: 'fridges',   kind: 'ingredient' },
+  cheese:         { label: 'Cheese',        short: 'Cheese',   station: 'fridges',   kind: 'ingredient' },
+  milk:           { label: 'Milk',          short: 'Milk',     station: 'fridges',   kind: 'ingredient' },
+  beef_patty:     { label: 'Beef Patty',    short: 'Patty',    station: 'fridges',   kind: 'ingredient' },
+  fresh_fish:     { label: 'Fresh Fish',    short: 'Fish',     station: 'fridges',   kind: 'ingredient' },
+  lettuce_tomato: { label: 'Lettuce & Tom.',short: 'Toppings', station: 'fridges',   kind: 'ingredient' },
+  strawberries:   { label: 'Strawberries',  short: 'Berries',  station: 'fridges',   kind: 'ingredient' },
+  whipped_cream:  { label: 'Whipped Cream', short: 'Cream',    station: 'fridges',   kind: 'ingredient' },
+  prime_steak:    { label: 'Prime Steak',   short: 'Steak',    station: 'fridges',   kind: 'ingredient' },
+  pickle_jar:     { label: 'Pickle Jar',    short: 'Pickles',  station: 'fridges',   kind: 'decoy' },
+  fizzy_soda:     { label: 'Fizzy Soda',    short: 'Soda',     station: 'fridges',   kind: 'decoy' },
+  toast_bread:    { label: 'Toast Bread',   short: 'Toast',    station: 'pantry',    kind: 'ingredient' },
+  pasta:          { label: 'Pasta',         short: 'Pasta',    station: 'pantry',    kind: 'ingredient' },
+  tomato_sauce:   { label: 'Tomato Sauce',  short: 'Sauce',    station: 'pantry',    kind: 'ingredient' },
+  burger_bun:     { label: 'Burger Bun',    short: 'Bun',      station: 'pantry',    kind: 'ingredient' },
+  flour:          { label: 'Flour',         short: 'Flour',    station: 'pantry',    kind: 'ingredient' },
+  herbs_spices:   { label: 'Herbs & Spices',short: 'Herbs',    station: 'pantry',    kind: 'ingredient' },
+  chocolate:      { label: 'Chocolate',     short: 'Choc.',    station: 'pantry',    kind: 'ingredient' },
+  hot_chili:      { label: 'Hot Chili',     short: 'Chili',    station: 'pantry',    kind: 'decoy' },
+  honey_jar:      { label: 'Honey Jar',     short: 'Honey',    station: 'pantry',    kind: 'decoy' },
+  dish_egg_toast:      { label: 'Sunny Egg on Toast',    short: 'Egg Toast', kind: 'dish' },
+  dish_tomato_pasta:   { label: 'Cozy Tomato Pasta',     short: 'Pasta',     kind: 'dish' },
+  dish_cheeseburger:   { label: 'Royal Cheeseburger',    short: 'Burger',    kind: 'dish' },
+  dish_berry_pancakes: { label: 'Golden Berry Pancakes', short: 'Pancakes',  kind: 'dish' },
+  dish_fish_chowder:   { label: 'Creamy Fish Chowder',   short: 'Chowder',   kind: 'dish' },
+  dish_chocolate_tart: { label: 'Crown Chocolate Tart',  short: 'Tart',      kind: 'dish' },
+  dish_volcano_steak:  { label: 'Volcano Pepper Steak',  short: 'Steak',     kind: 'dish' },
+  dish_pirate_feast:   { label: 'Captain\'s Sea Feast',  short: 'Sea Feast', kind: 'dish' },
+  dish_meteor_burger:  { label: 'Galactic Meteor Burger',short: 'Meteor',    kind: 'dish' },
+  dish_dragon_banquet: { label: 'Dragon King\'s Banquet',short: 'Banquet',   kind: 'dish' },
+};
+
+const STATION_SHELVES = {
+  cupboards: ['frying_pan','soup_pot','mixing_bowl','teapot','dinner_plate','soup_bowl','dessert_plate','coffee_mug'],
+  fridges:   ['butter','eggs','cheese','prime_steak','milk','beef_patty','fresh_fish','pickle_jar','lettuce_tomato','strawberries','whipped_cream','fizzy_soda'],
+  pantry:    ['toast_bread','pasta','tomato_sauce','hot_chili','burger_bun','flour','herbs_spices','chocolate','honey_jar'],
+};
+
+const RECIPES = [
+  {
+    id: 'egg_toast', vipKey: 'mayor_barnaby', vipName: 'Mayor Barnaby',
+    dishName: 'Sunny Egg on Toast', dishIcon: 'dish_egg_toast',
+    orderLine: 'One Sunny Egg on Toast, please!',
+    praiseLine: 'Splendid breakfast! Best toast in town!',
+    cookVerb: 'Cook & Sizzle!', cookShort: 'COOK', vessel: 'frying_pan',
+    steps: [
+      { type: 'item', id: 'frying_pan' },
+      { type: 'item', id: 'butter' },
+      { type: 'item', id: 'eggs' },
+      { type: 'cook', verb: 'Cook & Sizzle!', short: 'COOK' },
+      { type: 'item', id: 'dinner_plate' },
+      { type: 'item', id: 'toast_bread' },
+    ],
+  },
+  {
+    id: 'tomato_pasta', vipKey: 'critic_colette', vipName: 'Critic Colette',
+    dishName: 'Cozy Tomato Pasta', dishIcon: 'dish_tomato_pasta',
+    orderLine: 'Cozy Tomato Pasta, s\'il vous plait!',
+    praiseLine: 'Magnifique! Five golden stars in my notebook!',
+    cookVerb: 'Simmer Pasta!', cookShort: 'SIMMER', vessel: 'soup_pot',
+    steps: [
+      { type: 'item', id: 'soup_pot' },
+      { type: 'item', id: 'pasta' },
+      { type: 'item', id: 'tomato_sauce' },
+      { type: 'cook', verb: 'Simmer Pasta!', short: 'SIMMER' },
+      { type: 'item', id: 'soup_bowl' },
+      { type: 'item', id: 'cheese' },
+    ],
+  },
+  {
+    id: 'cheeseburger', vipKey: 'sir_reginald', vipName: 'Sir Reginald',
+    dishName: 'Royal Cheeseburger', dishIcon: 'dish_cheeseburger',
+    orderLine: 'A Royal Cheeseburger, good chef!',
+    praiseLine: 'Huzzah! A burger fit for a castle!',
+    cookVerb: 'Grill Burger!', cookShort: 'GRILL', vessel: 'frying_pan',
+    steps: [
+      { type: 'item', id: 'frying_pan' },
+      { type: 'item', id: 'beef_patty' },
+      { type: 'item', id: 'cheese' },
+      { type: 'cook', verb: 'Grill Burger!', short: 'GRILL' },
+      { type: 'item', id: 'dinner_plate' },
+      { type: 'item', id: 'burger_bun' },
+      { type: 'item', id: 'lettuce_tomato' },
+    ],
+  },
+  {
+    id: 'volcano_steak', vipKey: 'boss_blazebeard', vipName: 'Chef Blazebeard', isBoss: true,
+    bossRole: 'Fiery Master Chef Judge',
+    dishName: 'Volcano Pepper Steak', dishIcon: 'dish_volcano_steak',
+    orderLine: 'BOSS ORDER! Impress me with Volcano Pepper Steak!',
+    praiseLine: 'BRAVO! My beard is tingling! 10 out of 10!',
+    cookVerb: 'Blaze & Sear!', cookShort: 'SEAR', vessel: 'frying_pan',
+    steps: [
+      { type: 'item', id: 'frying_pan' },
+      { type: 'item', id: 'butter' },
+      { type: 'item', id: 'prime_steak' },
+      { type: 'item', id: 'hot_chili' },
+      { type: 'item', id: 'herbs_spices' },
+      { type: 'cook', verb: 'Blaze & Sear!', short: 'SEAR' },
+      { type: 'item', id: 'dinner_plate' },
+    ],
+  },
+  {
+    id: 'berry_pancakes', vipKey: 'pop_star_nova', vipName: 'Pop Star Nova',
+    dishName: 'Golden Berry Pancakes', dishIcon: 'dish_berry_pancakes',
+    orderLine: 'Berry Pancakes before my big show!',
+    praiseLine: 'Encore! These pancakes totally rock!',
+    cookVerb: 'Flip & Cook!', cookShort: 'FLIP', vessel: 'mixing_bowl',
+    steps: [
+      { type: 'item', id: 'mixing_bowl' },
+      { type: 'item', id: 'flour', group: 'batter' },
+      { type: 'item', id: 'milk',  group: 'batter' },
+      { type: 'item', id: 'eggs',  group: 'batter' },
+      { type: 'item', id: 'frying_pan' },
+      { type: 'cook', verb: 'Flip & Cook!', short: 'FLIP' },
+      { type: 'item', id: 'dessert_plate' },
+      { type: 'item', id: 'strawberries' },
+    ],
+  },
+  {
+    id: 'fish_chowder', vipKey: 'prof_pumpernickel', vipName: 'Prof. Pumpernickel',
+    dishName: 'Creamy Fish Chowder', dishIcon: 'dish_fish_chowder',
+    orderLine: 'One Creamy Fish Chowder, please!',
+    praiseLine: 'Fascinating! Simply delicious chemistry!',
+    cookVerb: 'Simmer Chowder!', cookShort: 'SIMMER', vessel: 'soup_pot',
+    steps: [
+      { type: 'item', id: 'soup_pot' },
+      { type: 'item', id: 'butter' },
+      { type: 'item', id: 'fresh_fish' },
+      { type: 'item', id: 'milk' },
+      { type: 'item', id: 'herbs_spices' },
+      { type: 'cook', verb: 'Simmer Chowder!', short: 'SIMMER' },
+      { type: 'item', id: 'soup_bowl' },
+    ],
+  },
+  {
+    id: 'pirate_feast', vipKey: 'boss_krakenbeard', vipName: 'Capt. Krakenbeard', isBoss: true,
+    bossRole: 'Seven-Seas Pirate Boss',
+    dishName: 'Captain\'s Sea Feast', dishIcon: 'dish_pirate_feast',
+    orderLine: 'Ahoy! Bring me a mighty Captain\'s Sea Feast!',
+    praiseLine: 'Shiver me timbers! Worth a chest of golden doubloons!',
+    cookVerb: 'Captain\'s Simmer!', cookShort: 'BOIL', vessel: 'soup_pot',
+    steps: [
+      { type: 'item', id: 'soup_pot' },
+      { type: 'item', id: 'butter' },
+      { type: 'item', id: 'fresh_fish' },
+      { type: 'item', id: 'pasta' },
+      { type: 'item', id: 'tomato_sauce' },
+      { type: 'item', id: 'herbs_spices' },
+      { type: 'cook', verb: 'Captain\'s Simmer!', short: 'BOIL' },
+      { type: 'item', id: 'soup_bowl' },
+      { type: 'item', id: 'cheese' },
+    ],
+  },
+  {
+    id: 'chocolate_tart', vipKey: 'queen_clementine', vipName: 'Queen Clementine',
+    dishName: 'Crown Chocolate Tart', dishIcon: 'dish_chocolate_tart',
+    orderLine: 'Bring my royal Chocolate Tart!',
+    praiseLine: 'Royal perfection! You are Hungries\' Master Chef!',
+    cookVerb: 'Bake in Oven!', cookShort: 'BAKE', vessel: 'mixing_bowl',
+    steps: [
+      { type: 'item', id: 'mixing_bowl' },
+      { type: 'item', id: 'flour',     group: 'dough' },
+      { type: 'item', id: 'butter',    group: 'dough' },
+      { type: 'item', id: 'chocolate', group: 'dough' },
+      { type: 'cook', verb: 'Bake in Oven!', short: 'BAKE' },
+      { type: 'item', id: 'dessert_plate' },
+      { type: 'item', id: 'whipped_cream' },
+      { type: 'item', id: 'strawberries' },
+    ],
+  },
+  {
+    id: 'meteor_burger', vipKey: 'boss_luna', vipName: 'Commander Luna', isBoss: true,
+    bossRole: 'Galactic Space Boss',
+    dishName: 'Galactic Meteor Burger', dishIcon: 'dish_meteor_burger',
+    orderLine: 'Chef Ellie! Requesting one Galactic Meteor Burger!',
+    praiseLine: 'Mission accomplished! Out of this world!',
+    cookVerb: 'Meteor Grill!', cookShort: 'GRILL', vessel: 'frying_pan',
+    steps: [
+      { type: 'item', id: 'frying_pan' },
+      { type: 'item', id: 'beef_patty' },
+      { type: 'item', id: 'cheese' },
+      { type: 'item', id: 'hot_chili' },
+      { type: 'cook', verb: 'Meteor Grill!', short: 'GRILL' },
+      { type: 'item', id: 'dinner_plate' },
+      { type: 'item', id: 'burger_bun' },
+      { type: 'item', id: 'lettuce_tomato' },
+      { type: 'item', id: 'eggs' },
+    ],
+  },
+  {
+    id: 'dragon_banquet', vipKey: 'boss_ignis', vipName: 'Dragon King Ignis', isBoss: true,
+    bossRole: 'Final Boss • Royal Dragon King',
+    dishName: 'Dragon King\'s Banquet', dishIcon: 'dish_dragon_banquet',
+    orderLine: 'FINAL BOSS! Bake my Dragon King\'s Royal Banquet!',
+    praiseLine: 'ROOOAR! Delicious! I crown you Legend of Hungries!',
+    cookVerb: 'Dragon-Fire Bake!', cookShort: 'BAKE', vessel: 'mixing_bowl',
+    steps: [
+      { type: 'item', id: 'mixing_bowl' },
+      { type: 'item', id: 'flour',     group: 'royal' },
+      { type: 'item', id: 'butter',    group: 'royal' },
+      { type: 'item', id: 'chocolate', group: 'royal' },
+      { type: 'item', id: 'eggs',      group: 'royal' },
+      { type: 'cook', verb: 'Dragon-Fire Bake!', short: 'BAKE' },
+      { type: 'item', id: 'dessert_plate' },
+      { type: 'item', id: 'whipped_cream' },
+      { type: 'item', id: 'strawberries' },
+      { type: 'item', id: 'honey_jar' },
+    ],
+  },
+];
+
+// ===========================================================================
+// LOGICAL SIMULATION GRID (matches v1 coordinates mapped into 3D world)
+// ===========================================================================
+const LW = 384, LH = 224;
+const to3DX = lx => (lx - 192) / 16;
+const to3DZ = ly => (ly - 112) / 16;
+const toLogX = wx => wx * 16 + 192;
+const toLogY = wz => wz * 16 + 112;
+
+const SOLID_RECTS = [
+  { x0: 0, y0: 0, x1: 16, y1: 224 },
+  { x0: 372, y0: 0, x1: 384, y1: 224 },
+  { x0: 0, y0: 206, x1: 384, y1: 224 },
+  { x0: 0, y0: 0, x1: 196, y1: 36 },
+  { x0: 196, y0: 0, x1: 384, y1: 50 },
+  { x0: 188, y0: 0, x1: 199, y1: 138 },
+  { x0: 188, y0: 202, x1: 199, y1: 224 },
+  { x0: 22, y0: 22, x1: 98, y1: 68 },
+  { x0: 118, y0: 20, x1: 182, y1: 68 },
+  { x0: 108, y0: 94, x1: 164, y1: 140 },
+  { x0: 22, y0: 158, x1: 110, y1: 204 },
+  { x0: 268, y0: 62, x1: 308, y1: 156 },
+  { x0: 226, y0: 110, x1: 250, y1: 134 },
+  { x0: 350, y0: 46, x1: 370, y1: 72 },
+  { x0: 350, y0: 180, x1: 370, y1: 208 },
+];
+
+const STATIONS = [
+  { id: 'stove',     label: 'Stove',     rect: { x0: 20, y0: 20, x1: 100, y1: 70 },  ix: 60,  iy: 84,  ly3: 2.0 },
+  { id: 'pantry',    label: 'Pantry',    rect: { x0: 116, y0: 18, x1: 184, y1: 70 }, ix: 150, iy: 84,  ly3: 2.6 },
+  { id: 'cupboards', label: 'Cupboards', rect: { x0: 106, y0: 92, x1: 166, y1: 142 },ix: 136, iy: 156, ly3: 1.9 },
+  { id: 'fridges',   label: 'Fridges',   rect: { x0: 20, y0: 156, x1: 112, y1: 206 },ix: 66,  iy: 146, ly3: 1.55 },
+  { id: 'counter',   label: 'Counter',   rect: { x0: 266, y0: 60, x1: 310, y1: 158 },ix: 326, iy: 124, ly3: 2.55 },
+];
+
+const PLAYER_RX = 7, PLAYER_RY = 4;
+function isBlocked(x, y) {
+  for (const r of SOLID_RECTS) {
+    if (x + PLAYER_RX > r.x0 && x - PLAYER_RX < r.x1 && y + PLAYER_RY > r.y0 && y - PLAYER_RY < r.y1) return true;
+  }
+  return false;
+}
+
+// 4px BFS Navigation Grid (96 x 56)
+const NAV_SZ = 4, NAV_W = LW / NAV_SZ, NAV_H = LH / NAV_SZ;
+const navBlocked = new Uint8Array(NAV_W * NAV_H);
+for (let gy = 0; gy < NAV_H; gy++) {
+  for (let gx = 0; gx < NAV_W; gx++) {
+    navBlocked[gy * NAV_W + gx] = isBlocked(gx * NAV_SZ + 2, gy * NAV_SZ + 2) ? 1 : 0;
+  }
+}
+function findNearestOpen(gx, gy) {
+  gx = Math.max(0, Math.min(NAV_W - 1, gx));
+  gy = Math.max(0, Math.min(NAV_H - 1, gy));
+  if (!navBlocked[gy * NAV_W + gx]) return [gx, gy];
+  for (let r = 1; r <= 12; r++) {
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        const nx = gx + dx, ny = gy + dy;
+        if (nx >= 0 && ny >= 0 && nx < NAV_W && ny < NAV_H && !navBlocked[ny * NAV_W + nx]) return [nx, ny];
+      }
+    }
+  }
+  return [gx, gy];
+}
+function bfsPath(sx, sy, tx, ty) {
+  const [sgx, sgy] = findNearestOpen(Math.floor(sx / NAV_SZ), Math.floor(sy / NAV_SZ));
+  const [tgx, tgy] = findNearestOpen(Math.floor(tx / NAV_SZ), Math.floor(ty / NAV_SZ));
+  const start = sgy * NAV_W + sgx, goal = tgy * NAV_W + tgx;
+  if (start === goal) return [{ x: tx, y: ty }];
+  const prev = new Int32Array(NAV_W * NAV_H).fill(-1);
+  const queue = new Int32Array(NAV_W * NAV_H);
+  let head = 0, tail = 0;
+  queue[tail++] = start; prev[start] = start;
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+  while (head < tail) {
+    const cur = queue[head++];
+    if (cur === goal) break;
+    const cx = cur % NAV_W, cy = (cur - cx) / NAV_W;
+    for (const [dx, dy] of dirs) {
+      const nx = cx + dx, ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= NAV_W || ny >= NAV_H) continue;
+      const ni = ny * NAV_W + nx;
+      if (navBlocked[ni] || prev[ni] !== -1) continue;
+      prev[ni] = cur; queue[tail++] = ni;
+    }
+  }
+  if (prev[goal] === -1) return [];
+  const raw = [];
+  let cur = goal;
+  while (cur !== start) {
+    const cx = cur % NAV_W, cy = (cur - cx) / NAV_W;
+    raw.push({ x: cx * NAV_SZ + 2, y: cy * NAV_SZ + 2 });
+    cur = prev[cur];
+  }
+  raw.reverse();
+  return raw.filter((_, i) => i % 2 === 0 || i === raw.length - 1);
+}
+
+// ===========================================================================
+// WEB AUDIO SYNTH (zero external assets)
+// ===========================================================================
+let audioCtx = null;
+function unlockAudio() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    // iOS Safari unlock: play 1-frame silent buffer on first user gesture
+    if (!unlockAudio._done) {
+      const b = audioCtx.createBuffer(1, 1, audioCtx.sampleRate);
+      const s = audioCtx.createBufferSource();
+      s.buffer = b; s.connect(audioCtx.destination); s.start(0);
+      unlockAudio._done = true;
+    }
+  } catch {}
+}
+window.addEventListener('touchstart', unlockAudio, { once: true, passive: true });
+function playTone(freq, dur = 0.09, type = 'triangle', endFreq = freq, vol = 0.12, delay = 0) {
+  if (saveData.muted || !audioCtx || audioCtx.state !== 'running') return;
+  const t = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  if (endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t + dur);
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.linearRampToValueAtTime(vol, t + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start(t); osc.stop(t + dur + 0.01);
+}
+function playSizzle() {
+  if (saveData.muted || !audioCtx || audioCtx.state !== 'running') return;
+  const dur = 0.48;
+  const buf = audioCtx.createBuffer(1, Math.ceil(audioCtx.sampleRate * dur), audioCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const src = audioCtx.createBufferSource(); src.buffer = buf;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'bandpass'; filter.frequency.value = 3400; filter.Q.value = 1.4;
+  const gain = audioCtx.createGain(), t = audioCtx.currentTime;
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.linearRampToValueAtTime(0.11, t + 0.05);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(filter).connect(gain).connect(audioCtx.destination);
+  src.start(t);
+}
+const sfx = {
+  step: () => playTone(160 + Math.random() * 25, 0.035, 'triangle', 95, 0.03),
+  open: () => playTone(380, 0.07, 'sine', 520, 0.08),
+  pick: () => { playTone(523, 0.08, 'triangle', 659, 0.11); playTone(784, 0.09, 'triangle', 784, 0.09, 0.05); },
+  putBack: () => playTone(440, 0.08, 'sine', 300, 0.08),
+  place: () => playTone(480, 0.07, 'triangle', 620, 0.11),
+  oops: () => { playTone(260, 0.11, 'sine', 210, 0.11); playTone(215, 0.14, 'sine', 180, 0.09, 0.09); },
+  cook: () => { playSizzle(); playTone(587, 0.12, 'triangle', 880, 0.09, 0.25); },
+  bell: () => { playTone(1046, 0.42, 'sine', 1046, 0.14); playTone(2093, 0.28, 'sine', 2093, 0.05); },
+  win: () => { sfx.bell(); [523,659,784,1046].forEach((f,i) => playTone(f,0.22,'triangle',f,0.12,0.12+i*0.09)); },
+  bossFanfare: () => { [392,523,659,784].forEach((f,i) => playTone(f,0.18,'square',f,0.06,i*0.08)); playTone(1046,0.3,'triangle',1046,0.11,0.34); },
+};
+
+// ===========================================================================
+// PERSISTENCE (separate v3 save key so v1/v2/v3 never collide)
+// ===========================================================================
+const SAVE_KEY = 'ellies-game:hungries:v3';
+const SKIP_SAVE = location.hash.includes('seed=') || location.search.includes('nosave=1');
+const defaultSave = () => ({ orderIdx: 0, stars: {}, encore: 0, muted: false });
+function loadSave() {
+  if (SKIP_SAVE) return defaultSave();
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    if (!raw || typeof raw !== 'object') return defaultSave();
+    return {
+      orderIdx: Math.max(0, Math.min(RECIPES.length - 1, Number(raw.orderIdx) || 0)),
+      stars: (raw.stars && typeof raw.stars === 'object') ? raw.stars : {},
+      encore: Number(raw.encore) || 0,
+      muted: !!raw.muted,
+    };
+  } catch { return defaultSave(); }
+}
+function persistSave() {
+  if (SKIP_SAVE) return;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch {}
+}
+let saveData = loadSave();
+
+// ===========================================================================
+// GAME STATE
+// ===========================================================================
+let mode = 'title';
+let recipeIdx = saveData.orderIdx;
+let activeStation = null;
+let drawerCursor = 0;
+let tray = [];
+let completedSteps = [];
+let mistakes = 0;
+let dishReady = false;
+let dishServed = false;
+let greetedVip = false;
+let activeReplay = false;
+let bellTimer = 0;
+let cookAnimTimer = 0;
+let toastTimer = 0;
+let stepSoundTimer = 0;
+let animTime = 0;
+let hoverStation = null;
+let highCam = false;
+const IS_TOUCH = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+let showTouchPad = IS_TOUCH;
+const touchHeld = new Set();
+const ellie = { x: 328, y: 124, facing: -1, path: [], targetStation: null, walkAnim: 0 };
+const held = new Set();
+
+// ===========================================================================
+// THREE.JS 0.180 — 3D PIXEL-ART DIORAMA ENGINE
+// ===========================================================================
+const $ = id => document.getElementById(id);
+const canvas = $('game');
+const PIXEL_W = 576, PIXEL_H = 324;
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+} catch (err) {
+  document.body.innerHTML = `<div style="display:grid;place-items:center;height:100%;text-align:center;padding:24px;"><div><h2>WebGL Required for 3D Edition</h2><p>${err.message}</p><a href="./hungries-v1.html" style="color:#88d47c;font-weight:bold;">Open Hungries v1 (Classic 2D)</a></div></div>`;
+  throw err;
+}
+renderer.setPixelRatio(1);
+renderer.setSize(PIXEL_W, PIXEL_H, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.BasicShadowMap; // Hard crisp pixel-art shadows!
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#231926');
+scene.fog = new THREE.Fog('#231926', 32, 62);
+
+const camera = new THREE.PerspectiveCamera(28, PIXEL_W / PIXEL_H, 0.5, 120);
+camera.position.set(0, 18.2, 18.5);
+camera.lookAt(0, 0.45, 0.25);
+
+// 4-step toon shading gradient texture (CanvasTexture avoids RedFormat issues)
+const gradCanvas = document.createElement('canvas');
+gradCanvas.width = 4; gradCanvas.height = 1;
+const gctx = gradCanvas.getContext('2d');
+['#6d6782', '#a8a2b8', '#e0d9e0', '#ffffff'].forEach((c, i) => {
+  gctx.fillStyle = c; gctx.fillRect(i, 0, 1, 1);
+});
+const gradTex = new THREE.CanvasTexture(gradCanvas);
+gradTex.magFilter = THREE.NearestFilter;
+gradTex.minFilter = THREE.NearestFilter;
+gradTex.generateMipmaps = false;
+
+function toonMat(colorOrMap, opts = {}) {
+  const params = { gradientMap: gradTex, ...opts };
+  if (colorOrMap && typeof colorOrMap === 'object' && colorOrMap.isTexture) params.map = colorOrMap;
+  else params.color = colorOrMap;
+  return new THREE.MeshToonMaterial(params);
+}
+
+// Lights
+const hemi = new THREE.HemisphereLight('#fff8ea', '#4a302d', 1.15);
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight('#fff5dc', 1.5);
+sun.position.set(9, 18, 11);
+sun.castShadow = true;
+sun.shadow.mapSize.set(512, 512);
+sun.shadow.bias = -0.0012;
+Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 12, bottom: -12, near: 2, far: 45 });
+scene.add(sun);
+
+const sconceLight = new THREE.PointLight('#f0be46', 8, 11, 1.5);
+sconceLight.position.set(to3DX(286), 2.3, to3DZ(36));
+scene.add(sconceLight);
+
+const stoveLight = new THREE.PointLight('#f0be46', 0, 8, 1.5);
+stoveLight.position.set(to3DX(35), 2.1, to3DZ(42));
+scene.add(stoveLight);
+
+// Procedural 32-color crisp pixel CanvasTextures
+function makePixelTex(w, h, drawFn, rx = 1, ry = 1) {
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d');
+  cx.imageSmoothingEnabled = false;
+  drawFn(cx, w, h);
+  const t = new THREE.CanvasTexture(cv);
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.NearestFilter;
+  t.generateMipmaps = false;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = THREE.RepeatWrapping;
+  t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rx, ry);
+  return t;
+}
+
+const texKitchenTile = makePixelTex(16, 16, (c) => {
+  c.fillStyle = '#f7f3e8'; c.fillRect(0, 0, 8, 8); c.fillRect(8, 8, 8, 8);
+  c.fillStyle = '#dfd7c8'; c.fillRect(8, 0, 8, 8); c.fillRect(0, 8, 8, 8);
+  c.fillStyle = '#b8b0a8';
+  c.fillRect(0, 0, 16, 1); c.fillRect(0, 8, 16, 1);
+  c.fillRect(0, 0, 1, 16); c.fillRect(8, 0, 1, 16);
+}, 5.5, 6);
+
+const texWoodFloor = makePixelTex(32, 16, (c) => {
+  c.fillStyle = '#995d3e'; c.fillRect(0, 0, 32, 16);
+  c.fillStyle = '#c98b5b'; c.fillRect(0, 1, 32, 1); c.fillRect(0, 9, 32, 1);
+  c.fillStyle = '#693b2c';
+  c.fillRect(0, 0, 32, 1); c.fillRect(0, 8, 32, 1);
+  c.fillRect(10, 0, 1, 8); c.fillRect(24, 8, 1, 8);
+}, 4.5, 7);
+
+const texRedBrick = makePixelTex(16, 16, (c) => {
+  c.fillStyle = '#a83739'; c.fillRect(0, 0, 16, 16);
+  c.fillStyle = '#cf4e41';
+  c.fillRect(1, 1, 6, 3); c.fillRect(9, 1, 6, 3);
+  c.fillRect(0, 5, 3, 3); c.fillRect(5, 5, 6, 3); c.fillRect(13, 5, 3, 3);
+  c.fillRect(1, 9, 6, 3); c.fillRect(9, 9, 6, 3);
+  c.fillRect(0, 13, 3, 3); c.fillRect(5, 13, 6, 3); c.fillRect(13, 13, 3, 3);
+  c.fillStyle = '#ed8068'; c.fillRect(1, 1, 4, 1); c.fillRect(9, 9, 4, 1);
+  c.fillStyle = '#6c2430';
+  c.fillRect(0, 4, 16, 1); c.fillRect(0, 8, 16, 1); c.fillRect(0, 12, 16, 1); c.fillRect(0, 15, 16, 1);
+}, 4, 1.5);
+
+const texBacksplash = makePixelTex(16, 16, (c) => {
+  c.fillStyle = '#c9e0ea'; c.fillRect(0, 0, 16, 16);
+  c.fillStyle = '#91b0c4';
+  c.fillRect(0, 0, 16, 1); c.fillRect(0, 8, 16, 1);
+  c.fillRect(0, 0, 1, 16); c.fillRect(8, 0, 1, 16);
+  c.fillStyle = '#f7f3e8'; c.fillRect(1, 1, 2, 1); c.fillRect(9, 9, 2, 1);
+}, 6, 1.5);
+
+const texCabinetWood = makePixelTex(16, 16, (c) => {
+  c.fillStyle = '#995d3e'; c.fillRect(0, 0, 16, 16);
+  c.fillStyle = '#693b2c'; c.fillRect(0, 0, 16, 1); c.fillRect(0, 15, 16, 1); c.fillRect(0, 0, 1, 16); c.fillRect(15, 0, 1, 16);
+  c.fillStyle = '#c98b5b'; c.fillRect(2, 2, 12, 1); c.fillRect(2, 2, 1, 12);
+}, 1, 1);
+
+const texRoyalRug = makePixelTex(32, 32, (c) => {
+  c.fillStyle = '#7c3f8a'; c.fillRect(0, 0, 32, 32);
+  c.fillStyle = '#4a254d'; c.fillRect(0, 0, 32, 2); c.fillRect(0, 30, 32, 2); c.fillRect(0, 0, 2, 32); c.fillRect(30, 0, 2, 32);
+  c.fillStyle = '#f0be46'; c.fillRect(3, 3, 26, 1); c.fillRect(3, 28, 26, 1); c.fillRect(3, 3, 1, 26); c.fillRect(28, 3, 1, 26);
+  c.fillRect(5, 5, 2, 2); c.fillRect(25, 5, 2, 2); c.fillRect(5, 25, 2, 2); c.fillRect(25, 25, 2, 2);
+}, 1, 1);
+
+const texCreamPlaster = makePixelTex(16, 16, (c) => {
+  c.fillStyle = '#dfd7c8'; c.fillRect(0, 0, 16, 16);
+  c.fillStyle = '#f7f3e8'; c.fillRect(0, 0, 16, 10);
+  c.fillStyle = '#b8b0a8'; c.fillRect(0, 10, 16, 1);
+}, 5, 1);
+
+function makeBox(w, h, d, mat, lx, ly, yBase = 0, cast = true, receive = true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(to3DX(lx), yBase + h / 2, to3DZ(ly));
+  m.castShadow = cast;
+  m.receiveShadow = receive;
+  return m;
+}
+function tagStation(group, id) {
+  // Generous invisible touch hit-box for comfortable iPad finger tapping!
+  const st = STATIONS.find(s => s.id === id);
+  if (st) {
+    const hw = (st.rect.x1 - st.rect.x0) / 16 + 0.7;
+    const hd = (st.rect.y1 - st.rect.y0) / 16 + 0.7;
+    const hit = new THREE.Mesh(
+      new THREE.BoxGeometry(hw, 2.2, hd),
+      new THREE.MeshBasicMaterial({ visible: false }),
+    );
+    hit.position.set(to3DX((st.rect.x0 + st.rect.x1) / 2), 1.1, to3DZ((st.rect.y0 + st.rect.y1) / 2));
+    group.add(hit);
+  }
+  group.traverse(obj => { if (obj.isMesh) obj.userData.stationId = id; });
+  interactiveMeshes.push(group);
+  scene.add(group);
+}
+
+const interactiveMeshes = [];
+const stationAnchors = {};
+const highlightPads = {};
+
+// --- Diorama Base & Floors ---
+const baseSlab = new THREE.Mesh(new THREE.BoxGeometry(24.2, 0.7, 13.8), toonMat('#3d221f'));
+baseSlab.position.set(0, -0.35, 0);
+baseSlab.receiveShadow = true;
+scene.add(baseSlab);
+
+const kitchenFloor = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 12.2), toonMat(texKitchenTile));
+kitchenFloor.rotation.x = -Math.PI / 2;
+kitchenFloor.position.set(to3DX(104), 0.01, to3DZ(112));
+kitchenFloor.receiveShadow = true;
+scene.add(kitchenFloor);
+
+const diningFloor = new THREE.Mesh(new THREE.PlaneGeometry(11.2, 12.2), toonMat(texWoodFloor));
+diningFloor.rotation.x = -Math.PI / 2;
+diningFloor.position.set(to3DX(284), 0.01, to3DZ(112));
+diningFloor.receiveShadow = true;
+scene.add(diningFloor);
+
+// Raised Royal Berry VIP Rug
+const rug = new THREE.Mesh(new THREE.BoxGeometry(10.0, 0.05, 4.0), toonMat(texRoyalRug));
+rug.position.set(to3DX(286), 0.025, to3DZ(117));
+rug.receiveShadow = true;
+scene.add(rug);
+
+// --- 3D Dollhouse Cutaway Walls & Overhead Archway ---
+const backWallK = makeBox(11.9, 2.35, 0.8, toonMat(texBacksplash), 103, 20, 0, true, true);
+scene.add(backWallK);
+const backCapK = makeBox(12.0, 0.16, 0.96, toonMat('#cf4e41'), 103, 20, 2.35, true, true);
+scene.add(backCapK);
+
+const backWallD = makeBox(11.2, 2.35, 0.8, toonMat(texCreamPlaster), 286, 20, 0, true, true);
+scene.add(backWallD);
+const backWainscot = makeBox(11.2, 0.72, 0.9, toonMat('#693b2c'), 286, 21, 0, false, true);
+scene.add(backWainscot);
+const backCapD = makeBox(11.3, 0.16, 0.96, toonMat('#3d221f'), 286, 20, 2.35, true, true);
+scene.add(backCapD);
+
+// 3D Framed Food Paintings on Dining Back Wall
+for (const [fx, col] of [[236, '#cf4e41'], [330, '#36ab6e']]) {
+  scene.add(makeBox(1.5, 1.1, 0.12, toonMat('#3d221f'), fx, 27, 1.0, true, true));
+  scene.add(makeBox(1.25, 0.85, 0.14, toonMat('#f7f3e8'), fx, 27.2, 1.12, false, true));
+  scene.add(makeBox(0.45, 0.45, 0.18, toonMat(col), fx, 27.4, 1.32, false, false));
+}
+// Glowing 3D Wall Sconce
+scene.add(makeBox(0.55, 0.2, 0.35, toonMat('#3d221f'), 286, 27.5, 1.25));
+const sconceGlow = new THREE.Mesh(
+  new THREE.BoxGeometry(0.45, 0.52, 0.3),
+  new THREE.MeshBasicMaterial({ color: '#fae588' }),
+);
+sconceGlow.position.set(to3DX(286), 1.65, to3DZ(27.5));
+scene.add(sconceGlow);
+
+// Dividing Red-Brick Kitchen Wall + Overhead 3D Archway!
+const divMat = toonMat(texRedBrick);
+scene.add(makeBox(0.75, 1.5, 7.6, divMat, 193.5, 79, 0));
+scene.add(makeBox(0.88, 0.15, 7.7, toonMat('#6c2430'), 193.5, 79, 1.5));
+// Archway Pillars & Lintel Bridge (Ellie walks right under!)
+scene.add(makeBox(0.92, 2.35, 0.55, toonMat('#cf4e41'), 193.5, 136, 0));
+scene.add(makeBox(0.92, 2.35, 0.55, toonMat('#cf4e41'), 193.5, 204, 0));
+scene.add(makeBox(0.98, 0.42, 4.65, toonMat('#995d3e'), 193.5, 170, 1.98));
+scene.add(makeBox(1.04, 0.14, 4.75, toonMat('#ed8068'), 193.5, 170, 2.38));
+
+// Low Cutaway Outer Curbs (clean solid terracotta/oak — zero texture stretching!)
+const curbRed = toonMat('#a83739');
+const curbRedTop = toonMat('#cf4e41');
+scene.add(makeBox(0.55, 0.34, 12.6, curbRed, 12, 112, 0));
+scene.add(makeBox(0.62, 0.08, 12.6, curbRedTop, 12, 112, 0.34));
+scene.add(makeBox(11.6, 0.3, 0.55, curbRed, 102, 210, 0));
+scene.add(makeBox(11.6, 0.08, 0.62, curbRedTop, 102, 210, 0.3));
+scene.add(makeBox(0.55, 0.34, 12.6, toonMat('#693b2c'), 374, 112, 0));
+scene.add(makeBox(11.3, 0.3, 0.55, toonMat('#693b2c'), 285, 210, 0));
+
+// Two 3D Potted Plants
+for (const [px, py] of [[360, 58], [360, 194]]) {
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.34, 0.65, 8), toonMat('#cf4e41'));
+  pot.position.set(to3DX(px), 0.325, to3DZ(py)); pot.castShadow = true; pot.receiveShadow = true;
+  scene.add(pot);
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.14, 8), toonMat('#ed8068'));
+  rim.position.set(to3DX(px), 0.65, to3DZ(py)); rim.castShadow = true;
+  scene.add(rim);
+  const leaf1 = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.6, 0.78), toonMat('#217a59'));
+  leaf1.position.set(to3DX(px), 1.0, to3DZ(py)); leaf1.castShadow = true;
+  scene.add(leaf1);
+  const leaf2 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.45, 0.5), toonMat('#36ab6e'));
+  leaf2.position.set(to3DX(px) - 0.12, 1.38, to3DZ(py) - 0.08); leaf2.castShadow = true;
+  scene.add(leaf2);
+}
+
+// --- 5 INTERACTIVE 3D STATIONS ---
+// 1. STOVE & PREP BENCH
+const stoveG = new THREE.Group();
+stoveG.add(makeBox(2.75, 1.12, 2.35, toonMat('#91b0c4'), 44, 46, 0));      // steel stove body
+stoveG.add(makeBox(2.75, 0.5, 0.42, toonMat('#627c99'), 44, 30, 1.12));    // knob backguard
+for (const kx of [29, 37, 51, 59]) {
+  const knob = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.14), toonMat('#1a1c2c'));
+  knob.position.set(to3DX(kx), 1.36, to3DZ(33.5)); stoveG.add(knob);
+}
+const ovenWinMat = new THREE.MeshBasicMaterial({ color: '#3c4b66' });
+const ovenWin = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.48, 0.08), ovenWinMat);
+ovenWin.position.set(to3DX(44), 0.52, to3DZ(64.5));
+stoveG.add(ovenWin);
+stoveG.add(makeBox(1.8, 0.08, 0.14, toonMat('#f7f3e8'), 44, 65.5, 0.82)); // oven handle
+for (const bx of [35, 53]) {
+  const bRing = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.48, 0.1, 10), toonMat('#1a1c2c'));
+  bRing.position.set(to3DX(bx), 1.17, to3DZ(46)); bRing.castShadow = true; stoveG.add(bRing);
+}
+// Burner glow disc (visible when cooking)
+const flameMat = new THREE.MeshBasicMaterial({ color: '#cf4e41' });
+const flameDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.08, 8), flameMat);
+flameDisc.position.set(to3DX(35), 1.19, to3DZ(46)); flameDisc.visible = false; stoveG.add(flameDisc);
+
+// Dynamic 3D Cookware Vessels on Stove!
+const vessel3D = { frying_pan: new THREE.Group(), soup_pot: new THREE.Group(), mixing_bowl: new THREE.Group() };
+{
+  const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.4, 0.18, 10), toonMat('#2b2a42'));
+  pan.castShadow = true; vessel3D.frying_pan.add(pan);
+  const handle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.72), toonMat('#693b2c'));
+  handle.position.set(0.12, 0.04, 0.62); handle.rotation.y = 0.25; handle.castShadow = true;
+  vessel3D.frying_pan.add(handle);
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.43, 0.56, 10), toonMat('#91b0c4'));
+  pot.position.y = 0.2; pot.castShadow = true; vessel3D.soup_pot.add(pot);
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.1, 10), toonMat('#c9e0ea'));
+  lid.position.y = 0.52; lid.castShadow = true; vessel3D.soup_pot.add(lid);
+  const lidKnob = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.18), toonMat('#f0be46'));
+  lidKnob.position.y = 0.62; vessel3D.soup_pot.add(lidKnob);
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.3, 0.42, 10), toonMat('#c9e0ea'));
+  bowl.position.y = 0.14; bowl.castShadow = true; vessel3D.mixing_bowl.add(bowl);
+  for (const g of Object.values(vessel3D)) {
+    g.position.set(to3DX(35), 1.28, to3DZ(46));
+    g.visible = false;
+    stoveG.add(g);
+  }
+}
+// Connected Oak Prep Bench
+stoveG.add(makeBox(2.0, 1.06, 2.35, toonMat(texCabinetWood), 82, 46, 0));
+stoveG.add(makeBox(2.12, 0.12, 2.45, toonMat('#c98b5b'), 82, 46, 1.04));
+stoveG.add(makeBox(1.25, 0.09, 0.9, toonMat('#f7f3e8'), 82, 46, 1.16)); // cutting board
+stoveG.add(makeBox(0.65, 0.06, 0.12, toonMat('#c9e0ea'), 80, 46, 1.25)); // knife blade
+stoveG.add(makeBox(0.3, 0.08, 0.14, toonMat('#3d221f'), 87, 46, 1.25));  // knife handle
+tagStation(stoveG, 'stove');
+
+// 2. PANTRY (Open-front tall 3D walnut bookcase with clearly visible voxel goods!)
+const pantryG = new THREE.Group();
+pantryG.add(makeBox(4.0, 2.3, 0.25, toonMat('#693b2c'), 150, 27, 0));     // warm back panel
+pantryG.add(makeBox(0.24, 2.3, 2.1, toonMat('#3d221f'), 120, 42, 0));     // left side
+pantryG.add(makeBox(0.24, 2.3, 2.1, toonMat('#3d221f'), 180, 42, 0));     // right side
+pantryG.add(makeBox(4.15, 0.2, 2.25, toonMat('#995d3e'), 150, 42, 2.26)); // roof crown
+for (const sy of [0.15, 0.85, 1.55]) {
+  pantryG.add(makeBox(3.6, 0.12, 1.9, toonMat('#c98b5b'), 150, 42, sy));
+}
+const pantryGoods = [
+  [128, 1.67, '#f7f3e8', 0.44, 0.48], [139, 1.67, '#f0be46', 0.4, 0.52],
+  [151, 1.67, '#cf4e41', 0.36, 0.44], [162, 1.67, '#a83739', 0.36, 0.42], [172, 1.67, '#d1892e', 0.38, 0.4],
+  [129, 0.97, '#d1892e', 0.65, 0.34], [145, 0.97, '#f0be46', 0.38, 0.46],
+  [156, 0.97, '#36ab6e', 0.36, 0.42], [167, 0.97, '#693b2c', 0.38, 0.4], [174, 0.97, '#cf4e41', 0.3, 0.44],
+  [130, 0.27, '#693b2c', 0.54, 0.36], [146, 0.27, '#f0be46', 0.56, 0.32],
+  [161, 0.27, '#dfd7c8', 0.5, 0.42],  [172, 0.27, '#4cb8d4', 0.38, 0.38],
+];
+for (const [gx, gy, col, w, h] of pantryGoods) {
+  pantryG.add(makeBox(w, h, 0.58, toonMat(col), gx, 51, gy));
+}
+tagStation(pantryG, 'pantry');
+
+// 3. CUPBOARDS (3D oak cabinet + OPEN-FRONT upper hutch showing stacked plates & pot!)
+const cupG = new THREE.Group();
+cupG.add(makeBox(3.5, 0.9, 2.55, toonMat(texCabinetWood), 136, 117, 0));    // lower cabinet
+cupG.add(makeBox(3.65, 0.14, 2.75, toonMat('#c98b5b'), 136, 117, 0.88));    // counter lip
+// Open-front upper hutch walls (no blocking solid box!)
+cupG.add(makeBox(3.45, 0.86, 0.2, toonMat('#c9e0ea'), 136, 99, 1.02));      // bright ceramic back panel
+cupG.add(makeBox(0.22, 0.86, 1.85, toonMat('#693b2c'), 110, 112, 1.02));    // left side
+cupG.add(makeBox(0.22, 0.86, 1.85, toonMat('#693b2c'), 162, 112, 1.02));    // right side
+cupG.add(makeBox(3.55, 0.15, 1.98, toonMat('#995d3e'), 136, 112, 1.88));    // top molding
+// Brass knobs on lower cabinet doors
+cupG.add(makeBox(0.14, 0.14, 0.14, toonMat('#f0be46'), 131, 138, 0.5));
+cupG.add(makeBox(0.14, 0.14, 0.14, toonMat('#f0be46'), 141, 138, 0.5));
+// 3D Stacked White Ceramic Plates clearly visible on open upper shelf!
+for (const py of [1.10, 1.22, 1.34]) {
+  const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.42, 0.09, 12), toonMat('#f7f3e8'));
+  pl.position.set(to3DX(124), py, to3DZ(116)); pl.castShadow = true; cupG.add(pl);
+}
+const cPot = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.35, 0.48, 12), toonMat('#627c99'));
+cPot.position.set(to3DX(147), 1.28, to3DZ(116)); cPot.castShadow = true; cupG.add(cPot);
+const cPotLid = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.08, 12), toonMat('#c9e0ea'));
+cPotLid.position.set(to3DX(147), 1.56, to3DZ(116)); cPotLid.castShadow = true; cupG.add(cPotLid);
+const cPotKnob = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.14), toonMat('#f0be46'));
+cPotKnob.position.set(to3DX(147), 1.64, to3DZ(116)); cupG.add(cPotKnob);
+tagStation(cupG, 'cupboards');
+
+// 4. FRIDGES (Waist-high double-door retro chiller so Chef Ellie stays 100% visible!)
+const fridgeG = new THREE.Group();
+fridgeG.add(makeBox(5.4, 0.94, 2.7, toonMat('#91b0c4'), 66, 181, 0));       // main chilled body
+fridgeG.add(makeBox(5.52, 0.14, 2.82, toonMat('#c9e0ea'), 66, 181, 0.92));  // glossy rounded top
+fridgeG.add(makeBox(0.08, 0.9, 2.82, toonMat('#3c4b66'), 66, 181, 0.04));   // center split seam
+// Handles on BOTH sides for crisp readability from angled camera
+for (const hy of [159, 203]) {
+  fridgeG.add(makeBox(0.14, 0.55, 0.14, toonMat('#f7f3e8'), 60, hy, 0.3));
+  fridgeG.add(makeBox(0.14, 0.55, 0.14, toonMat('#f7f3e8'), 72, hy, 0.3));
+}
+// Cute colorful magnet tiles on top edge
+fridgeG.add(makeBox(0.45, 0.05, 0.4, toonMat('#fae588'), 38, 174, 1.05));
+fridgeG.add(makeBox(0.28, 0.05, 0.28, toonMat('#36ab6e'), 48, 180, 1.05));
+fridgeG.add(makeBox(0.5, 0.05, 0.35, toonMat('#4cb8d4'), 86, 175, 1.05));
+fridgeG.add(makeBox(0.26, 0.05, 0.26, toonMat('#cf4e41'), 97, 183, 1.05));
+tagStation(fridgeG, 'fridges');
+
+// 5. GREEN ORDER & SERVING COUNTER (iconic emerald centerpiece!)
+const counterG = new THREE.Group();
+counterG.add(makeBox(2.25, 0.95, 5.55, toonMat('#217a59'), 288, 109, 0));     // emerald base
+counterG.add(makeBox(2.55, 0.16, 5.85, toonMat('#36ab6e'), 288, 109, 0.95));  // overhanging emerald top
+counterG.add(makeBox(2.42, 0.05, 5.7, toonMat('#88d47c'), 288, 109, 1.1));    // mint bevel sheen
+// Raised cream placemat & red napkin
+counterG.add(makeBox(1.38, 0.04, 1.72, toonMat('#f7f3e8'), 288, 108, 1.14, false, true));
+counterG.add(makeBox(0.88, 0.05, 0.36, toonMat('#cf4e41'), 288, 128, 1.14, true, true));
+// 3D Golden Brass Service Bell
+const bellGroup = new THREE.Group();
+const bellBase = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.08, 10), toonMat('#3d221f'));
+const bellDome = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), toonMat('#f0be46'));
+bellDome.position.y = 0.04; bellDome.castShadow = true;
+const bellPin = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 0.1), toonMat('#fae588'));
+bellPin.position.y = 0.32;
+bellGroup.add(bellBase, bellDome, bellPin);
+bellGroup.position.set(to3DX(288), 1.19, to3DZ(78));
+counterG.add(bellGroup);
+tagStation(counterG, 'counter');
+
+// Floor Highlight Pad for hovered/nearby/beacon station
+for (const st of STATIONS) {
+  const pw = (st.rect.x1 - st.rect.x0) / 16 + 0.35;
+  const pd = (st.rect.y1 - st.rect.y0) / 16 + 0.35;
+  const pad = new THREE.Mesh(
+    new THREE.RingGeometry(0.0, 0.5, 4),
+    new THREE.MeshBasicMaterial({ color: '#fae588', transparent: true, opacity: 0.25, side: THREE.DoubleSide }),
+  );
+  // Replace with crisp bordered rectangle frame
+  const fg = new THREE.LineLoop(
+    new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-pw / 2, 0, -pd / 2), new THREE.Vector3(pw / 2, 0, -pd / 2),
+      new THREE.Vector3(pw / 2, 0, pd / 2),   new THREE.Vector3(-pw / 2, 0, pd / 2),
+    ]),
+    new THREE.LineBasicMaterial({ color: '#fae588' }),
+  );
+  fg.position.set(to3DX((st.rect.x0 + st.rect.x1) / 2), 0.06, to3DZ((st.rect.y0 + st.rect.y1) / 2));
+  fg.visible = false;
+  scene.add(fg);
+  highlightPads[st.id] = fg;
+  stationAnchors[st.id] = new THREE.Vector3(to3DX((st.rect.x0 + st.rect.x1) / 2), st.ly3, to3DZ((st.rect.y0 + st.rect.y1) / 2));
+  void pad;
+}
+
+// --- HD-2D Upright Pixel Standees (alphaTest + DoubleSide + crisp pixel shadows!) ---
+function texFromDataURI(uri) {
+  const im = new Image();
+  im.src = uri;
+  const t = new THREE.Texture(im);
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.NearestFilter;
+  t.generateMipmaps = false;
+  t.colorSpace = THREE.SRGBColorSpace;
+  im.onload = () => { t.needsUpdate = true; };
+  return t;
+}
+
+const ellieTexs = {};
+for (const [k, v] of Object.entries(ATLAS.chef_ellie)) ellieTexs[k] = texFromDataURI(v);
+const vipTexs = {};
+for (const [k, v] of Object.entries(ATLAS.vips)) vipTexs[k] = texFromDataURI(v);
+for (const [k, v] of Object.entries(ATLAS.bosses)) vipTexs[k] = texFromDataURI(v);
+const allUiCast = { ...ATLAS.vips_ui, ...ATLAS.bosses_ui };
+const itemTexs = {};
+for (const [k, v] of Object.entries(ATLAS.items)) itemTexs[k] = texFromDataURI(v);
+
+// Chef Ellie 3D standee (bottom pivot at feet y=0, tilted toward camera)
+const ellieGeo = new THREE.PlaneGeometry(2.0, 2.75);
+ellieGeo.translate(0, 1.32, 0);
+const ellieMat = new THREE.MeshBasicMaterial({ map: ellieTexs.idle_0, alphaTest: 0.5, side: THREE.DoubleSide });
+const ellieMesh = new THREE.Mesh(ellieGeo, ellieMat);
+ellieMesh.castShadow = true;
+ellieMesh.rotation.x = -0.36;
+scene.add(ellieMesh);
+
+// Carried Dish standee right on Ellie's silver tray
+const carryDishMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.25, 1.25),
+  new THREE.MeshBasicMaterial({ map: itemTexs.dish_egg_toast, alphaTest: 0.5, side: THREE.DoubleSide }),
+);
+carryDishMesh.rotation.x = -0.36;
+carryDishMesh.visible = false;
+scene.add(carryDishMesh);
+
+// VIP Customer 3D standee (clicking VIP routes to Green Counter!)
+const vipGeo = new THREE.PlaneGeometry(2.0, 3.0);
+vipGeo.translate(0, 1.44, 0);
+const vipMat = new THREE.MeshBasicMaterial({ map: vipTexs.mayor_barnaby, alphaTest: 0.5, side: THREE.DoubleSide });
+const vipMesh = new THREE.Mesh(vipGeo, vipMat);
+vipMesh.position.set(to3DX(238), 0.04, to3DZ(128));
+vipMesh.rotation.x = -0.36;
+vipMesh.castShadow = true;
+vipMesh.userData.stationId = 'counter';
+interactiveMeshes.push(vipMesh);
+scene.add(vipMesh);
+
+// 3D Boss Aura Ring & Orbiting Golden Star Cubes!
+const bossAura = new THREE.Mesh(
+  new THREE.RingGeometry(1.15, 1.5, 16),
+  new THREE.MeshBasicMaterial({ color: '#f0be46', transparent: true, opacity: 0.75, side: THREE.DoubleSide }),
+);
+bossAura.rotation.x = -Math.PI / 2;
+bossAura.position.set(to3DX(238), 0.08, to3DZ(128));
+bossAura.visible = false;
+scene.add(bossAura);
+
+const bossOrbitGroup = new THREE.Group();
+bossOrbitGroup.position.set(to3DX(238), 1.5, to3DZ(128));
+for (let i = 0; i < 4; i++) {
+  const starCube = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.22), new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? '#fae588' : '#cf4e41' }));
+  const ang = (i / 4) * Math.PI * 2;
+  starCube.position.set(Math.cos(ang) * 1.35, 0, Math.sin(ang) * 1.35);
+  bossOrbitGroup.add(starCube);
+}
+bossOrbitGroup.visible = false;
+scene.add(bossOrbitGroup);
+
+// Served Dish resting on the 3D Green Counter placemat!
+const servedDishMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.42, 1.42),
+  new THREE.MeshBasicMaterial({ map: itemTexs.dish_egg_toast, alphaTest: 0.5, side: THREE.DoubleSide }),
+);
+servedDishMesh.position.set(to3DX(288), 1.62, to3DZ(108));
+servedDishMesh.rotation.x = -0.45;
+servedDishMesh.visible = false;
+servedDishMesh.castShadow = true;
+scene.add(servedDishMesh);
+
+// Hovering golden 3D breadcrumb cubes for active click-to-walk path
+const crumbGeo = new THREE.BoxGeometry(0.18, 0.12, 0.18);
+const crumbMat = new THREE.MeshBasicMaterial({ color: '#fae588' });
+const crumbPool = [];
+for (let i = 0; i < 40; i++) {
+  const m = new THREE.Mesh(crumbGeo, crumbMat);
+  m.visible = false;
+  scene.add(m);
+  crumbPool.push(m);
+}
+
+// 3D Voxel Steam & Confetti Particle Pool
+const pGeo = new THREE.BoxGeometry(0.16, 0.16, 0.16);
+const particles = [];
+const steamParticles = [];
+function spawnBurst(lx, ly, color, count = 10, yStart = 1.6) {
+  const wx = to3DX(lx), wz = to3DZ(ly);
+  for (let i = 0; i < count; i++) {
+    const m = new THREE.Mesh(pGeo, new THREE.MeshBasicMaterial({ color }));
+    m.position.set(wx, yStart, wz);
+    scene.add(m);
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 1.2 + Math.random() * 2.5;
+    particles.push({ mesh: m, vx: Math.cos(ang) * spd, vy: 2.2 + Math.random() * 2.6, vz: Math.sin(ang) * spd, life: 0.65 + Math.random() * 0.4 });
+  }
+}
+
+// Build tappable projected HTML station pills (works on iPad touch + mouse!)
+const labelEls = {};
+const labelsLayer = $('world-labels');
+for (const st of STATIONS) {
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.className = `wlabel ${st.id}`;
+  el.textContent = st.label;
+  el.onclick = e => {
+    e.stopPropagation();
+    if (mode !== 'playing') return;
+    unlockAudio();
+    if (Math.hypot(ellie.x - st.ix, ellie.y - st.iy) <= 18) openStation(st.id);
+    else { ellie.path = bfsPath(ellie.x, ellie.y, st.ix, st.iy); ellie.targetStation = st.id; }
+  };
+  labelsLayer.appendChild(el);
+  labelEls[st.id] = el;
+}
+
+// Responsive integer/clean scaling for Desktop, iPad Landscape & iPad Portrait!
+function resizeCanvas() {
+  const hudH = $('hud').offsetHeight || 40;
+  const barH = $('bottom-bar').offsetHeight || 58;
+  const availW = Math.max(320, window.innerWidth - 20);
+  const availH = Math.max(180, window.innerHeight - hudH - barH - 22);
+  const rawScale = Math.min(availW / PIXEL_W, availH / PIXEL_H);
+  const scale = rawScale >= 2 ? Math.min(Math.floor(rawScale), 3) : Math.max(0.55, rawScale);
+  canvas.style.width = `${Math.floor(PIXEL_W * scale)}px`;
+  canvas.style.height = `${Math.floor(PIXEL_H * scale)}px`;
+}
+window.addEventListener('resize', resizeCanvas);
+
+// ===========================================================================
+// RECIPE LOGIC & KID-FRIENDLY HINTS
+// ===========================================================================
+function currentRecipe() { return RECIPES[recipeIdx]; }
+function isStepDone(idx) { return completedSteps.includes(idx); }
+function getNextPendingIndices() {
+  const rec = currentRecipe();
+  const first = rec.steps.findIndex((_, i) => !isStepDone(i));
+  if (first === -1) return [];
+  const step = rec.steps[first];
+  if (step.type === 'item' && step.group) {
+    return rec.steps.map((s, i) => (s.type === 'item' && s.group === step.group && !isStepDone(i)) ? i : -1).filter(i => i !== -1);
+  }
+  return [first];
+}
+function stationTitle(id) {
+  return { pantry: 'Pantry', cupboards: 'Cupboards', fridges: 'Fridges', stove: 'Stove & Prep Bench', counter: 'Green Counter' }[id] || id;
+}
+function getHintMessage() {
+  const rec = currentRecipe();
+  if (dishReady) return `Your ${rec.dishName} is ready! Walk to the Green Counter to serve ${rec.vipName}!`;
+  const pending = getNextPendingIndices();
+  if (pending.length === 0) return `All done! Carry the dish to the Green Counter!`;
+  const step = rec.steps[pending[0]];
+  if (step.type === 'cook') return `Everything is ready! Open the Stove & press "${step.verb}"!`;
+  const it = ITEMS[step.id];
+  if (tray.includes(step.id)) return `You have ${it.label} on your tray! Head to the Stove to add it next!`;
+  return `Next step: grab ${it.label} from the ${stationTitle(it.station)}!`;
+}
+function explainOutOfOrderItem(itemId) {
+  const rec = currentRecipe();
+  const expectedStep = rec.steps[getNextPendingIndices()[0]];
+  const clicked = ITEMS[itemId];
+  const reqIds = rec.steps.filter(s => s.type === 'item').map(s => s.id);
+  if (!reqIds.includes(itemId)) {
+    return `Hmm, ${rec.vipName} didn't ask for ${clicked.label} in their ${rec.dishName}! Click it on your tray outside the stove to put it back.`;
+  }
+  if (expectedStep.type === 'cook') return `Let's press "${expectedStep.verb}" on the stove before adding ${clicked.label}!`;
+  const expItem = ITEMS[expectedStep.id];
+  if (expItem.kind === 'cookware') return `Oops! Place the ${expItem.label} from the Cupboards on the stove first so nothing spills!`;
+  if (expItem.kind === 'plate') return `Grab a ${expItem.label} from the Cupboards first to plate your dish!`;
+  return `Almost! Add ${expItem.label} before ${clicked.label} so it cooks in the right order!`;
+}
+
+// ===========================================================================
+// UI HELPERS
+// ===========================================================================
+function showToast(text, kind = 'good', duration = 3.4, speaker = 'ellie') {
+  const t = $('toast');
+  $('toast-text').textContent = text;
+  const img = $('toast-img');
+  if (speaker === 'vip') {
+    img.src = allUiCast[currentRecipe().vipKey];
+    img.style.width = '24px'; img.style.height = '36px';
+  } else {
+    img.src = kind === 'good' && dishReady ? ATLAS.chef_ellie_ui.cheer : ATLAS.chef_ellie_ui.idle;
+    img.style.width = '24px'; img.style.height = '33px';
+  }
+  t.className = `show ${kind}`;
+  toastTimer = duration;
+}
+function setStoveBubble(text, kind = 'good', kicker = 'Chef Ellie says') {
+  const b = $('stove-bubble');
+  b.className = `ellie-bubble ${kind}`;
+  $('stove-kicker').textContent = kicker;
+  $('stove-msg').textContent = text;
+  $('stove-ellie-img').src = (kind === 'good' && completedSteps.length > 0) ? ATLAS.chef_ellie_ui.cheer : ATLAS.chef_ellie_ui.idle;
+}
+function setOverlay(nextMode) {
+  mode = nextMode;
+  for (const id of ['title', 'drawer', 'stove', 'book', 'bosses', 'win', 'help']) {
+    $(`ov-${id}`).classList.toggle('show', id === nextMode);
+  }
+  labelsLayer.classList.toggle('hidden', nextMode !== 'playing');
+  $('touch-controls').classList.toggle('show', nextMode === 'playing' && showTouchPad);
+  if (nextMode === 'playing') { held.clear(); touchHeld.clear(); document.querySelectorAll('.tbtn').forEach(b => b.classList.remove('held')); }
+}
+function totalStars() { return Object.values(saveData.stars).reduce((a, b) => a + b, 0); }
+
+function renderHud() {
+  const rec = currentRecipe();
+  const orderTag = saveData.encore > 0 && !activeReplay ? `Encore #${saveData.encore}` : `Order #${recipeIdx + 1}`;
+  const orderEl = $('hud-order');
+  orderEl.textContent = rec.isBoss ? `★ BOSS • ${rec.vipName} — ${rec.dishName}` : `${orderTag}: ${rec.vipName} — ${rec.dishName}`;
+  orderEl.className = 'pill order' + (rec.isBoss ? ' boss' : '');
+  $('hud-stars').textContent = `★ ${totalStars()} / ${RECIPES.length * 3}`;
+  $('btn-mute').textContent = saveData.muted ? '[M] Muted' : '[M] Sound';
+  $('btn-view').textContent = highCam ? '[V] High 3D' : '[V] Cozy 3D';
+  $('btn-pad').className = 'hud-btn pad' + (showTouchPad ? ' on' : '');
+  $('btn-pad').textContent = showTouchPad ? 'Pad On' : 'Pad';
+  $('btn-undo').disabled = completedSteps.length === 0 || dishServed;
+
+  const nextIndices = getNextPendingIndices();
+  const seqWrap = $('seq-wrap');
+  seqWrap.innerHTML = '';
+  const lbl = document.createElement('span');
+  lbl.className = 'seq-lbl';
+  lbl.innerHTML = 'Recipe<br>Order';
+  seqWrap.appendChild(lbl);
+
+  rec.steps.forEach((step, idx) => {
+    if (idx > 0) {
+      const a = document.createElement('span');
+      a.className = 'seq-arr'; a.innerHTML = '&rsaquo;';
+      seqWrap.appendChild(a);
+    }
+    const done = isStepDone(idx), isNext = nextIndices.includes(idx);
+    const el = document.createElement('div');
+    el.className = 'seq-slot' + (step.type === 'cook' ? ' cook' : '') + (done ? ' done' : '') + (isNext ? ' next' : '');
+    if (step.type === 'cook') {
+      el.innerHTML = `<b>${step.short}</b><span>Stove</span>`;
+    } else {
+      const im = document.createElement('img');
+      im.className = 'px'; im.src = ATLAS.items_ui[step.id]; im.alt = ITEMS[step.id].label;
+      el.appendChild(im);
+      const sp = document.createElement('span'); sp.textContent = ITEMS[step.id].short;
+      el.appendChild(sp);
+    }
+    if (done) {
+      const ck = document.createElement('span'); ck.className = 'check'; ck.textContent = '✓';
+      el.appendChild(ck);
+    }
+    seqWrap.appendChild(el);
+  });
+
+  $('tray-title').textContent = `Chef Ellie's Tray (${tray.length} / 6)`;
+  const ts = $('tray-slots'); ts.innerHTML = '';
+  for (let i = 0; i < 6; i++) {
+    const id = tray[i];
+    const btn = document.createElement('button');
+    btn.className = 'tray-slot' + (id ? ' filled' : '');
+    btn.type = 'button';
+    const num = document.createElement('span'); num.className = 'slot-num'; num.textContent = String(i + 1);
+    btn.appendChild(num);
+    if (id) {
+      const im = document.createElement('img'); im.className = 'px'; im.src = ATLAS.items_ui[id]; im.alt = ITEMS[id].label;
+      btn.title = `${ITEMS[id].label} — click to put back`;
+      btn.appendChild(im);
+      btn.onclick = () => {
+        if (mode !== 'playing') return;
+        tray.splice(i, 1); sfx.putBack();
+        showToast(`Put ${ITEMS[id].label} back in the ${stationTitle(ITEMS[id].station)}.`, 'good', 2.2);
+        renderHud();
+      };
+    }
+    ts.appendChild(btn);
+  }
+}
+
+// ===========================================================================
+// STATION INTERACTIONS
+// ===========================================================================
+function openStation(stationId) {
+  unlockAudio();
+  if (stationId === 'counter') {
+    if (dishReady && !dishServed) serveDish();
+    else if (!greetedVip) {
+      greetedVip = true; sfx.bell(); bellTimer = 0.8;
+      const rec = currentRecipe();
+      showToast(`${rec.vipName}: "${rec.orderLine}" Head into the Kitchen!`, 'hint', 4.2, 'vip');
+    } else {
+      const rec = currentRecipe();
+      showToast(`${rec.vipName} is waiting for ${rec.dishName}! ${getHintMessage()}`, 'hint', 4.0, 'vip');
+    }
+    return;
+  }
+  if (stationId === 'stove') {
+    if (dishReady) { showToast(`Your ${currentRecipe().dishName} is ready! Serve it at the Green Counter!`, 'good', 3.5); return; }
+    activeStation = 'stove'; sfx.open();
+    setOverlay('stove');
+    setStoveBubble(getHintMessage(), 'good', 'Stove & Prep Bench');
+    renderStove();
+    return;
+  }
+  activeStation = stationId; drawerCursor = 0; sfx.open();
+  setOverlay('drawer'); renderDrawer();
+}
+
+function renderDrawer() {
+  const id = activeStation;
+  $('drawer-modal').className = `modal ${id}`;
+  $('drawer-bg').className = `shelf-bg ${id}`;
+  const titles = {
+    cupboards: ['Cupboards — Cookware & Plates', 'Grab pots, pans, mixing bowls, and serving plates!'],
+    fridges:   ['Fridges — Cold & Fresh Ingredients', 'Grab fresh ingredients for your VIP order!'],
+    pantry:    ['Pantry — Dry Goods, Bread & Sauces', 'Grab dry goods, sauces, spices, and chocolate!'],
+  };
+  $('drawer-title').textContent = titles[id][0];
+  $('drawer-sub').textContent = titles[id][1];
+  $('drawer-tray-status').textContent = `Tray: ${tray.length} / 6 items`;
+  const grid = $('drawer-grid'); grid.innerHTML = '';
+  STATION_SHELVES[id].forEach((itemId, idx) => {
+    const inTray = tray.includes(itemId);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'shelf-item' + (inTray ? ' in-tray' : '') + (idx === drawerCursor ? ' cursor' : '');
+    if (inTray) {
+      const b = document.createElement('span'); b.className = 'badge'; b.textContent = 'IN TRAY';
+      btn.appendChild(b);
+    }
+    const im = document.createElement('img'); im.className = 'px'; im.src = ATLAS.items_ui[itemId]; im.alt = ITEMS[itemId].label;
+    btn.appendChild(im);
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = ITEMS[itemId].label;
+    btn.appendChild(nm);
+    btn.onclick = () => { drawerCursor = idx; toggleShelfItem(itemId); };
+    grid.appendChild(btn);
+  });
+}
+
+function toggleShelfItem(itemId) {
+  const pos = tray.indexOf(itemId);
+  if (pos !== -1) { tray.splice(pos, 1); sfx.putBack(); }
+  else if (tray.length >= 6) {
+    sfx.oops();
+    showToast("Tray full (6/6)! Place your first batch on the Stove, then come back for the rest!", 'warn', 3.8);
+  } else { tray.push(itemId); sfx.pick(); }
+  renderDrawer(); renderHud();
+}
+
+function renderStove() {
+  const rec = currentRecipe();
+  $('stove-title').textContent = `Stove & Prep Bench — ${rec.dishName}`;
+  $('stove-sub').textContent = `For ${rec.vipName} • Add cookware, ingredients, cook, and plate in order!`;
+  const nextIndices = getNextPendingIndices();
+  const nextIsCook = nextIndices.length === 1 && rec.steps[nextIndices[0]].type === 'cook';
+  const cookBtn = $('btn-cook');
+  cookBtn.textContent = `🔥 ${rec.cookVerb}`;
+  cookBtn.className = 'btn-cook' + (nextIsCook ? ' ready' : '');
+
+  const seq = $('stove-seq'); seq.innerHTML = '';
+  rec.steps.forEach((step, idx) => {
+    if (idx > 0) { const a = document.createElement('span'); a.className = 'seq-arr'; a.innerHTML = '&rsaquo;'; seq.appendChild(a); }
+    const done = isStepDone(idx), now = nextIndices.includes(idx);
+    const el = document.createElement('div');
+    el.className = 'st-slot' + (step.type === 'cook' ? ' cook' : '') + (done ? ' done' : '') + (now ? ' now' : '');
+    if (step.type === 'cook') el.innerHTML = `<b>${step.short}</b><span>${done ? '✓ Done!' : 'Stove'}</span>`;
+    else {
+      const im = document.createElement('img'); im.className = 'px'; im.src = ATLAS.items_ui[step.id]; im.alt = ITEMS[step.id].label;
+      el.appendChild(im);
+      const sp = document.createElement('span'); sp.textContent = done ? `✓ ${ITEMS[step.id].short}` : ITEMS[step.id].label;
+      el.appendChild(sp);
+    }
+    seq.appendChild(el);
+  });
+
+  const st = $('stove-tray'); st.innerHTML = '';
+  for (let i = 0; i < 6; i++) {
+    const itemId = tray[i];
+    const btn = document.createElement('button'); btn.type = 'button';
+    if (!itemId) { btn.className = 'st-pick empty'; btn.textContent = `${i + 1}`; }
+    else {
+      btn.className = 'st-pick'; btn.innerHTML = `<span class="knum">${i + 1}</span>`;
+      const im = document.createElement('img'); im.className = 'px'; im.src = ATLAS.items_ui[itemId]; im.alt = ITEMS[itemId].label;
+      btn.appendChild(im);
+      const sp = document.createElement('span'); sp.textContent = ITEMS[itemId].label;
+      btn.appendChild(sp);
+      btn.onclick = () => tryAddItemAtStove(i);
+    }
+    st.appendChild(btn);
+  }
+  $('btn-stove-undo').disabled = completedSteps.length === 0;
+}
+
+function tryAddItemAtStove(trayIndex) {
+  const itemId = tray[trayIndex]; if (!itemId) return;
+  const rec = currentRecipe();
+  const pending = getNextPendingIndices();
+  const matchIdx = pending.find(i => rec.steps[i].type === 'item' && rec.steps[i].id === itemId);
+  if (matchIdx !== undefined) {
+    completedSteps.push(matchIdx); tray.splice(trayIndex, 1);
+    sfx.place(); spawnBurst(44, 46, '#fae588', 7, 1.5);
+    if (completedSteps.length === rec.steps.length) finishDishReady();
+    else {
+      setStoveBubble(`Awesome! Added ${ITEMS[itemId].label}! ${getHintMessage()}`, 'good', 'Great job!');
+      renderStove(); renderHud();
+    }
+  } else {
+    mistakes++; sfx.oops();
+    setStoveBubble(explainOutOfOrderItem(itemId), 'warn', 'Almost! Friendly Hint');
+  }
+}
+
+function tryCookAtStove() {
+  const rec = currentRecipe();
+  const cookIdx = getNextPendingIndices().find(i => rec.steps[i].type === 'cook');
+  if (cookIdx !== undefined) {
+    completedSteps.push(cookIdx); cookAnimTimer = 1.6;
+    sfx.cook(); spawnBurst(35, 46, '#f0be46', 12, 1.55);
+    setStoveBubble(`Sizzle sizzle! ${rec.dishName} is cooked to perfection! ${getHintMessage()}`, 'good', 'Smells delicious!');
+    renderStove(); renderHud();
+  } else {
+    mistakes++; sfx.oops();
+    const exp = rec.steps[getNextPendingIndices()[0]];
+    if (exp && exp.type === 'item') setStoveBubble(`Wait a second! Add ${ITEMS[exp.id].label} before turning on the burner!`, 'warn', 'Not ready yet');
+    else setStoveBubble('Already cooked! Time to finish plating!', 'hint', 'Chef Ellie says');
+  }
+}
+
+function undoLastStoveStep() {
+  if (completedSteps.length === 0 || dishServed) return;
+  const step = currentRecipe().steps[completedSteps.pop()];
+  if (step.type === 'item' && !tray.includes(step.id)) tray.push(step.id);
+  dishReady = false; sfx.putBack();
+  const msg = step.type === 'cook' ? 'Undid cooking step!' : `Moved ${ITEMS[step.id].label} back to your tray!`;
+  if (mode === 'stove') { setStoveBubble(msg, 'hint', 'Undone'); renderStove(); }
+  else showToast(msg, 'hint', 2.4);
+  renderHud();
+}
+
+function finishDishReady() {
+  dishReady = true; sfx.bell(); bellTimer = 1.1;
+  setOverlay('playing'); renderHud();
+  showToast(`Your ${currentRecipe().dishName} is ready! Serve it at the Green Counter!`, 'good', 5.0);
+}
+
+function serveDish() {
+  const rec = currentRecipe();
+  dishServed = true; bellTimer = 2.0; ellie.facing = -1;
+  sfx.win();
+  spawnBurst(288, 108, '#fae588', 18, 1.8);
+  spawnBurst(238, 120, '#88d47c', 12, 2.0);
+  spawnBurst(328, 120, '#ed8068', 12, 2.0);
+
+  const earned = mistakes <= 1 ? 3 : 2;
+  saveData.stars[rec.id] = Math.max(saveData.stars[rec.id] || 0, earned);
+  const allDone = RECIPES.every(r => (saveData.stars[r.id] || 0) > 0);
+  if (!activeReplay && recipeIdx === RECIPES.length - 1 && allDone) saveData.encore = (saveData.encore || 0) + 1;
+  persistSave(); renderHud();
+
+  $('win-title').textContent = (allDone && !activeReplay && recipeIdx === RECIPES.length - 1) ? 'Grand Master Chef!' : `${rec.dishName} Served!`;
+  $('win-stars').textContent = earned === 3 ? '★★★' : '★★☆';
+  $('win-msg').textContent = `${rec.vipName}: "${rec.praiseLine}"` + (mistakes === 0 ? ' (Perfect order!)' : '');
+  $('win-cast').innerHTML =
+    `<img class="px" src="${allUiCast[rec.vipKey]}" width="${rec.isBoss ? 62 : 52}" height="${rec.isBoss ? 90 : 78}" alt="${rec.vipName}">` +
+    `<img class="px" src="${ATLAS.items_ui[rec.dishIcon]}" width="42" height="42" alt="${rec.dishName}">` +
+    `<img class="px" src="${ATLAS.chef_ellie_ui.cheer}" width="52" height="72" alt="Chef Ellie cheering">`;
+  $('btn-next-order').textContent = activeReplay ? 'Continue Orders!' : (recipeIdx === RECIPES.length - 1 ? 'Start Encore Mode!' : 'Next VIP Guest!');
+  setOverlay('win');
+}
+
+function startOrder(idx, isReplay = false) {
+  recipeIdx = idx; activeReplay = isReplay;
+  if (!isReplay) { saveData.orderIdx = idx; persistSave(); }
+  tray = []; completedSteps = []; mistakes = 0;
+  dishReady = false; dishServed = false; greetedVip = false; bellTimer = 0; cookAnimTimer = 0;
+  ellie.x = 328; ellie.y = 124; ellie.facing = -1; ellie.path = []; ellie.targetStation = null;
+
+  const rec = currentRecipe();
+  vipMat.map = vipTexs[rec.vipKey]; vipMat.needsUpdate = true;
+  const sc = rec.isBoss ? 1.18 : 1.0;
+  vipMesh.scale.set(sc, sc, 1);
+  bossAura.visible = !!rec.isBoss;
+  bossOrbitGroup.visible = !!rec.isBoss;
+  carryDishMesh.material.map = itemTexs[rec.dishIcon]; carryDishMesh.material.needsUpdate = true;
+  servedDishMesh.material.map = itemTexs[rec.dishIcon]; servedDishMesh.material.needsUpdate = true;
+
+  setOverlay('playing'); renderHud();
+  if (rec.isBoss) sfx.bossFanfare();
+  showToast(`${rec.vipName}: "${rec.orderLine}"`, rec.isBoss ? 'warn' : 'hint', 4.6, 'vip');
+}
+
+function openBossBoard() {
+  sfx.bossFanfare();
+  const grid = $('boss-grid'); grid.innerHTML = '';
+  RECIPES.forEach((rec, idx) => {
+    if (!rec.isBoss) return;
+    const st = saveData.stars[rec.id] || 0;
+    const card = document.createElement('div');
+    card.className = 'boss-card' + (st > 0 ? ' cleared' : '');
+    card.innerHTML =
+      `<div class="boss-sprite"><img class="px" src="${ATLAS.bosses_ui[rec.vipKey]}" width="54" height="78" alt="${rec.vipName}"></div>` +
+      `<div class="boss-info">` +
+        `<span class="boss-badge">★ Order #${idx + 1} Boss</span>` +
+        `<div class="boss-name">${rec.vipName}</div>` +
+        `<div class="boss-role">${rec.bossRole}</div>` +
+        `<div class="boss-dish"><img class="px" src="${ATLAS.items_ui[rec.dishIcon]}" width="28" height="28" alt="${rec.dishName}"><span>${rec.dishName}</span></div>` +
+        `<div class="boss-foot"><span style="color:var(--gld-l);font-size:12px;">${st > 0 ? '★'.repeat(st) + '☆'.repeat(3 - st) : '☆☆☆'}</span><button class="btn-boss-go" type="button">Challenge!</button></div>` +
+      `</div>`;
+    card.querySelector('.btn-boss-go').onclick = () => startOrder(idx, true);
+    grid.appendChild(card);
+  });
+  setOverlay('bosses');
+}
+
+function openCookbook() {
+  sfx.open();
+  const grid = $('cb-grid'); grid.innerHTML = '';
+  const unlocked = RECIPES.filter(r => (saveData.stars[r.id] || 0) > 0).length;
+  $('book-sub').textContent = `${unlocked} / ${RECIPES.length} recipes unlocked • ★ ${totalStars()} / ${RECIPES.length * 3} stars`;
+  RECIPES.forEach((rec, idx) => {
+    const st = saveData.stars[rec.id] || 0;
+    const card = document.createElement('div');
+    card.className = 'cb-card' + (st > 0 ? ' unlocked' : ' locked');
+    card.innerHTML = `<img class="px dish" src="${ATLAS.items_ui[rec.dishIcon]}" alt="${rec.dishName}">` +
+      `<div class="cb-info"><div class="cb-title">${st > 0 ? rec.dishName : 'Locked Recipe'}</div>` +
+      `<div class="cb-vip">#${idx + 1} ${rec.vipName}</div>` +
+      `<div class="cb-stars">${st > 0 ? '★'.repeat(st) + '☆'.repeat(3 - st) : '☆☆☆'}</div></div>`;
+    if (st > 0) {
+      const b = document.createElement('button'); b.className = 'cb-play'; b.textContent = 'Cook!';
+      b.onclick = () => startOrder(idx, true); card.appendChild(b);
+    }
+    grid.appendChild(card);
+  });
+  setOverlay('book');
+}
+
+// ===========================================================================
+// INPUT: KEYBOARD + 3D RAYCAST CLICK-TO-WALK
+// ===========================================================================
+const pointer = new THREE.Vector2();
+const raycaster = new THREE.Raycaster();
+const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+
+function updatePointer(e) {
+  const r = canvas.getBoundingClientRect();
+  pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+  pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+}
+function raycastStation() {
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(interactiveMeshes, true);
+  if (hits.length > 0) {
+    const sid = hits[0].object.userData.stationId;
+    if (sid) return STATIONS.find(s => s.id === sid) || null;
+  }
+  return null;
+}
+
+canvas.addEventListener('pointermove', e => {
+  if (mode !== 'playing') { hoverStation = null; return; }
+  updatePointer(e);
+  hoverStation = raycastStation();
+});
+
+canvas.addEventListener('pointerdown', e => {
+  if (mode !== 'playing') return;
+  unlockAudio(); updatePointer(e);
+  const st = raycastStation();
+  if (st) {
+    if (Math.hypot(ellie.x - st.ix, ellie.y - st.iy) <= 18) openStation(st.id);
+    else { ellie.path = bfsPath(ellie.x, ellie.y, st.ix, st.iy); ellie.targetStation = st.id; }
+  } else {
+    raycaster.setFromCamera(pointer, camera);
+    const pt = new THREE.Vector3();
+    if (raycaster.ray.intersectPlane(groundPlane, pt)) {
+      const lx = Math.max(20, Math.min(368, toLogX(pt.x)));
+      const ly = Math.max(40, Math.min(200, toLogY(pt.z)));
+      ellie.path = bfsPath(ellie.x, ellie.y, lx, ly);
+      ellie.targetStation = null;
+    }
+  }
+});
+
+function getNearestStation(maxDist = 30) {
+  let best = null, bestD = maxDist;
+  for (const st of STATIONS) {
+    const d = Math.hypot(ellie.x - st.ix, ellie.y - st.iy);
+    if (d < bestD) { bestD = d; best = st; }
+  }
+  return best;
+}
+
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
+  unlockAudio();
+  if (mode === 'title') { if (k === 'enter' || k === ' ') startOrder(saveData.orderIdx, false); return; }
+  if (k === 'escape') { if (['drawer','stove','book','bosses','help'].includes(mode)) setOverlay('playing'); return; }
+  if (k === 'm') { saveData.muted = !saveData.muted; persistSave(); renderHud(); return; }
+  if (k === 'v') { highCam = !highCam; renderHud(); return; }
+  if (mode === 'drawer') {
+    const list = STATION_SHELVES[activeStation], cols = 4;
+    if (k === 'arrowright' || k === 'd') { drawerCursor = (drawerCursor + 1) % list.length; renderDrawer(); }
+    else if (k === 'arrowleft' || k === 'a') { drawerCursor = (drawerCursor - 1 + list.length) % list.length; renderDrawer(); }
+    else if (k === 'arrowdown' || k === 's') { drawerCursor = Math.min(list.length - 1, drawerCursor + cols); renderDrawer(); }
+    else if (k === 'arrowup' || k === 'w') { drawerCursor = Math.max(0, drawerCursor - cols); renderDrawer(); }
+    else if (k === 'enter' || k === ' ') toggleShelfItem(list[drawerCursor]);
+    return;
+  }
+  if (mode === 'stove') {
+    if (k >= '1' && k <= '6') tryAddItemAtStove(Number(k) - 1);
+    else if (k === ' ' || k === 'enter') tryCookAtStove();
+    else if (k === 'z' || k === 'backspace') undoLastStoveStep();
+    else if (k === 'h') { sfx.open(); setStoveBubble(getHintMessage(), 'hint', 'Friendly Hint'); }
+    return;
+  }
+  if (mode === 'win') { if (k === 'enter' || k === ' ') advanceAfterWin(); return; }
+  if (mode === 'book' || mode === 'help') return;
+
+  held.add(k);
+  if (k === ' ' || k === 'enter') { const near = getNearestStation(30); if (near) openStation(near.id); }
+  else if (k === 'h') { sfx.open(); showToast(getHintMessage(), 'hint', 4.4); }
+  else if (k === 'z') undoLastStoveStep();
+  else if (k === 'c') openCookbook();
+  else if (k === '?' || k === '/') setOverlay('help');
+});
+window.addEventListener('keyup', e => held.delete(e.key.toLowerCase()));
+window.addEventListener('blur', () => held.clear());
+
+function advanceAfterWin() {
+  if (activeReplay) startOrder(saveData.orderIdx, false);
+  else startOrder((recipeIdx + 1) % RECIPES.length, false);
+}
+$('btn-start').onclick = () => { unlockAudio(); startOrder(saveData.orderIdx, false); };
+$('btn-title-bosses').onclick = () => { unlockAudio(); openBossBoard(); };
+$('btn-bosses').onclick = () => { unlockAudio(); mode === 'bosses' ? setOverlay('playing') : openBossBoard(); };
+$('bosses-close').onclick = () => setOverlay('playing');
+$('btn-title-book').onclick = () => { unlockAudio(); openCookbook(); };
+$('btn-pad').onclick = () => {
+  showTouchPad = !showTouchPad;
+  $('touch-controls').classList.toggle('show', mode === 'playing' && showTouchPad);
+  renderHud();
+};
+document.querySelectorAll('.tbtn[data-dir]').forEach(btn => {
+  const dir = btn.dataset.dir;
+  const down = e => { e.preventDefault(); unlockAudio(); touchHeld.add(dir); btn.classList.add('held'); try { btn.setPointerCapture(e.pointerId); } catch {} };
+  const up = () => { touchHeld.delete(dir); btn.classList.remove('held'); };
+  btn.addEventListener('pointerdown', down);
+  btn.addEventListener('pointerup', up);
+  btn.addEventListener('pointercancel', up);
+  btn.addEventListener('lostpointercapture', up);
+});
+$('btn-touch-act').addEventListener('pointerdown', e => {
+  e.preventDefault(); unlockAudio();
+  if (mode !== 'playing') return;
+  const near = getNearestStation(34);
+  if (near) openStation(near.id);
+  else {
+    // Walk to the next suggested station on tap if not standing near one!
+    const rec = currentRecipe();
+    const next = getNextPendingIndices();
+    const sid = dishReady ? 'counter' : (next.length > 0 ? (rec.steps[next[0]].type === 'cook' ? 'stove' : (tray.includes(rec.steps[next[0]].id) ? 'stove' : ITEMS[rec.steps[next[0]].id].station)) : 'counter');
+    const st = STATIONS.find(s => s.id === sid);
+    if (st) { ellie.path = bfsPath(ellie.x, ellie.y, st.ix, st.iy); ellie.targetStation = st.id; }
+  }
+});
+$('btn-title-reset').onclick = () => { saveData = defaultSave(); persistSave(); startOrder(0, false); };
+$('btn-book').onclick = () => mode === 'book' ? setOverlay('playing') : openCookbook();
+$('btn-hint').onclick = () => { unlockAudio(); sfx.open(); if (mode === 'stove') setStoveBubble(getHintMessage(), 'hint', 'Friendly Hint'); else showToast(getHintMessage(), 'hint', 4.4); };
+$('btn-undo').onclick = () => undoLastStoveStep();
+$('btn-view').onclick = () => { highCam = !highCam; renderHud(); };
+$('btn-mute').onclick = () => { unlockAudio(); saveData.muted = !saveData.muted; persistSave(); renderHud(); };
+$('btn-help').onclick = () => setOverlay(mode === 'help' ? 'playing' : 'help');
+$('drawer-close').onclick = () => setOverlay('playing');
+$('stove-close').onclick = () => setOverlay('playing');
+$('book-close').onclick = () => setOverlay('playing');
+$('help-close').onclick = () => setOverlay('playing');
+$('btn-cook').onclick = () => tryCookAtStove();
+$('btn-stove-undo').onclick = () => undoLastStoveStep();
+$('btn-stove-hint').onclick = () => { sfx.open(); setStoveBubble(getHintMessage(), 'hint', 'Friendly Hint'); };
+$('btn-next-order').onclick = () => advanceAfterWin();
+$('btn-win-book').onclick = () => openCookbook();
+$('btn-book-reset').onclick = () => { saveData = defaultSave(); persistSave(); renderHud(); openCookbook(); };
+
+function initTitleScreen() {
+  $('title-cast').innerHTML =
+    `<img class="px" src="${ATLAS.bosses_ui.boss_blazebeard}" width="50" height="72" alt="Chef Blazebeard">` +
+    `<img class="px" src="${ATLAS.chef_ellie_ui.idle}" width="66" height="90" alt="Chef Ellie">` +
+    `<img class="px" src="${ATLAS.chef_ellie_ui.cheer}" width="66" height="90" alt="Chef Ellie cheering">` +
+    `<img class="px" src="${ATLAS.bosses_ui.boss_ignis}" width="52" height="75" alt="Dragon King Ignis">`;
+  const hasProgress = totalStars() > 0 || saveData.orderIdx > 0;
+  $('btn-start').textContent = hasProgress ? `Continue Order #${saveData.orderIdx + 1}` : 'Play Hungries 3D!';
+  $('btn-title-reset').hidden = !hasProgress;
+}
+
+// ===========================================================================
+// SIMULATION & 3D RENDER LOOP
+// ===========================================================================
+const projVec = new THREE.Vector3();
+let camFollowX = 0;
+
+function update(dt) {
+  animTime += dt;
+  if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) $('toast').classList.remove('show'); }
+  if (bellTimer > 0) bellTimer -= dt;
+  if (cookAnimTimer > 0) cookAnimTimer -= dt;
+
+  const rec = currentRecipe();
+  const cookDone = rec.steps.some((s, i) => s.type === 'cook' && isStepDone(i));
+  if ((cookDone || cookAnimTimer > 0) && !dishReady && Math.random() < dt * 7) {
+    const m = new THREE.Mesh(pGeo, new THREE.MeshBasicMaterial({ color: Math.random() > 0.4 ? '#f7f3e8' : '#c9e0ea' }));
+    m.position.set(to3DX(35) + (Math.random() - 0.5) * 0.4, 1.65, to3DZ(46) + (Math.random() - 0.5) * 0.4);
+    scene.add(m);
+    steamParticles.push({ mesh: m, vy: 1.0 + Math.random() * 0.7, life: 0.9 });
+  }
+  if (dishServed && Math.random() < dt * 4) {
+    const m = new THREE.Mesh(pGeo, new THREE.MeshBasicMaterial({ color: '#f7f3e8' }));
+    m.position.set(to3DX(288) + (Math.random() - 0.5) * 0.45, 1.85, to3DZ(108));
+    scene.add(m);
+    steamParticles.push({ mesh: m, vy: 0.9, life: 0.85 });
+  }
+  for (const p of steamParticles) { p.mesh.position.y += p.vy * dt; p.mesh.scale.setScalar(Math.max(0.2, p.life)); p.life -= dt; if (p.life <= 0) scene.remove(p.mesh); }
+  steamParticles.splice(0, steamParticles.length, ...steamParticles.filter(p => p.life > 0));
+
+  for (const p of particles) {
+    p.mesh.position.x += p.vx * dt; p.mesh.position.y += p.vy * dt; p.mesh.position.z += p.vz * dt;
+    p.vy -= 7.5 * dt; p.mesh.rotation.x += dt * 6; p.mesh.rotation.y += dt * 4;
+    p.life -= dt; if (p.life <= 0) scene.remove(p.mesh);
+  }
+  particles.splice(0, particles.length, ...particles.filter(p => p.life > 0));
+
+  if (mode === 'playing') {
+    let dx = ((held.has('arrowright') || held.has('d') || touchHeld.has('right')) ? 1 : 0) - ((held.has('arrowleft') || held.has('a') || touchHeld.has('left')) ? 1 : 0);
+    let dy = ((held.has('arrowdown') || held.has('s') || touchHeld.has('down')) ? 1 : 0) - ((held.has('arrowup') || held.has('w') || touchHeld.has('up')) ? 1 : 0);
+    let moving = false;
+    const SPEED = 96;
+    if (dx !== 0 || dy !== 0) {
+      ellie.path = []; ellie.targetStation = null;
+      const len = Math.hypot(dx, dy);
+      dx = (dx / len) * SPEED * dt; dy = (dy / len) * SPEED * dt;
+      if (!isBlocked(ellie.x + dx, ellie.y)) ellie.x += dx;
+      if (!isBlocked(ellie.x, ellie.y + dy)) ellie.y += dy;
+      if (dx !== 0) ellie.facing = dx > 0 ? 1 : -1;
+      moving = true;
+    } else if (ellie.path.length > 0) {
+      const tgt = ellie.path[0];
+      const pdx = tgt.x - ellie.x, pdy = tgt.y - ellie.y;
+      const dist = Math.hypot(pdx, pdy), step = SPEED * dt;
+      if (dist <= step + 0.5) { ellie.x = tgt.x; ellie.y = tgt.y; ellie.path.shift(); }
+      else { ellie.x += (pdx / dist) * step; ellie.y += (pdy / dist) * step; if (Math.abs(pdx) > 0.3) ellie.facing = pdx > 0 ? 1 : -1; }
+      moving = true;
+      if (ellie.path.length === 0 && ellie.targetStation) {
+        const tid = ellie.targetStation; ellie.targetStation = null; openStation(tid);
+      }
+    }
+    if (moving) {
+      ellie.walkAnim += dt * 9;
+      stepSoundTimer -= dt;
+      if (stepSoundTimer <= 0) { sfx.step(); stepSoundTimer = 0.24; }
+    } else {
+      ellie.walkAnim = 0;
+    }
+  }
+}
+
+function sync3D(dt) {
+  const rec = currentRecipe();
+  const cookDone = rec.steps.some((s, i) => s.type === 'cook' && isStepDone(i));
+  const hasAnyStep = completedSteps.length > 0;
+
+  // Stove dynamic 3D vessel, flame & oven glow
+  for (const [k, grp] of Object.entries(vessel3D)) {
+    grp.visible = hasAnyStep && !dishReady && k === rec.vessel;
+  }
+  const fireOn = (cookDone || cookAnimTimer > 0) && !dishReady;
+  flameDisc.visible = fireOn;
+  ovenWinMat.color.set(fireOn ? '#f0be46' : '#3c4b66');
+  stoveLight.intensity = fireOn ? 18 + Math.sin(animTime * 14) * 5 : 0;
+  sconceLight.intensity = 7 + Math.sin(animTime * 3.5) * 1.2;
+
+  // Green Counter bell hop & served dish
+  bellGroup.position.y = 1.19 + (bellTimer > 0 ? Math.abs(Math.sin(animTime * 24)) * 0.14 : 0);
+  servedDishMesh.visible = dishServed;
+
+  // Chef Ellie 3D standee pose, mirror flip (DoubleSide prevents culling!), and hop
+  let fName = 'idle_0';
+  if (dishServed) fName = 'cheer_0';
+  else if (dishReady) fName = ellie.walkAnim > 0 ? (Math.floor(ellie.walkAnim) % 2 === 0 ? 'carry_0' : 'carry_1') : 'carry_0';
+  else if (ellie.walkAnim > 0) fName = ['walk_0','walk_1','walk_2','walk_3'][Math.floor(ellie.walkAnim) % 4];
+  else fName = Math.floor(animTime * 2) % 2 === 0 ? 'idle_0' : 'idle_1';
+  if (ellieMat.map !== ellieTexs[fName]) { ellieMat.map = ellieTexs[fName]; ellieMat.needsUpdate = true; }
+  const hopY = ellie.walkAnim > 0 ? Math.abs(Math.sin(ellie.walkAnim * 1.5)) * 0.15 : 0;
+  ellieMesh.position.set(to3DX(ellie.x), 0.04 + hopY, to3DZ(ellie.y));
+  ellieMesh.scale.x = ellie.facing >= 0 ? 1 : -1;
+
+  carryDishMesh.visible = dishReady && !dishServed;
+  carryDishMesh.position.set(to3DX(ellie.x) + ellie.facing * 0.05, 1.2 + hopY, to3DZ(ellie.y) + 0.42);
+
+  // VIP gentle bob / Boss aura ring & orbiting stars
+  const vipHop = dishServed ? Math.abs(Math.sin(animTime * 9)) * 0.28 : (Math.sin(animTime * 2.5) > 0.7 ? 0.05 : 0);
+  vipMesh.position.y = 0.04 + vipHop;
+  if (rec.isBoss) {
+    bossAura.visible = true;
+    const pulse = 1.0 + Math.sin(animTime * 4) * 0.08;
+    bossAura.scale.set(pulse, pulse, 1);
+    bossAura.material.color.set(Math.sin(animTime * 5) > 0 ? '#f0be46' : '#cf4e41');
+    bossOrbitGroup.visible = true;
+    bossOrbitGroup.rotation.y += dt * 1.4;
+    bossOrbitGroup.position.y = 1.35 + Math.sin(animTime * 3) * 0.14;
+  } else {
+    bossAura.visible = false;
+    bossOrbitGroup.visible = false;
+  }
+
+  // Hovering golden breadcrumb path cubes
+  crumbPool.forEach((m, i) => {
+    const pt = ellie.path[i * 2];
+    if (pt) {
+      m.visible = true;
+      m.position.set(to3DX(pt.x), 0.16 + Math.sin(animTime * 6 + i) * 0.05, to3DZ(pt.y));
+    } else m.visible = false;
+  });
+
+  // Smoothly framed 3D camera
+  camFollowX = THREE.MathUtils.damp(camFollowX, Math.max(-1.0, Math.min(1.0, to3DX(ellie.x) * 0.12)), 4, dt);
+  if (highCam) {
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, camFollowX * 0.3, 5, dt);
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, 25.0, 5, dt);
+    camera.position.z = THREE.MathUtils.damp(camera.position.z, 12.2, 5, dt);
+    camera.lookAt(camFollowX * 0.15, 0.2, 0.2);
+  } else {
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, camFollowX * 0.7, 5, dt);
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, 17.8, 5, dt);
+    camera.position.z = THREE.MathUtils.damp(camera.position.z, 22.8, 5, dt);
+    camera.lookAt(camFollowX * 0.35, 0.55, 0.25);
+  }
+
+  // Highlight pads + projected petite station pills (single pill per station — zero duplicates!)
+  let beaconId = null;
+  if (mode === 'playing') {
+    if (dishReady) beaconId = 'counter';
+    else {
+      const next = getNextPendingIndices();
+      if (next.length > 0) {
+        const s = rec.steps[next[0]];
+        beaconId = s.type === 'cook' ? 'stove' : (tray.includes(s.id) ? 'stove' : ITEMS[s.id].station);
+      }
+    }
+  }
+  const near = mode === 'playing' ? getNearestStation(30) : null;
+  const activeId = (hoverStation || near)?.id || null;
+
+  for (const st of STATIONS) {
+    const isAct = st.id === activeId;
+    const isBeacon = st.id === beaconId;
+    const pad = highlightPads[st.id];
+    pad.visible = isAct || (isBeacon && Math.sin(animTime * 5) > 0);
+    pad.material.color.set(isAct ? '#fae588' : '#f0be46');
+
+    if (mode === 'playing') {
+      projVec.copy(stationAnchors[st.id]).project(camera);
+      const el = labelEls[st.id];
+      el.style.left = `${(projVec.x * 0.5 + 0.5) * 100}%`;
+      el.style.top = `${(-projVec.y * 0.5 + 0.5) * 100}%`;
+      const baseLbl = st.id === 'counter' ? 'Counter' : st.label;
+      const actWord = showTouchPad ? 'Tap' : '[Space]';
+      el.textContent = isAct
+        ? (st.id === 'counter' ? (dishReady ? `Serve! ${actWord}` : `Order ${actWord}`) : `${baseLbl} ${actWord}`)
+        : baseLbl;
+      el.className = `wlabel ${st.id}` + (isAct ? ' active' : (isBeacon ? ' beacon' : ''));
+    }
+  }
+  if (showTouchPad && mode === 'playing') {
+    const ab = $('btn-touch-act');
+    if (near) {
+      ab.textContent = near.id === 'counter' ? (dishReady ? 'Serve!' : 'Order') : 'Open';
+      ab.className = 'tact' + (near.id === 'counter' && dishReady ? ' serve' : '');
+    } else {
+      ab.textContent = dishReady ? 'Go Serve' : 'Go Next';
+      ab.className = 'tact';
+    }
+  }
+}
+
+let lastT = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000));
+  lastT = now;
+  update(dt);
+  sync3D(dt);
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+// ===========================================================================
+// BOOT
+// ===========================================================================
+labelsLayer.classList.add('hidden');
+initTitleScreen();
+renderHud();
+resizeCanvas();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

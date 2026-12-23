@@ -579,6 +579,7 @@ ITEM_ORDER = [
     ("lettuce_tomato", "fridges", False),
     ("strawberries", "fridges", False),
     ("whipped_cream", "fridges", False),
+    ("prime_steak", "fridges", False),
     ("pickle_jar", "fridges", True),
     ("fizzy_soda", "fridges", True),
     # Pantry — Dry Goods & Sauces
@@ -598,6 +599,11 @@ ITEM_ORDER = [
     ("dish_berry_pancakes", "dish", False),
     ("dish_fish_chowder", "dish", False),
     ("dish_chocolate_tart", "dish", False),
+    # 4 Boss Signature Dishes
+    ("dish_volcano_steak", "dish", False),
+    ("dish_pirate_feast", "dish", False),
+    ("dish_meteor_burger", "dish", False),
+    ("dish_dragon_banquet", "dish", False),
 ]
 
 
@@ -974,6 +980,88 @@ def draw_icon(s: Sprite, name: str) -> None:
         s.circle(15, 8, 2, CREAM_L, fill=True)
         s.circle(11, 6, 2, RED_B, fill=True)
         s.px(11, 3, GLD_L)
+
+    elif name == "prime_steak":
+        # Thick marbled ribeye cut on subtle bone rim
+        s.ellipse(3, 8, 20, 19, RED_D, fill=True)
+        s.ellipse(3, 6, 20, 16, RED_M, fill=True)
+        s.ellipse(4, 7, 19, 14, RED_B, fill=True)
+        # Cream fat marbling & T-bone accent
+        s.line(7, 8, 12, 12, CREAM_L)
+        s.line(12, 12, 17, 9, CREAM_L)
+        s.circle(11, 11, 1, CREAM_L, fill=True)
+        s.px(6, 9, RED_L)
+        s.px(15, 8, RED_L)
+
+    elif name == "dish_volcano_steak":
+        # Ceramic dinner plate with sizzling seared steak, butter pat & red chili spark!
+        s.ellipse(2, 11, 21, 20, CREAM_D, fill=True)
+        s.ellipse(2, 10, 20, 19, CREAM_L, fill=True)
+        s.ellipse(3, 11, 19, 18, RED_B, fill=False)
+        s.ellipse(5, 8, 18, 16, WD_D, fill=True)
+        s.ellipse(5, 7, 17, 14, WD_M, fill=True)
+        # Sear marks & melting golden herb butter
+        s.line(7, 9, 10, 13, DARK)
+        s.line(12, 8, 15, 12, DARK)
+        s.rect(9, 9, 13, 11, GLD_B, fill=True)
+        s.px(10, 9, GLD_L)
+        # Fiery red chili & herb garnish
+        s.line(15, 6, 18, 9, RED_B)
+        s.px(17, 5, GRN_B)
+        s.px(10, 4, GLD_L)
+        s.px(13, 5, RED_L)
+
+    elif name == "dish_pirate_feast":
+        # Deep sea-captain bowl overflowing with golden fish, pasta & melted cheese
+        s.ellipse(2, 10, 21, 20, ST_D, fill=True)
+        s.ellipse(2, 9, 20, 16, ST_L, fill=True)
+        s.ellipse(4, 8, 19, 14, RED_B, fill=True)
+        # Golden spaghetti & crisp fish fillet
+        s.line(6, 10, 16, 10, GLD_B)
+        s.line(7, 12, 15, 12, GLD_M)
+        s.polygon([(6, 8), (14, 6), (17, 10), (9, 11)], AQUA, fill=True)
+        s.line(8, 7, 13, 7, ST_L)
+        s.px(10, 10, GLD_L)
+        s.rect(14, 5, 16, 6, GRN_B, fill=True)
+        s.px(7, 5, CREAM_L)
+
+    elif name == "dish_meteor_burger":
+        # Tall double-stack galactic burger topped with sunny egg & golden spark!
+        s.ellipse(2, 14, 21, 21, ST_M, fill=True)
+        s.ellipse(2, 13, 20, 20, CREAM_L, fill=True)
+        s.rect(5, 16, 18, 18, GLD_M, fill=True)  # bottom bun
+        s.rect(5, 14, 18, 16, WD_D, fill=True)   # patty 1
+        s.rect(5, 13, 18, 14, GLD_B, fill=True)  # cheese 1
+        s.rect(5, 11, 18, 13, WD_D, fill=True)   # patty 2
+        s.rect(5, 10, 18, 11, GRN_B, fill=True)  # lettuce
+        s.rect(6, 9, 17, 10, RED_B, fill=True)   # tomato
+        s.ellipse(5, 4, 18, 10, GLD_B, fill=True)# top bun
+        # Star egg topper / meteor glow!
+        s.circle(11, 4, 2, CREAM_L, fill=True)
+        s.px(11, 4, GLD_B)
+        s.px(17, 5, AQUA)
+        s.px(5, 5, GLD_L)
+
+    elif name == "dish_dragon_banquet":
+        # Grand royal chocolate-berry-honey tart topped with a tiny golden crown!
+        s.ellipse(2, 14, 21, 21, GLD_M, fill=True)
+        s.ellipse(2, 13, 20, 20, CREAM_L, fill=True)
+        s.ellipse(4, 10, 19, 18, GLD_B, fill=True)
+        s.ellipse(5, 9, 18, 15, WD_D, fill=True)
+        s.ellipse(6, 10, 17, 14, WD_M, fill=True)
+        # Cream & golden honey drizzle + ruby berries
+        s.circle(7, 9, 2, CREAM_L, fill=True)
+        s.circle(16, 9, 2, CREAM_L, fill=True)
+        s.circle(9, 11, 1, RED_B, fill=True)
+        s.circle(14, 11, 1, RED_B, fill=True)
+        # Tiny golden crown on top!
+        s.rect(9, 5, 14, 8, GLD_B, fill=True)
+        s.px(9, 4, GLD_L)
+        s.px(11, 3, GLD_L)
+        s.px(12, 3, GLD_L)
+        s.px(14, 4, GLD_L)
+        s.px(11, 6, RED_B)
+        s.px(13, 6, AQUA)
 
     apply_selout(s, DARK)
 

@@ -604,12 +604,277 @@ def build_walkable_bg() -> Image.Image:
     return bg
 
 
+# ---------------------------------------------------------------------------
+# 1B. Four Epic & Funny 36x52 Boss VIP Customers
+# ---------------------------------------------------------------------------
+BOSS_ORDER = [
+    "boss_blazebeard",
+    "boss_krakenbeard",
+    "boss_luna",
+    "boss_ignis",
+]
+
+
+def draw_boss_sprite(s: Sprite, name: str) -> None:
+    """Draw a grand 36x52 pixel-art Boss VIP customer (1px transparent border kept)."""
+    if name == "boss_blazebeard":
+        # Fiery Master Chef Judge — towering crimson/gold toque + braided orange beard + gold ladle!
+        # Towering toque crown
+        s.circle(12, 7, 4, CREAM_D, fill=True)
+        s.circle(23, 7, 4, CREAM_D, fill=True)
+        s.circle(17, 5, 5, CREAM_D, fill=True)
+        s.circle(12, 6, 3, CREAM_L, fill=True)
+        s.circle(17, 5, 4, CREAM_L, fill=True)
+        s.circle(22, 7, 3, CREAM_M, fill=True)
+        s.rect(10, 7, 25, 13, CREAM_M, fill=True)
+        s.rect(11, 7, 22, 12, CREAM_L, fill=True)
+        s.line(14, 5, 14, 11, CREAM_M)
+        s.line(20, 5, 20, 11, CREAM_D)
+        # Crimson & gold judge hat band
+        s.rect(10, 12, 25, 14, RED_M, fill=True)
+        s.rect(10, 12, 23, 13, RED_B, fill=True)
+        s.rect(16, 12, 19, 14, GLD_B, fill=True)
+        s.px(17, 12, GLD_L)
+        # Head
+        bm.rrect(s, 11, 15, 24, 24, SK_M, cut=2)
+        bm.rrect(s, 11, 15, 22, 23, SK_L, cut=2)
+        # Stern-funny bushy fiery brows + eyes
+        s.line(12, 17, 15, 18, RED_B)
+        s.line(20, 18, 23, 17, RED_B)
+        s.rect(13, 19, 14, 20, DARK, fill=True)
+        s.px(13, 19, CREAM_L)
+        s.rect(21, 19, 22, 20, DARK, fill=True)
+        s.px(21, 19, CREAM_L)
+        # Big braided fiery beard!
+        s.ellipse(9, 21, 26, 31, RED_M, fill=True)
+        s.ellipse(10, 21, 24, 29, RED_B, fill=True)
+        s.ellipse(12, 22, 22, 28, GLD_M, fill=True)
+        s.rect(15, 25, 20, 32, RED_B, fill=True)
+        s.rect(16, 26, 19, 32, GLD_B, fill=True)
+        s.rect(16, 31, 19, 32, GLD_L, fill=True)
+        s.line(13, 23, 22, 23, CREAM_L)  # mustache
+        # Dark Master Judge coat with crimson trim & 3 golden star medals
+        s.rect(7, 27, 28, 43, DARK, fill=True)
+        s.rect(8, 27, 26, 42, SHADOW, fill=True)
+        s.line(10, 27, 10, 42, RED_B)
+        s.line(25, 27, 25, 42, RED_M)
+        s.rect(16, 27, 19, 42, RED_M, fill=True)
+        for my in (33, 36, 39):
+            s.rect(12, my, 13, my + 1, GLD_B, fill=True)
+            s.px(12, my, GLD_L)
+            s.rect(22, my, 23, my + 1, GLD_B, fill=True)
+        # Arms + gleaming golden tasting ladle!
+        s.rect(4, 28, 7, 38, SHADOW, fill=True)
+        s.rect(4, 38, 7, 40, SK_L, fill=True)
+        s.rect(28, 28, 31, 36, SHADOW, fill=True)
+        s.rect(28, 36, 31, 38, SK_M, fill=True)
+        s.line(30, 35, 32, 21, GLD_M)
+        s.circle(31, 19, 3, GLD_B, fill=True)
+        s.px(30, 18, GLD_L)
+        # Boots
+        s.rect(11, 43, 15, 48, SHADOW, fill=True)
+        s.rect(20, 43, 24, 48, SHADOW, fill=True)
+        s.rect(10, 48, 16, 50, DARK, fill=True)
+        s.rect(19, 48, 25, 50, DARK, fill=True)
+        s.px(11, 48, ST_M)
+        s.px(20, 48, ST_M)
+
+    elif name == "boss_krakenbeard":
+        # Seven-Seas Pirate Boss — tricorne hat, eyepatch, teal/red coat & parrot!
+        # Wide pirate tricorne hat
+        s.polygon([(4, 13), (18, 3), (32, 13), (27, 15), (9, 15)], DARK, fill=True)
+        s.polygon([(6, 12), (18, 5), (30, 12)], SHADOW, fill=True)
+        s.line(6, 13, 30, 13, GLD_B)
+        # Golden skull/anchor crest
+        s.circle(18, 10, 2, GLD_B, fill=True)
+        s.px(18, 9, GLD_L)
+        # Face & bandana
+        s.rect(10, 14, 25, 16, RED_B, fill=True)
+        bm.rrect(s, 11, 16, 24, 25, SK_M, cut=2)
+        bm.rrect(s, 11, 16, 22, 24, SK_L, cut=2)
+        # Eyepatch on left eye + gleaming right eye
+        s.line(11, 17, 24, 20, DARK)
+        s.rect(12, 19, 15, 21, DARK, fill=True)
+        s.rect(20, 19, 21, 21, DARK, fill=True)
+        s.px(20, 19, CREAM_L)
+        # Big dark captain's beard
+        s.ellipse(10, 22, 25, 31, DARK, fill=True)
+        s.ellipse(11, 22, 23, 29, SHADOW, fill=True)
+        s.line(14, 24, 21, 24, RED_M)
+        # Sea-teal & crimson captain's coat with gold epaulettes
+        s.rect(7, 28, 28, 43, ST_D, fill=True)
+        s.rect(8, 28, 25, 42, ST_M, fill=True)
+        s.rect(14, 28, 21, 41, CREAM_L, fill=True)
+        s.rect(14, 28, 15, 42, RED_B, fill=True)
+        s.rect(20, 28, 21, 42, RED_B, fill=True)
+        # Gold shoulder epaulettes & big brass belt buckle
+        s.rect(6, 27, 11, 29, GLD_B, fill=True)
+        s.rect(24, 27, 29, 29, GLD_B, fill=True)
+        s.rect(8, 37, 27, 39, WD_D, fill=True)
+        s.rect(15, 36, 20, 40, GLD_B, fill=True)
+        s.rect(16, 37, 19, 39, WD_D, fill=True)
+        # Arms
+        s.rect(4, 29, 7, 38, ST_D, fill=True)
+        s.rect(4, 38, 7, 40, SK_L, fill=True)
+        s.rect(28, 29, 31, 38, ST_D, fill=True)
+        s.rect(28, 38, 31, 40, SK_M, fill=True)
+        # Cute bright green & red parrot perched on shoulder!
+        s.circle(6, 23, 3, GRN_B, fill=True)
+        s.px(5, 22, GRN_L)
+        s.px(6, 20, RED_B)
+        s.px(8, 22, GLD_L)  # beak
+        s.line(4, 25, 3, 28, RED_B)  # tail
+        # Sea boots
+        s.rect(10, 43, 15, 48, WD_D, fill=True)
+        s.rect(20, 43, 25, 48, WD_D, fill=True)
+        s.rect(9, 48, 16, 50, DARK, fill=True)
+        s.rect(19, 48, 26, 50, DARK, fill=True)
+
+    elif name == "boss_luna":
+        # Galactic Space Commander — rounded white helmet, aqua visor & retro spacesuit!
+        # Tiny golden antenna on helmet
+        s.line(25, 10, 29, 4, ST_M)
+        s.circle(29, 4, 2, GLD_B, fill=True)
+        s.px(29, 3, GLD_L)
+        # Big glossy space helmet
+        s.circle(17, 15, 9, ST_M, fill=True)
+        s.circle(17, 14, 8, CREAM_L, fill=True)
+        s.circle(16, 13, 7, CREAM_L, fill=True)
+        # Glowing curved aqua/gold visor
+        bm.rrect(s, 11, 11, 23, 19, ST_D, cut=2)
+        bm.rrect(s, 12, 12, 22, 18, AQUA, cut=2)
+        s.line(13, 13, 18, 13, ST_L)
+        s.px(13, 14, CREAM_L)
+        s.px(20, 16, GLD_L)  # reflected star!
+        # Cute smiling face silhouette softly visible behind visor? Keep visor crisp retro-iconic!
+        s.rect(11, 22, 23, 24, BRY_M, fill=True)  # plum neck ring
+        # Bulky astro suit torso with shoulder pads
+        bm.rrect(s, 6, 24, 28, 30, ST_M, cut=2)
+        bm.rrect(s, 7, 24, 26, 29, CREAM_L, cut=2)
+        s.rect(9, 28, 25, 42, CREAM_M, fill=True)
+        s.rect(9, 28, 23, 41, CREAM_L, fill=True)
+        # Cosmic plum trim & star emblem chest pack
+        s.rect(12, 30, 22, 36, ST_D, fill=True)
+        s.rect(13, 31, 21, 35, SHADOW, fill=True)
+        s.rect(14, 32, 15, 34, RED_B, fill=True)
+        s.rect(17, 32, 18, 34, GRN_B, fill=True)
+        s.rect(20, 32, 20, 34, GLD_B, fill=True)
+        s.rect(9, 39, 25, 41, BRY_M, fill=True)
+        s.rect(16, 39, 18, 41, GLD_B, fill=True)
+        # Arms & gloves
+        s.rect(5, 29, 9, 37, CREAM_L, fill=True)
+        s.rect(4, 36, 9, 39, BRY_M, fill=True)
+        s.rect(25, 29, 29, 37, CREAM_M, fill=True)
+        s.rect(25, 36, 30, 39, BRY_D, fill=True)
+        # Astro boots
+        s.rect(10, 42, 15, 48, CREAM_M, fill=True)
+        s.rect(19, 42, 24, 48, CREAM_M, fill=True)
+        s.rect(9, 47, 16, 50, BRY_M, fill=True)
+        s.rect(18, 47, 25, 50, BRY_M, fill=True)
+        s.line(10, 47, 14, 47, BRY_L)
+        s.line(19, 47, 23, 47, BRY_L)
+
+    elif name == "boss_ignis":
+        # Royal Dragon King Final Boss — crimson dragon, golden crown, horns, wings & plum cape!
+        # Dragon wings peeking behind shoulders
+        s.polygon([(11, 25), (2, 18), (3, 30), (9, 34)], RED_D, fill=True)
+        s.polygon([(10, 26), (4, 21), (5, 29)], BRY_M, fill=True)
+        s.polygon([(24, 25), (33, 18), (32, 30), (26, 34)], RED_D, fill=True)
+        s.polygon([(25, 26), (31, 21), (30, 29)], BRY_M, fill=True)
+        # Curved ivory horns
+        s.polygon([(10, 12), (6, 4), (13, 9)], CREAM_L, fill=True)
+        s.line(7, 5, 11, 10, CREAM_D)
+        s.polygon([(25, 12), (29, 4), (22, 9)], CREAM_L, fill=True)
+        s.line(28, 5, 24, 10, CREAM_D)
+        # Golden royal crown perched between horns!
+        s.rect(12, 8, 23, 12, GLD_M, fill=True)
+        s.rect(12, 8, 21, 11, GLD_B, fill=True)
+        s.polygon([(12, 8), (14, 4), (16, 8)], GLD_B, fill=True)
+        s.polygon([(16, 8), (18, 2), (20, 8)], GLD_L, fill=True)
+        s.polygon([(20, 8), (22, 4), (23, 8)], GLD_B, fill=True)
+        s.px(18, 9, RED_B)
+        s.px(14, 10, AQUA)
+        s.px(21, 10, GRN_B)
+        # Friendly-epic dragon head & snout
+        bm.rrect(s, 10, 12, 25, 23, RED_M, cut=2)
+        bm.rrect(s, 10, 12, 23, 21, RED_B, cut=2)
+        # Golden dragon eyes + cheerful snout grin!
+        s.rect(12, 15, 14, 17, GLD_L, fill=True)
+        s.px(13, 16, DARK)
+        s.rect(21, 15, 23, 17, GLD_L, fill=True)
+        s.px(22, 16, DARK)
+        # Snout ridge & nostrils + happy grin with little fangs
+        s.rect(13, 19, 22, 22, RED_L, fill=True)
+        s.px(15, 20, DARK)
+        s.px(20, 20, DARK)
+        s.line(14, 22, 21, 22, DARK)
+        s.px(15, 22, CREAM_L)
+        s.px(20, 22, CREAM_L)
+        # Royal plum cape & golden belly scales
+        s.polygon([(7, 24), (28, 24), (31, 45), (4, 45)], BRY_D, fill=True)
+        s.polygon([(7, 24), (24, 24), (25, 45), (4, 45)], BRY_M, fill=True)
+        s.rect(10, 24, 25, 27, CREAM_L, fill=True)
+        s.px(13, 25, DARK)
+        s.px(18, 26, DARK)
+        s.px(22, 25, DARK)
+        s.ellipse(12, 27, 23, 44, GLD_M, fill=True)
+        s.ellipse(13, 27, 22, 43, GLD_B, fill=True)
+        for sy in (30, 34, 38, 42):
+            s.line(14, sy, 21, sy, GLD_D)
+        s.line(14, 29, 20, 29, GLD_L)
+        # Strong little clawed dragon feet
+        s.rect(10, 44, 15, 49, RED_B, fill=True)
+        s.rect(20, 44, 25, 49, RED_B, fill=True)
+        s.px(10, 49, CREAM_L)
+        s.px(12, 49, CREAM_L)
+        s.px(20, 49, CREAM_L)
+        s.px(22, 49, CREAM_L)
+
+    s.outline(DARK, where="outside")
+
+
+def build_boss_customers() -> dict[str, Image.Image]:
+    s = bm.new_sprite(36, 52)
+    out: dict[str, Image.Image] = {}
+    for i, name in enumerate(BOSS_ORDER):
+        if i > 0:
+            s.add_frame(copy=False)
+            s.use(frame=i + 1)
+        draw_boss_sprite(s, name)
+        img = s.composite(i + 1)
+        out[name] = img
+        save_nearest(img, PREVIEWS_DIR / f"{name}_4x.png", scale=4)
+    s.set_duration(500, frames="all")
+    s.save_spritesheet(str(ASSETS_DIR / "boss-customers.png"), scale=1, padding=0)
+    s.preview(str(PREVIEWS_DIR / "boss_customers_preview.png"), scale=4, cols=4)
+    s.stats()
+    return out
+
+
+def build_pwa_icons(ellie_idle: Image.Image) -> None:
+    """Create crisp nearest-neighbor iPad/PWA app icons featuring Chef Ellie (opaque bg for iOS)."""
+    base = bm.new_sprite(48, 48)
+    base.rect(0, 0, 47, 47, DARK, fill=True)
+    bm.rrect(base, 2, 2, 45, 45, RED_B, cut=4)
+    bm.rrect(base, 4, 4, 43, 43, GLD_B, cut=3)
+    bm.rrect(base, 6, 6, 41, 41, GRN_D, cut=2)
+    bm.rrect(base, 7, 7, 40, 40, CREAM_L, cut=2)
+    icon_48 = base.composite(1)
+    icon_48.alpha_composite(ellie_idle, (8, 3))
+    for fname, sz in [("apple-touch-icon.png", 180), ("icon-192.png", 192), ("icon-512.png", 512)]:
+        resized = icon_48.resize((sz, sz), Image.Resampling.NEAREST)
+        resized.save(ASSETS_DIR / fname)
+    print("Generated iPad/PWA icons: apple-touch-icon.png (180), icon-192.png, icon-512.png")
+
+
 def main() -> None:
-    print("Building production assets for Hungries Restaurant (with nicer Chef Ellie!)...")
+    print("Building production assets for Hungries Restaurant (with Bosses & iPad icons!)...")
     ellie_frames, _ = build_new_chef_ellie()
     _, vips = bm.build_vip_customers()
+    bosses = build_boss_customers()
     items = bm.build_items_atlas()
     bg = build_walkable_bg()
+    build_pwa_icons(ellie_frames[0])
 
     # Compose updated preview scenes with the nicer Chef Ellie too (for mockup PDF sync)
     from PIL import ImageDraw
@@ -667,6 +932,8 @@ def main() -> None:
         },
         "vips": {k: png_b64(v, 1) for k, v in vips.items()},
         "vips_ui": {k: png_b64(v, 2) for k, v in vips.items()},
+        "bosses": {k: png_b64(v, 1) for k, v in bosses.items()},
+        "bosses_ui": {k: png_b64(v, 2) for k, v in bosses.items()},
         "items": {k: png_b64(v, 1) for k, v in items.items()},
         "items_ui": {k: png_b64(v, 2) for k, v in items.items()},
         "palette": bm.HUNGRIES_PALETTE,

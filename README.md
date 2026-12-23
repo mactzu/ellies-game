@@ -1,45 +1,44 @@
 # Hungries Restaurant (*Ellie's Game*)
 
-A kid-friendly, forgiving pixel-art cooking & ordering puzzle game built for Ellie. Play directly in any modern browser — zero servers or build tools needed!
+A kid-friendly, forgiving 3D & 2D pixel-art cooking puzzle game built for Ellie — **playable on iPad, phone, and desktop!**
 
-## Versions
-- **Version 2 — 3D Pixel-Art Edition (default):** [index.html](index.html) / [hungries-v2-3d.html](hungries-v2-3d.html)  
-  Cozy HD-2D / cel-shaded 3D voxel diorama (`576×324` nearest-neighbor WebGL pixel buffer powered by local [three.min.js](three.min.js)), crisp pixel shadows (`BasicShadowMap`), stepped 4-band toon lighting, 3D Stove cookware & flames, `[V]` camera toggle (**Cozy 3D** / **High 3D**), upright `32×44` animated Chef Ellie & VIP standees, and slightly smaller, cleaner UI text.
-- **Version 1 — Classic 2D Pixel-Art Edition (retained):** [hungries-v1.html](hungries-v1.html) (git tag/commit `df8a344`)  
-  Original standalone single-file 2D Canvas edition with larger text. Switch between v2 and v1 anytime using the **`v1 (2D)`** link in the top bar or Title Screen!
+## Play on iPad (GitHub Pages)
+**Live URL:** `https://mactzu.github.io/ellies-game/`
 
-Each version keeps its own browser `localStorage` save (`ellies-game:hungries:v2` and `ellies-game:hungries:v1`).
+### Install as a Full-Screen iPad App
+1. Open `https://mactzu.github.io/ellies-game/` in **Safari** on your iPad.
+2. Tap the **Share** button (square with arrow) → **Add to Home Screen**.
+3. Tap **Add** — Hungries 3D launches full-screen with Chef Ellie's pixel icon!
 
-## How to Play
-1. **Take the VIP Order** at the **Green Counter** (6 important guests with escalating dishes).
-2. **Walk into the Kitchen** (under the red-brick archway) to gather cookware, plates, and fresh/dry ingredients (watch out for fun decoys — click again to put them back anytime!):
-   - **Cupboards** — Frying Pan, Soup Pot, Mixing Bowl, Dinner Plate, Soup Bowl, Dessert Plate
-   - **Fridges** — Butter, Eggs, Cheese, Milk, Beef Patty, Fresh Fish, Lettuce & Tomato, Strawberries, Whipped Cream
-   - **Pantry** — Toast Bread, Pasta, Tomato Sauce, Burger Bun, Flour, Herbs & Spices, Chocolate
-3. **Cook in Order** at the **Stove & Prep Bench** (cookware → ingredients → Cook action → plate/bowl → garnish). Out-of-order steps never end the game — **Chef Ellie** gives a friendly hint!
-4. **Serve at the Green Counter** to ring the bell, earn `★★`–`★★★`, stamp the recipe into the **Hungries Cookbook**, and welcome the next VIP guest (unlocks **Encore VIP Mode** after Order #6!).
+## Versions (All Retained!)
+- **Version 3 — iPad 3D Pixel-Art & Boss VIP Edition (default):** [index.html](index.html) / [hungries-v3-ipad.html](hungries-v3-ipad.html)  
+  10 orders (**6 VIPs + 4 Epic Bosses**), instant **⚡ Bosses** Challenge Board, 3D Boss aura ring & orbiting stars, full iPad touch controls (tap any 3D station, tap any floating pill label, or use the translucent on-screen D-Pad & Action button), responsive Landscape & Portrait layout, and PWA Home Screen icon.
+- **Version 2 — 3D Pixel-Art Edition (retained):** [hungries-v2-3d.html](hungries-v2-3d.html) (commit `3a6f6f7`)
+- **Version 1 — Classic 2D Pixel-Art Edition (retained):** [hungries-v1.html](hungries-v1.html) (commit `df8a344`)
 
-## Controls
-- **Move:** `WASD` / `Arrow Keys`, or **click anywhere** on the 3D/2D floor or any station (Chef Ellie auto-walks under the archway!)
-- **Open / Interact:** `Space` / `Enter` near a station, or click it directly
-- **At the Stove:** Click tray items or press `1`–`6` to add in order, `Space`/`Enter` to cook, `Z` to undo
-- **Shortcuts:** `V` Toggle 3D Camera (v2) · `H` Friendly Hint · `C` Hungries Cookbook · `M` Mute Sound · `?` Help · `Esc` Close drawer/modal
+Each version keeps its own separate browser `localStorage` save (`v1`, `v2`, `v3`).
 
-## The 6 VIP Recipes
-| # | VIP Customer | Dish | Logical Sequence |
-|---|---|---|---|
-| 1 | Mayor Barnaby | Sunny Egg on Toast | Frying Pan → Butter → Eggs → **COOK** → Dinner Plate → Toast Bread |
-| 2 | Critic Colette | Cozy Tomato Pasta | Soup Pot → Pasta → Tomato Sauce → **SIMMER** → Soup Bowl → Cheese |
-| 3 | Sir Reginald | Royal Cheeseburger | Frying Pan → Beef Patty → Cheese → **GRILL** → Dinner Plate → Burger Bun → Lettuce & Tomato |
-| 4 | Pop Star Nova | Golden Berry Pancakes | Mixing Bowl → Flour/Milk/Eggs → Frying Pan → **FLIP** → Dessert Plate → Strawberries |
-| 5 | Prof. Pumpernickel | Creamy Fish Chowder | Soup Pot → Butter → Fresh Fish → Milk → Herbs & Spices → **SIMMER** → Soup Bowl |
-| 6 | Queen Clementine | Crown Chocolate Tart | Mixing Bowl → Flour/Butter/Chocolate → **BAKE** → Dessert Plate → Whipped Cream → Strawberries |
+## All 10 VIP & Boss Orders
+| # | Customer | Type | Dish | Logical Sequence |
+|---|---|---|---|---|
+| 1 | Mayor Barnaby | VIP | Sunny Egg on Toast | Frying Pan → Butter → Eggs → **COOK** → Dinner Plate → Toast Bread |
+| 2 | Critic Colette | VIP | Cozy Tomato Pasta | Soup Pot → Pasta → Tomato Sauce → **SIMMER** → Soup Bowl → Cheese |
+| 3 | Sir Reginald | VIP | Royal Cheeseburger | Frying Pan → Beef Patty → Cheese → **GRILL** → Dinner Plate → Burger Bun → Lettuce & Tomato |
+| 4 | **Chef Blazebeard** | **★ BOSS** | Volcano Pepper Steak | Frying Pan → Butter → Prime Steak → Hot Chili → Herbs & Spices → **SEAR** → Dinner Plate |
+| 5 | Pop Star Nova | VIP | Golden Berry Pancakes | Mixing Bowl → Flour/Milk/Eggs → Frying Pan → **FLIP** → Dessert Plate → Strawberries |
+| 6 | Prof. Pumpernickel | VIP | Creamy Fish Chowder | Soup Pot → Butter → Fresh Fish → Milk → Herbs & Spices → **SIMMER** → Soup Bowl |
+| 7 | **Capt. Krakenbeard** | **★ BOSS** | Captain's Sea Feast | Soup Pot → Butter → Fresh Fish → Pasta → Tomato Sauce → Herbs & Spices → **BOIL** → Soup Bowl → Cheese |
+| 8 | Queen Clementine | VIP | Crown Chocolate Tart | Mixing Bowl → Flour/Butter/Chocolate → **BAKE** → Dessert Plate → Whipped Cream → Strawberries |
+| 9 | **Commander Luna** | **★ BOSS** | Galactic Meteor Burger | Frying Pan → Beef Patty → Cheese → Hot Chili → **GRILL** → Dinner Plate → Burger Bun → Lettuce & Tomato → Eggs |
+| 10 | **Dragon King Ignis** | **★ FINAL BOSS** | Dragon King's Banquet | Mixing Bowl → Flour/Butter/Chocolate/Eggs → **BAKE** → Dessert Plate → Whipped Cream → Strawberries → Honey Jar |
 
-## Rebuilding
+*(Big Boss orders have 9–10 steps while Ellie's tray holds 6 — simply drop the first batch onto the Stove, then grab the plating items!)*
+
+## Rebuilding Locally
 ```bash
 cd pixel-art/hungries
-python3 build.py          # Regenerates sprites, Chef Ellie (32x44, 9 frames) & atlas_payload.json
-python3 build_game.py     # Rebuilds Version 1 (hungries-v1.html)
-python3 build_game_v2.py  # Rebuilds Version 2 (index.html & hungries-v2-3d.html)
-python3 build_mockup_pdf.py
+python3 build.py          # Generates sprites (Ellie, 6 VIPs, 4 Bosses, 39 icons, iPad PWA icons)
+python3 build_game.py     # Rebuilds v1 (hungries-v1.html)
+python3 build_game_v2.py  # Rebuilds v2 (hungries-v2-3d.html)
+python3 build_game_v3.py  # Rebuilds v3 (index.html & hungries-v3-ipad.html)
 ```

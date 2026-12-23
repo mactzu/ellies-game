@@ -1,0 +1,104 @@
+{
+ "frames": [
+  {
+   "filename": "frame_0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 52
+   },
+   "duration": 500
+  },
+  {
+   "filename": "frame_1",
+   "frame": {
+    "x": 36,
+    "y": 0,
+    "w": 36,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 52
+   },
+   "duration": 500
+  },
+  {
+   "filename": "frame_2",
+   "frame": {
+    "x": 0,
+    "y": 52,
+    "w": 36,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 52
+   },
+   "duration": 500
+  },
+  {
+   "filename": "frame_3",
+   "frame": {
+    "x": 36,
+    "y": 52,
+    "w": 36,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 52
+   },
+   "duration": 500
+  }
+ ],
+ "meta": {
+  "app": "pixelstudio",
+  "version": "1.0.0",
+  "image": "boss-customers.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 72,
+   "h": 104
+  },
+  "scale": "1",
+  "frameTags": []
+ }
+}
