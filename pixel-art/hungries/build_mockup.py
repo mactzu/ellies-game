@@ -592,6 +592,9 @@ ITEM_ORDER = [
     ("chocolate", "pantry", False),
     ("hot_chili", "pantry", True),
     ("honey_jar", "pantry", True),
+    ("pizza_dough", "pantry", False),
+    ("rice", "pantry", False),
+    ("taco_shells", "pantry", False),
     # 6 Finished Hero Dishes
     ("dish_egg_toast", "dish", False),
     ("dish_tomato_pasta", "dish", False),
@@ -604,6 +607,13 @@ ITEM_ORDER = [
     ("dish_pirate_feast", "dish", False),
     ("dish_meteor_burger", "dish", False),
     ("dish_dragon_banquet", "dish", False),
+    # 6 Bonus Special Dishes
+    ("dish_honey_waffles", "dish", False),
+    ("dish_margherita_pizza", "dish", False),
+    ("dish_fiesta_tacos", "dish", False),
+    ("dish_berry_sundae", "dish", False),
+    ("dish_fried_rice", "dish", False),
+    ("dish_honey_salmon", "dish", False),
 ]
 
 
@@ -1062,6 +1072,132 @@ def draw_icon(s: Sprite, name: str) -> None:
         s.px(14, 4, GLD_L)
         s.px(11, 6, RED_B)
         s.px(13, 6, AQUA)
+
+    elif name == "pizza_dough":
+        # Fluffy round golden pizza dough ball dusted with flour
+        s.ellipse(3, 12, 20, 20, CREAM_D, fill=True)
+        s.ellipse(4, 8, 19, 18, GLD_L, fill=True)
+        s.ellipse(5, 7, 18, 16, CREAM_L, fill=True)
+        s.ellipse(7, 9, 16, 14, CREAM_M, fill=False)
+        s.px(9, 10, CREAM_L)
+        s.px(14, 11, CREAM_L)
+        s.px(12, 13, CREAM_D)
+
+    elif name == "rice":
+        # Cozy pantry sack of fluffy white jasmine rice
+        rrect(s, 5, 7, 18, 20, CREAM_D, cut=2)
+        rrect(s, 6, 8, 17, 19, CREAM_L, cut=2)
+        s.rect(6, 11, 17, 14, RED_B, fill=True)
+        s.rect(7, 12, 16, 13, RED_L, fill=True)
+        s.line(8, 6, 15, 6, GLD_B)
+        s.rect(10, 4, 13, 7, CREAM_M, fill=True)
+        s.px(9, 16, CREAM_D)
+        s.px(13, 17, CREAM_D)
+        s.px(11, 15, CREAM_M)
+
+    elif name == "taco_shells":
+        # Two crisp folded golden corn taco shells
+        s.polygon([(3, 17), (7, 8), (15, 8), (18, 17)], GLD_M, fill=True)
+        s.polygon([(4, 16), (8, 9), (14, 9), (16, 16)], GLD_B, fill=True)
+        s.polygon([(8, 18), (12, 9), (19, 10), (21, 18)], GLD_M, fill=True)
+        s.polygon([(9, 17), (13, 10), (18, 11), (19, 17)], GLD_L, fill=True)
+        s.px(11, 14, GLD_D)
+        s.px(15, 13, GLD_M)
+        s.px(7, 13, GLD_D)
+
+    elif name == "dish_honey_waffles":
+        # Golden waffle stack on dessert plate with melting butter & honey drizzle
+        s.ellipse(2, 14, 21, 21, CREAM_D, fill=True)
+        s.ellipse(2, 13, 20, 20, CREAM_L, fill=True)
+        rrect(s, 5, 11, 18, 18, GLD_M, cut=2)
+        rrect(s, 5, 7, 18, 14, GLD_B, cut=2)
+        # Crispy waffle grid
+        for gx in (8, 11, 14):
+            s.line(gx, 8, gx, 13, GLD_D)
+        for gy in (9, 12):
+            s.line(6, gy, 17, gy, GLD_D)
+        # Honey sheen + butter pat on top
+        s.line(8, 14, 8, 16, GLD_L)
+        s.line(15, 13, 15, 16, GLD_L)
+        s.rect(9, 6, 14, 8, CREAM_L, fill=True)
+        s.rect(10, 6, 13, 8, GLD_L, fill=True)
+
+    elif name == "dish_margherita_pizza":
+        # Fresh-baked pizza with golden crust, red tomato sauce, melted cheese & basil
+        s.ellipse(2, 10, 21, 20, WD_D, fill=True)
+        s.ellipse(2, 8, 21, 18, GLD_M, fill=True)
+        s.ellipse(3, 9, 20, 17, GLD_B, fill=True)
+        s.ellipse(5, 10, 18, 16, RED_B, fill=True)
+        # Melted mozzarella dollops
+        s.circle(8, 12, 2, CREAM_L, fill=True)
+        s.circle(14, 11, 2, CREAM_L, fill=True)
+        s.circle(11, 14, 2, CREAM_L, fill=True)
+        # Fresh basil leaves
+        s.rect(10, 11, 12, 12, GRN_B, fill=True)
+        s.px(7, 14, GRN_B)
+        s.px(15, 13, GRN_L)
+        s.px(12, 6, GLD_L)
+
+    elif name == "dish_fiesta_tacos":
+        # Trio-style crunchy fiesta tacos on dinner plate with lettuce, tomato & cheese
+        s.ellipse(2, 14, 21, 21, CREAM_D, fill=True)
+        s.ellipse(2, 13, 20, 20, CREAM_L, fill=True)
+        # Taco 1 (left)
+        s.polygon([(4, 16), (6, 9), (12, 9), (14, 16)], GLD_B, fill=True)
+        s.line(6, 10, 11, 10, GRN_B)
+        s.px(7, 9, RED_B)
+        s.px(10, 9, GLD_L)
+        # Taco 2 (front right)
+        s.polygon([(9, 17), (11, 10), (18, 10), (20, 17)], GLD_L, fill=True)
+        s.line(11, 11, 17, 11, GRN_B)
+        s.px(13, 10, RED_B)
+        s.px(16, 10, GLD_B)
+        s.px(15, 14, GLD_M)
+        s.px(8, 14, GLD_M)
+
+    elif name == "dish_berry_sundae":
+        # Sparkly berry-chocolate sundae topped with whipped cream & strawberry
+        s.ellipse(4, 18, 19, 21, ST_M, fill=True)
+        s.polygon([(6, 13), (17, 13), (14, 19), (9, 19)], CREAM_L, fill=True)
+        s.ellipse(5, 9, 18, 14, WD_M, fill=True)  # chocolate scoop
+        s.ellipse(7, 7, 16, 12, BRY_L, fill=True)  # berry scoop
+        s.circle(11, 7, 3, CREAM_L, fill=True)  # whipped cream
+        s.circle(11, 4, 2, RED_B, fill=True)    # strawberry on top
+        s.px(11, 3, GRN_B)
+        s.px(17, 7, GLD_L)
+        s.px(5, 8, AQUA)
+
+    elif name == "dish_fried_rice":
+        # Steaming cozy soup bowl of golden egg fried rice with green herbs
+        s.ellipse(3, 12, 20, 20, ST_D, fill=True)
+        s.ellipse(3, 11, 20, 18, ST_L, fill=True)
+        s.ellipse(4, 9, 19, 15, GLD_L, fill=True)
+        s.ellipse(5, 10, 18, 14, GLD_B, fill=True)
+        # Rice grains, scrambled egg bits & green onion flecks
+        s.px(7, 11, CREAM_L)
+        s.px(10, 10, CREAM_L)
+        s.px(14, 11, CREAM_L)
+        s.px(12, 13, CREAM_L)
+        s.px(8, 13, GLD_M)
+        s.px(15, 12, GRN_B)
+        s.px(9, 12, GRN_B)
+        s.px(12, 9, GRN_L)
+        s.px(13, 6, CREAM_L)  # steam
+        s.px(9, 5, ST_L)
+
+    elif name == "dish_honey_salmon":
+        # Seared salmon fillet glazed in golden honey with fresh garden greens
+        s.ellipse(2, 12, 21, 20, CREAM_D, fill=True)
+        s.ellipse(2, 11, 20, 19, CREAM_L, fill=True)
+        s.ellipse(3, 12, 19, 18, GRN_B, fill=True)
+        s.ellipse(5, 8, 18, 16, RED_M, fill=True)
+        s.ellipse(6, 7, 17, 14, RED_L, fill=True)
+        # Crispy grill stripes & honey gloss
+        s.line(8, 8, 10, 13, WD_D)
+        s.line(12, 8, 14, 13, WD_D)
+        s.line(7, 9, 15, 9, GLD_L)
+        s.circle(16, 12, 2, GRN_L, fill=True)
+        s.px(12, 5, GLD_L)
 
     apply_selout(s, DARK)
 

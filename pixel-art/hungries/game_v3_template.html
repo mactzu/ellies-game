@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
 <title>Hungries Restaurant 3D — iPad &amp; Bosses (v3)</title>
-<meta name="description" content="iPad-ready 3D pixel-art edition of Hungries Restaurant with 6 VIP guests and 4 epic Boss chefs, pirates, space commanders, and a Dragon King!">
+<meta name="description" content="iPad-ready 3D pixel-art edition of Hungries Restaurant with 16 recipes: 6 VIP guests, 4 epic Bosses, and 6 bonus specials!">
 <style>
   :root {
     --dark: #1a1c2c;
@@ -566,7 +566,7 @@
       </div>
       <div class="hud-group">
         <span class="pill order" id="hud-order">Order #1: Mayor Barnaby</span>
-        <span class="pill stars" id="hud-stars">★ 0 / 30</span>
+        <span class="pill stars" id="hud-stars">★ 0 / 48</span>
         <button class="hud-btn boss" id="btn-bosses">⚡ Bosses</button>
         <button class="hud-btn book" id="btn-book">[C] Book</button>
         <button class="hud-btn hint" id="btn-hint">[H] Hint</button>
@@ -614,7 +614,7 @@
     <div class="title-sub">ELLIE'S GAME &bull; VERSION 3 &bull; 3D iPAD &amp; BOSS EDITION</div>
     <div class="title-cast" id="title-cast"></div>
     <p class="title-desc">
-      Now with <strong>4 Epic Boss VIPs</strong> (<strong>10 Orders Total</strong>) &amp; full <strong>iPad Touch Controls</strong>!<br>
+      Now with <strong>4 Epic Boss VIPs</strong> &amp; <strong>6 Bonus Specials</strong> (<strong>16 Recipes Total</strong>) &amp; full <strong>iPad Touch Controls</strong>!<br>
       Tap or walk under the kitchen archway to search the <strong>Pantry</strong>, <strong>Cupboards</strong>, and <strong>Fridges</strong>,
       cook in order at the <strong>Stove</strong>, and impress every VIP &amp; Boss at the <strong>Green Counter</strong>!
     </p>
@@ -791,6 +791,9 @@ const ITEMS = {
   chocolate:      { label: 'Chocolate',     short: 'Choc.',    station: 'pantry',    kind: 'ingredient' },
   hot_chili:      { label: 'Hot Chili',     short: 'Chili',    station: 'pantry',    kind: 'decoy' },
   honey_jar:      { label: 'Honey Jar',     short: 'Honey',    station: 'pantry',    kind: 'decoy' },
+  pizza_dough:    { label: 'Pizza Dough',   short: 'Dough',    station: 'pantry',    kind: 'ingredient' },
+  rice:           { label: 'Fluffy Rice',   short: 'Rice',     station: 'pantry',    kind: 'ingredient' },
+  taco_shells:    { label: 'Taco Shells',   short: 'Tacos',    station: 'pantry',    kind: 'ingredient' },
   dish_egg_toast:      { label: 'Sunny Egg on Toast',    short: 'Egg Toast', kind: 'dish' },
   dish_tomato_pasta:   { label: 'Cozy Tomato Pasta',     short: 'Pasta',     kind: 'dish' },
   dish_cheeseburger:   { label: 'Royal Cheeseburger',    short: 'Burger',    kind: 'dish' },
@@ -801,12 +804,18 @@ const ITEMS = {
   dish_pirate_feast:   { label: 'Captain\'s Sea Feast',  short: 'Sea Feast', kind: 'dish' },
   dish_meteor_burger:  { label: 'Galactic Meteor Burger',short: 'Meteor',    kind: 'dish' },
   dish_dragon_banquet: { label: 'Dragon King\'s Banquet',short: 'Banquet',   kind: 'dish' },
+  dish_honey_waffles:    { label: 'Honey Butter Waffles',     short: 'Waffles', kind: 'dish' },
+  dish_margherita_pizza: { label: 'Garden Margherita Pizza',  short: 'Pizza',   kind: 'dish' },
+  dish_fiesta_tacos:     { label: 'Crunchy Fiesta Tacos',     short: 'Tacos',   kind: 'dish' },
+  dish_berry_sundae:     { label: 'Rainbow Berry Sundae',     short: 'Sundae',  kind: 'dish' },
+  dish_fried_rice:       { label: 'Golden Egg Fried Rice',    short: 'Fr. Rice',kind: 'dish' },
+  dish_honey_salmon:     { label: 'Royal Honey Salmon',       short: 'Salmon',  kind: 'dish' },
 };
 
 const STATION_SHELVES = {
   cupboards: ['frying_pan','soup_pot','mixing_bowl','teapot','dinner_plate','soup_bowl','dessert_plate','coffee_mug'],
   fridges:   ['butter','eggs','cheese','prime_steak','milk','beef_patty','fresh_fish','pickle_jar','lettuce_tomato','strawberries','whipped_cream','fizzy_soda'],
-  pantry:    ['toast_bread','pasta','tomato_sauce','hot_chili','burger_bun','flour','herbs_spices','chocolate','honey_jar'],
+  pantry:    ['toast_bread','pasta','tomato_sauce','hot_chili','burger_bun','flour','herbs_spices','chocolate','honey_jar','pizza_dough','rice','taco_shells'],
 };
 
 const RECIPES = [
@@ -979,6 +988,108 @@ const RECIPES = [
       { type: 'item', id: 'whipped_cream' },
       { type: 'item', id: 'strawberries' },
       { type: 'item', id: 'honey_jar' },
+    ],
+  },
+  // 6 Bonus Special Recipes
+  {
+    id: 'honey_waffles', vipKey: 'mayor_barnaby', vipName: 'Mayor Barnaby',
+    dishName: 'Honey Butter Waffles', dishIcon: 'dish_honey_waffles',
+    orderLine: 'Bonus! Crisp Honey Butter Waffles, please!',
+    praiseLine: 'Golden and sweet! My moustache is cheering!',
+    cookVerb: 'Toast Waffles!', cookShort: 'TOAST', vessel: 'mixing_bowl',
+    steps: [
+      { type: 'item', id: 'mixing_bowl' },
+      { type: 'item', id: 'flour', group: 'waffle' },
+      { type: 'item', id: 'milk',  group: 'waffle' },
+      { type: 'item', id: 'eggs',  group: 'waffle' },
+      { type: 'item', id: 'frying_pan' },
+      { type: 'cook', verb: 'Toast Waffles!', short: 'TOAST' },
+      { type: 'item', id: 'dessert_plate' },
+      { type: 'item', id: 'butter' },
+      { type: 'item', id: 'honey_jar' },
+    ],
+  },
+  {
+    id: 'margherita_pizza', vipKey: 'critic_colette', vipName: 'Critic Colette',
+    dishName: 'Garden Margherita Pizza', dishIcon: 'dish_margherita_pizza',
+    orderLine: 'A fresh Garden Margherita Pizza, merci!',
+    praiseLine: 'Delicieux! That crispy crust is pure art!',
+    cookVerb: 'Bake Pizza!', cookShort: 'BAKE', vessel: 'mixing_bowl',
+    steps: [
+      { type: 'item', id: 'mixing_bowl' },
+      { type: 'item', id: 'pizza_dough' },
+      { type: 'item', id: 'tomato_sauce' },
+      { type: 'item', id: 'cheese' },
+      { type: 'cook', verb: 'Bake Pizza!', short: 'BAKE' },
+      { type: 'item', id: 'dinner_plate' },
+      { type: 'item', id: 'herbs_spices' },
+    ],
+  },
+  {
+    id: 'fiesta_tacos', vipKey: 'sir_reginald', vipName: 'Sir Reginald',
+    dishName: 'Crunchy Fiesta Tacos', dishIcon: 'dish_fiesta_tacos',
+    orderLine: 'Prepare Crunchy Fiesta Tacos for the feast!',
+    praiseLine: 'By my crown, those tacos crunch with glory!',
+    cookVerb: 'Sizzle Filling!', cookShort: 'COOK', vessel: 'frying_pan',
+    steps: [
+      { type: 'item', id: 'frying_pan' },
+      { type: 'item', id: 'beef_patty' },
+      { type: 'item', id: 'herbs_spices' },
+      { type: 'cook', verb: 'Sizzle Filling!', short: 'COOK' },
+      { type: 'item', id: 'dinner_plate' },
+      { type: 'item', id: 'taco_shells' },
+      { type: 'item', id: 'lettuce_tomato' },
+      { type: 'item', id: 'cheese' },
+    ],
+  },
+  {
+    id: 'berry_sundae', vipKey: 'pop_star_nova', vipName: 'Pop Star Nova',
+    dishName: 'Rainbow Berry Sundae', dishIcon: 'dish_berry_sundae',
+    orderLine: 'Ooh, a sparkling Rainbow Berry Sundae!',
+    praiseLine: 'Total chart-topper! Sweetest encore ever!',
+    cookVerb: 'Swirl & Chill!', cookShort: 'CHILL', vessel: 'mixing_bowl',
+    steps: [
+      { type: 'item', id: 'mixing_bowl' },
+      { type: 'item', id: 'milk' },
+      { type: 'item', id: 'strawberries' },
+      { type: 'item', id: 'chocolate' },
+      { type: 'cook', verb: 'Swirl & Chill!', short: 'CHILL' },
+      { type: 'item', id: 'dessert_plate' },
+      { type: 'item', id: 'whipped_cream' },
+      { type: 'item', id: 'honey_jar' },
+    ],
+  },
+  {
+    id: 'fried_rice', vipKey: 'prof_pumpernickel', vipName: 'Prof. Pumpernickel',
+    dishName: 'Golden Egg Fried Rice', dishIcon: 'dish_fried_rice',
+    orderLine: 'One Golden Egg Fried Rice for science!',
+    praiseLine: 'Eureka! Every grain is perfectly golden!',
+    cookVerb: 'Wok Stir-Fry!', cookShort: 'FRY', vessel: 'frying_pan',
+    steps: [
+      { type: 'item', id: 'frying_pan' },
+      { type: 'item', id: 'butter' },
+      { type: 'item', id: 'rice' },
+      { type: 'item', id: 'eggs' },
+      { type: 'cook', verb: 'Wok Stir-Fry!', short: 'FRY' },
+      { type: 'item', id: 'soup_bowl' },
+      { type: 'item', id: 'herbs_spices' },
+    ],
+  },
+  {
+    id: 'honey_salmon', vipKey: 'queen_clementine', vipName: 'Queen Clementine',
+    dishName: 'Royal Honey Salmon', dishIcon: 'dish_honey_salmon',
+    orderLine: 'Bring my glazed Royal Honey Salmon!',
+    praiseLine: 'Magnificent! Worthy of the royal banquet hall!',
+    cookVerb: 'Glaze & Sear!', cookShort: 'SEAR', vessel: 'frying_pan',
+    steps: [
+      { type: 'item', id: 'frying_pan' },
+      { type: 'item', id: 'butter' },
+      { type: 'item', id: 'fresh_fish' },
+      { type: 'item', id: 'honey_jar' },
+      { type: 'item', id: 'herbs_spices' },
+      { type: 'cook', verb: 'Glaze & Sear!', short: 'SEAR' },
+      { type: 'item', id: 'dinner_plate' },
+      { type: 'item', id: 'lettuce_tomato' },
     ],
   },
 ];
