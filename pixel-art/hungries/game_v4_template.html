@@ -77,29 +77,45 @@
     max-width: 100%; max-height: 100%;
   }
 
-  /* Petite Top Marquee HUD (~20% smaller text) */
+  /* Centered Festive Restaurant Marquee HUD */
   #hud {
-    background: linear-gradient(180deg, var(--st-d) 0%, var(--shadow) 100%);
+    background: linear-gradient(180deg, #323954 0%, var(--shadow) 100%);
     border-bottom: 2px solid var(--dark);
-    padding: 5px 10px;
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    flex-wrap: wrap;
+    padding: 5px 10px 6px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
   }
-  .brand-wrap { display: flex; align-items: center; gap: 6px; }
+  .brand-wrap { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
   .brand {
-    background: var(--cream-l); color: var(--dark);
-    border: 2px solid #3b5dc9; outline: 1.5px solid var(--dark);
-    padding: 2px 9px; border-radius: 4px;
-    font-weight: 900; font-size: 13px; letter-spacing: 0.7px;
-    box-shadow: inset 0 -1.5px 0 var(--cream-m);
-    white-space: nowrap;
+    background: linear-gradient(180deg, #d95645 0%, #a83739 58%, #6c2430 100%);
+    color: #fff6dc;
+    border: 2px solid #fae588; outline: 2px solid var(--dark);
+    padding: 4px 18px; border-radius: 7px;
+    font-weight: 900; font-size: 15px; letter-spacing: 1.3px;
+    text-shadow: 0 2px 0 #1a1c2c, 0 0 8px rgba(250,229,136,0.35);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.28);
+    white-space: nowrap; cursor: pointer; font-family: inherit;
+    transition: transform 0.09s ease, box-shadow 0.12s ease;
   }
+  .brand:hover { transform: translateY(-1px) scale(1.02); box-shadow: 0 4px 14px rgba(250,229,136,0.4), inset 0 1px 0 rgba(255,255,255,0.35); }
+  .brand:active { transform: translateY(1px) scale(0.99); }
   .ver-tag {
     background: var(--bry-m); color: var(--gld-l);
-    border: 1.5px solid var(--dark); border-radius: 4px;
-    padding: 1px 5px; font-size: 9px; font-weight: 900; letter-spacing: 0.4px;
+    border: 1.5px solid var(--gld-b); border-radius: 5px;
+    padding: 2px 7px; font-size: 9px; font-weight: 900; letter-spacing: 0.4px;
   }
-  .hud-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .hud-group { display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: wrap; }
+  #ellie-easter {
+    position: fixed; top: 58px; left: 50%; transform: translateX(-50%) scale(0.9);
+    z-index: 9999; pointer-events: none; opacity: 0;
+    background: linear-gradient(180deg, #fae588 0%, #f0be46 100%);
+    color: #1a1c2c; border: 3px solid #1a1c2c;
+    box-shadow: 0 0 0 2px #cf4e41, 0 10px 26px rgba(0,0,0,0.6);
+    border-radius: 12px; padding: 8px 18px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 16px; font-weight: 900; letter-spacing: 0.4px;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  #ellie-easter.show { opacity: 1; transform: translateX(-50%) scale(1); }
   .pill {
     background: var(--dark); border: 1.5px solid var(--st-m); border-radius: 4px;
     padding: 2px 7px; font-size: 10px; font-weight: 800; color: var(--cream-l);
@@ -424,13 +440,17 @@
   }
   .title-sign {
     display: inline-block;
-    background: var(--cream-l); color: var(--dark);
-    border: 3px solid #3b5dc9; outline: 2px solid var(--dark);
-    padding: 5px 18px; border-radius: 6px;
-    font-size: 22px; font-weight: 900; letter-spacing: 1px;
-    box-shadow: inset 0 -3px 0 var(--cream-m);
-    margin-bottom: 5px;
+    background: linear-gradient(180deg, #d95645 0%, #a83739 58%, #6c2430 100%);
+    color: #fff6dc;
+    border: 3px solid #fae588; outline: 2.5px solid var(--dark);
+    padding: 7px 24px; border-radius: 9px;
+    font-size: 22px; font-weight: 900; letter-spacing: 1.4px;
+    text-shadow: 0 2px 0 #1a1c2c, 0 0 10px rgba(250,229,136,0.4);
+    box-shadow: 0 5px 16px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.3);
+    margin-bottom: 7px; cursor: pointer;
+    transition: transform 0.1s ease;
   }
+  .title-sign:hover { transform: scale(1.03); }
   .title-sub { font-size: 10.5px; color: var(--gld-l); font-weight: 800; letter-spacing: 0.55px; margin-bottom: 11px; }
   .title-cast {
     display: flex; align-items: flex-end; justify-content: center; gap: 14px;
@@ -758,6 +778,31 @@
   .mem-btn.pin.on { background: var(--gld-b); color: #1a1c2c; border-color: var(--gld-l); }
   .mem-btn.load { background: var(--grn-d); border-color: var(--grn-l); }
   .mem-btn.load:hover { background: var(--grn-b); }
+
+  /* v4.5 Smooth Visible Scroll Wheels (Pantry, Fridges, Cupboards, Bag & Ranked Memory) */
+  .shelf-bg { max-height: 50vh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-right: 6px; }
+  .bag-grid { max-height: 108px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-right: 4px; }
+  .mem-list { max-height: 225px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-right: 6px; }
+  .modal { max-height: 92dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .shelf-bg, .bag-grid, .mem-list, .hof-grid, .modal {
+    scrollbar-width: thin;
+    scrollbar-color: var(--gld-b) #1a1c2c;
+  }
+  .shelf-bg::-webkit-scrollbar, .bag-grid::-webkit-scrollbar, .mem-list::-webkit-scrollbar, .hof-grid::-webkit-scrollbar, .modal::-webkit-scrollbar {
+    width: 9px; height: 9px;
+  }
+  .shelf-bg::-webkit-scrollbar-track, .bag-grid::-webkit-scrollbar-track, .mem-list::-webkit-scrollbar-track, .hof-grid::-webkit-scrollbar-track, .modal::-webkit-scrollbar-track {
+    background: #1a1c2c; border-radius: 6px;
+  }
+  .shelf-bg::-webkit-scrollbar-thumb, .bag-grid::-webkit-scrollbar-thumb, .mem-list::-webkit-scrollbar-thumb, .hof-grid::-webkit-scrollbar-thumb, .modal::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--gld-l), var(--gld-m)); border-radius: 6px; border: 2px solid #1a1c2c;
+  }
+  .mem-rank {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 26px;
+    padding: 1px 5px; border-radius: 5px; background: #1a1c2c; border: 1.5px solid var(--gld-b);
+    color: var(--gld-l); font-size: 9px; font-weight: 900; flex-shrink: 0;
+  }
+  .mem-rank.r1 { background: linear-gradient(180deg, #fae588, #d1892e); color: #1a1c2c; border-color: #1a1c2c; }
   .st-pick span { font-size: 8.5px; font-weight: 800; text-align: center; }
 
   .ellie-bubble {
@@ -810,11 +855,15 @@
 <script src="./three.min.js"></script>
 </head>
 <body>
+<div id="ellie-easter" aria-live="polite">
+  <img id="ellie-easter-img" class="px" width="32" height="44" alt="Chef Ellie">
+  <span>✨ This is Ellie's Game! ✨</span>
+</div>
 <div id="app">
   <div id="shell">
     <div id="hud">
       <div class="brand-wrap">
-        <div class="brand">HUNGRIES OFF THE MENU</div>
+        <button type="button" class="brand" id="btn-brand-banner" title="Click me!">★ HUNGRIES OFF THE MENU ★</button>
         <span class="ver-tag">v4 &bull; Crafting</span>
       </div>
       <div class="hud-group">
@@ -867,7 +916,7 @@
 <!-- Title Overlay -->
 <div class="overlay show" id="ov-title">
   <div class="title-card">
-    <div class="title-sign">HUNGRIES OFF THE MENU</div>
+    <div class="title-sign" id="btn-title-banner" title="Click me!">★ HUNGRIES OFF THE MENU ★</div>
     <div class="title-sub">ELLIE'S GAME &bull; VERSION 4 &bull; 3-STAGE CRAFTING EDITION</div>
     <div class="title-cast" id="title-cast"></div>
     <p class="title-desc">
@@ -1188,35 +1237,57 @@ const TAG_INFO = {
 };
 
 const ITEMS = {
-  // Stage 1 — Pantry Core (15)
-  water:      { label: 'Water',       short: 'Water',   station: 'pantry',  stage: 1, tags: ['fresh'] },
-  yeast:      { label: 'Yeast',       short: 'Yeast',   station: 'pantry',  stage: 1, tags: ['bakery'] },
-  flour:      { label: 'Flour',       short: 'Flour',   station: 'pantry',  stage: 1, tags: ['bakery'] },
-  sugar:      { label: 'Sugar',       short: 'Sugar',   station: 'pantry',  stage: 1, tags: ['sweet'] },
-  salt:       { label: 'Salt',        short: 'Salt',    station: 'pantry',  stage: 1, tags: ['savory'] },
-  oil:        { label: 'Olive Oil',   short: 'Oil',     station: 'pantry',  stage: 1, tags: ['savory', 'italian'] },
-  tomato:     { label: 'Tomato',      short: 'Tomato',  station: 'pantry',  stage: 1, tags: ['italian', 'veggie', 'fresh'] },
-  garlic:     { label: 'Garlic',      short: 'Garlic',  station: 'pantry',  stage: 1, tags: ['garlicky', 'savory'] },
-  herbs:      { label: 'Herbs',       short: 'Herbs',   station: 'pantry',  stage: 1, tags: ['herby', 'fresh', 'savory'] },
-  rice:       { label: 'Fluffy Rice', short: 'Rice',    station: 'pantry',  stage: 1, tags: ['savory'] },
-  cornmeal:   { label: 'Cornmeal',    short: 'Corn',    station: 'pantry',  stage: 1, tags: ['crunchy', 'bakery'] },
-  cocoa:      { label: 'Cocoa',       short: 'Cocoa',   station: 'pantry',  stage: 1, tags: ['chocolate', 'sweet'] },
-  honey:      { label: 'Honey',       short: 'Honey',   station: 'pantry',  stage: 1, tags: ['sweet', 'breakfast', 'rich'] },
-  chili:      { label: 'Hot Chili',   short: 'Chili',   station: 'pantry',  stage: 1, tags: ['spicy'] },
-  spices:     { label: 'Spices',      short: 'Spices',  station: 'pantry',  stage: 1, tags: ['spicy', 'savory', 'herby'] },
-  // Stage 1 — Fridges Core (11)
+  // === PANTRY — 14 UNIQUE DRY GOODS, GRAINS & BAKING ===
+  flour:       { label: 'Flour',       short: 'Flour',   station: 'pantry', stage: 1, tags: ['bakery'] },
+  yeast:       { label: 'Yeast',       short: 'Yeast',   station: 'pantry', stage: 1, tags: ['bakery'] },
+  cornmeal:    { label: 'Cornmeal',    short: 'Corn',    station: 'pantry', stage: 1, tags: ['crunchy', 'bakery'] },
+  rice:        { label: 'Fluffy Rice', short: 'Rice',    station: 'pantry', stage: 1, tags: ['savory'] },
+  oats:        { label: 'Rolled Oats', short: 'Oats',    station: 'pantry', stage: 1, tags: ['breakfast', 'bakery', 'crunchy'] },
+  pasta_dry:   { label: 'Dry Pasta',   short: 'D.Pasta', station: 'pantry', stage: 1, tags: ['italian', 'savory'] },
+  sugar:       { label: 'Sugar',       short: 'Sugar',   station: 'pantry', stage: 1, tags: ['sweet'] },
+  brown_sugar: { label: 'Brown Sugar', short: 'B.Sugar', station: 'pantry', stage: 1, tags: ['sweet', 'rich', 'bakery'] },
+  cocoa:       { label: 'Cocoa',       short: 'Cocoa',   station: 'pantry', stage: 1, tags: ['chocolate', 'sweet'] },
+  vanilla:     { label: 'Vanilla',     short: 'Vanilla', station: 'pantry', stage: 1, tags: ['sweet', 'creamy', 'bakery'] },
+  breadcrumbs: { label: 'Breadcrumbs', short: 'Crumbs',  station: 'pantry', stage: 1, tags: ['crunchy', 'bakery', 'savory'] },
+  nuts:        { label: 'Toasted Nuts',short: 'Nuts',    station: 'pantry', stage: 1, tags: ['crunchy', 'rich', 'sweet'] },
+  raisins:     { label: 'Raisins',     short: 'Raisins', station: 'pantry', stage: 1, tags: ['fruity', 'sweet', 'breakfast'] },
+  coconut:     { label: 'Coconut',     short: 'Coconut', station: 'pantry', stage: 1, tags: ['sweet', 'fruity', 'creamy'] },
+
+  // === FRIDGES — 16 UNIQUE FRESH DAIRY, MEATS, SEAFOOD & PRODUCE ===
   butter:     { label: 'Butter',      short: 'Butter',  station: 'fridges', stage: 1, tags: ['rich', 'breakfast', 'bakery'] },
   eggs:       { label: 'Eggs',        short: 'Eggs',    station: 'fridges', stage: 1, tags: ['breakfast', 'rich', 'savory'] },
   milk:       { label: 'Milk',        short: 'Milk',    station: 'fridges', stage: 1, tags: ['creamy', 'breakfast'] },
   cream:      { label: 'Cream',       short: 'Cream',   station: 'fridges', stage: 1, tags: ['creamy', 'rich', 'sweet'] },
   cheese:     { label: 'Cheese',      short: 'Cheese',  station: 'fridges', stage: 1, tags: ['cheesy', 'rich', 'italian'] },
+  yogurt:     { label: 'Yogurt',      short: 'Yogurt',  station: 'fridges', stage: 1, tags: ['creamy', 'fresh', 'breakfast'] },
   beef:       { label: 'Beef',        short: 'Beef',    station: 'fridges', stage: 1, tags: ['meaty', 'savory'] },
+  chicken:    { label: 'Chicken',     short: 'Chicken', station: 'fridges', stage: 1, tags: ['meaty', 'savory', 'rich'] },
+  bacon:      { label: 'Crispy Bacon',short: 'Bacon',   station: 'fridges', stage: 1, tags: ['meaty', 'breakfast', 'crunchy', 'savory'] },
   fish:       { label: 'Fresh Fish',  short: 'Fish',    station: 'fridges', stage: 1, tags: ['seafood', 'fresh'] },
-  strawberry: { label: 'Strawberry',  short: 'Berry',   station: 'fridges', stage: 1, tags: ['fruity', 'sweet', 'fresh'] },
+  shrimp:     { label: 'Jumbo Shrimp',short: 'Shrimp',  station: 'fridges', stage: 1, tags: ['seafood', 'fresh', 'savory'] },
+  tomato:     { label: 'Tomato',      short: 'Tomato',  station: 'fridges', stage: 1, tags: ['italian', 'veggie', 'fresh'] },
   lettuce:    { label: 'Lettuce',     short: 'Lettuce', station: 'fridges', stage: 1, tags: ['veggie', 'fresh', 'crunchy'] },
   mushroom:   { label: 'Mushroom',    short: 'Shroom',  station: 'fridges', stage: 1, tags: ['savory', 'veggie', 'rich'] },
+  strawberry: { label: 'Strawberry',  short: 'Berry',   station: 'fridges', stage: 1, tags: ['fruity', 'sweet', 'fresh'] },
   lemon:      { label: 'Lemon',       short: 'Lemon',   station: 'fridges', stage: 1, tags: ['fresh', 'fruity'] },
-  // Stage 2 — Crafted from 2-3 Core Ingredients (15)
+
+  // === CUPBOARDS — 14 UNIQUE OILS, LIQUIDS, SPICES & JARS ===
+  water:       { label: 'Water',       short: 'Water',   station: 'cupboards', stage: 1, tags: ['fresh'] },
+  oil:         { label: 'Olive Oil',   short: 'Oil',     station: 'cupboards', stage: 1, tags: ['savory', 'italian'] },
+  salt:        { label: 'Salt',        short: 'Salt',    station: 'cupboards', stage: 1, tags: ['savory'] },
+  garlic:      { label: 'Garlic',      short: 'Garlic',  station: 'cupboards', stage: 1, tags: ['garlicky', 'savory'] },
+  herbs:       { label: 'Herbs',       short: 'Herbs',   station: 'cupboards', stage: 1, tags: ['herby', 'fresh', 'savory'] },
+  spices:      { label: 'Spices',      short: 'Spices',  station: 'cupboards', stage: 1, tags: ['spicy', 'savory', 'herby'] },
+  chili:       { label: 'Hot Chili',   short: 'Chili',   station: 'cupboards', stage: 1, tags: ['spicy'] },
+  honey:       { label: 'Honey',       short: 'Honey',   station: 'cupboards', stage: 1, tags: ['sweet', 'breakfast', 'rich'] },
+  maple_syrup: { label: 'Maple Syrup', short: 'Maple',   station: 'cupboards', stage: 1, tags: ['sweet', 'breakfast', 'rich'] },
+  soy_sauce:   { label: 'Soy Sauce',   short: 'Soy',     station: 'cupboards', stage: 1, tags: ['savory', 'rich'] },
+  vinegar:     { label: 'Vinegar',     short: 'Vinegar', station: 'cupboards', stage: 1, tags: ['fresh', 'savory', 'italian'] },
+  mustard:     { label: 'Mustard',     short: 'Mustard', station: 'cupboards', stage: 1, tags: ['spicy', 'savory'] },
+  cinnamon:    { label: 'Cinnamon',    short: 'Cinn.',   station: 'cupboards', stage: 1, tags: ['sweet', 'bakery', 'breakfast'] },
+  ginger:      { label: 'Ginger',      short: 'Ginger',  station: 'cupboards', stage: 1, tags: ['spicy', 'fresh', 'herby'] },
+
+  // === STAGE 2 — CRAFTED FROM 2-3 CORE INGREDIENTS (17 FIXED RECIPES) ===
   bread:         { label: 'Bread',         short: 'Bread',   stage: 2, tags: ['bakery', 'breakfast', 'savory'] },
   batter:        { label: 'Batter',        short: 'Batter',  stage: 2, tags: ['breakfast', 'bakery', 'sweet'] },
   pastry_dough:  { label: 'Pastry Dough',  short: 'Pastry',  stage: 2, tags: ['bakery', 'rich', 'sweet'] },
@@ -1232,7 +1303,10 @@ const ITEMS = {
   chili_oil:     { label: 'Chili Oil',     short: 'C.Oil',   stage: 2, tags: ['spicy', 'garlicky', 'savory'] },
   honey_glaze:   { label: 'Honey Glaze',   short: 'Glaze',   stage: 2, tags: ['sweet', 'rich', 'fresh'] },
   broth:         { label: 'Savory Broth',  short: 'Broth',   stage: 2, tags: ['savory', 'herby', 'veggie'] },
-  // Stage 3 — Final-Stage crafted from 2-3 Core or Stage 2 Ingredients (15)
+  granola:       { label: 'Honey Granola', short: 'Granola', stage: 2, tags: ['breakfast', 'crunchy', 'sweet', 'bakery'] },
+  roast_chicken: { label: 'Roast Chicken', short: 'R.Chick', stage: 2, tags: ['meaty', 'savory', 'herby', 'rich'] },
+
+  // === STAGE 3 — FINAL-STAGE CRAFTED FROM CORE/STAGE 2 (17 FIXED RECIPES) ===
   toast:           { label: 'Toast',           short: 'Toast',   stage: 3, tags: ['bakery', 'breakfast', 'crunchy', 'rich'] },
   pizza_base:      { label: 'Pizza Base',      short: 'Pizza B.',stage: 3, tags: ['italian', 'bakery', 'savory', 'garlicky'] },
   garlic_bread:    { label: 'Garlic Bread',    short: 'G.Bread', stage: 3, tags: ['bakery', 'garlicky', 'crunchy', 'herby', 'italian'] },
@@ -1248,7 +1322,10 @@ const ITEMS = {
   tart_shell:      { label: 'Tart Shell',      short: 'T.Shell', stage: 3, tags: ['chocolate', 'bakery', 'sweet', 'crunchy'] },
   seasoned_rice:   { label: 'Seasoned Rice',   short: 'S.Rice',  stage: 3, tags: ['savory', 'garlicky', 'rich', 'herby'] },
   fiesta_meat:     { label: 'Fiesta Filling',  short: 'Fiesta',  stage: 3, tags: ['meaty', 'spicy', 'herby', 'savory'] },
-  // Finished Hero Dish Icons (auto-matched to player's custom creation!)
+  garlic_shrimp:   { label: 'Garlic Shrimp',   short: 'G.Shrimp',stage: 3, tags: ['seafood', 'garlicky', 'rich', 'fresh'] },
+  breakfast_stack: { label: 'Breakfast Stack', short: 'B.Stack', stage: 3, tags: ['breakfast', 'meaty', 'bakery', 'crunchy', 'rich'] },
+
+  // Finished Hero Dish Icons
   dish_egg_toast:        { label: 'Sunny Egg on Toast',      short: 'Egg Toast', kind: 'dish' },
   dish_tomato_pasta:     { label: 'Cozy Tomato Pasta',       short: 'Pasta',     kind: 'dish' },
   dish_cheeseburger:     { label: 'Royal Cheeseburger',      short: 'Burger',    kind: 'dish' },
@@ -1263,10 +1340,11 @@ const ITEMS = {
   dish_fiesta_tacos:     { label: 'Crunchy Fiesta Tacos',    short: 'Tacos',     kind: 'dish' },
 };
 
+// 100% UNIQUE items per kitchen space — ZERO duplicates across Pantry, Fridges & Cupboards!
 const STATION_SHELVES = {
-  pantry:    ['water','yeast','flour','sugar','salt','oil','tomato','garlic','herbs','rice','cornmeal','cocoa','honey','chili','spices'],
-  fridges:   ['butter','eggs','milk','cream','cheese','beef','fish','strawberry','lettuce','mushroom','lemon'],
-  cupboards: ['water','salt','oil','sugar','butter','eggs','milk','cheese'], // Quick-grab basics shelf
+  pantry:    ['flour','yeast','cornmeal','rice','oats','pasta_dry','sugar','brown_sugar','cocoa','vanilla','breadcrumbs','nuts','raisins','coconut'],
+  fridges:   ['butter','eggs','milk','cream','cheese','yogurt','beef','chicken','bacon','fish','shrimp','tomato','lettuce','mushroom','strawberry','lemon'],
+  cupboards: ['water','oil','salt','garlic','herbs','spices','chili','honey','maple_syrup','soy_sauce','vinegar','mustard','cinnamon','ginger'],
 };
 
 const STAGE2_RECIPES = [
@@ -1285,6 +1363,8 @@ const STAGE2_RECIPES = [
   { out: 'chili_oil',     in: ['chili', 'oil', 'garlic'] },
   { out: 'honey_glaze',   in: ['honey', 'butter', 'lemon'] },
   { out: 'broth',         in: ['water', 'mushroom', 'herbs'] },
+  { out: 'granola',       in: ['oats', 'honey', 'nuts'] },
+  { out: 'roast_chicken', in: ['chicken', 'herbs', 'spices'] },
 ];
 
 const STAGE3_RECIPES = [
@@ -1303,6 +1383,8 @@ const STAGE3_RECIPES = [
   { out: 'tart_shell',      in: ['pastry_dough', 'chocolate'] },
   { out: 'seasoned_rice',   in: ['rice', 'eggs', 'garlic_butter'] },
   { out: 'fiesta_meat',     in: ['burger_patty', 'chili_oil', 'herbs'] },
+  { out: 'garlic_shrimp',   in: ['shrimp', 'garlic_butter', 'lemon'] },
+  { out: 'breakfast_stack', in: ['toast', 'bacon', 'eggs'] },
 ];
 
 const CRAFT_RECIPES = [...STAGE2_RECIPES, ...STAGE3_RECIPES];
@@ -1316,12 +1398,12 @@ for (const cr of CRAFT_RECIPES) {
 
 // Color-coded culinary families (matching background tints hint what pairs well!)
 const ITEM_FAMILIES = {
-  bakery: ['flour','yeast','cornmeal','bread','batter','pastry_dough','taco_shell','toast','garlic_bread','golden_pancakes','crispy_waffle','tart_shell'],
-  dairy:  ['butter','eggs','milk','cream','cheese','water','whipped_cream','garlic_butter','chowder_base'],
-  sweet:  ['sugar','cocoa','honey','strawberry','chocolate','berry_jam','honey_glaze','berry_cream','choc_ganache'],
-  savory: ['tomato','garlic','herbs','oil','salt','rice','lettuce','mushroom','tomato_sauce','fresh_pasta','broth','pizza_base','herb_pasta','seasoned_rice'],
-  fiery:  ['beef','chili','spices','burger_patty','chili_oil','melted_patty','spicy_patty','fiesta_meat'],
-  ocean:  ['fish','lemon','fish_fillet','glazed_salmon'],
+  bakery: ['flour','yeast','cornmeal','oats','breadcrumbs','bread','batter','pastry_dough','taco_shell','granola','toast','garlic_bread','golden_pancakes','crispy_waffle','tart_shell','breakfast_stack'],
+  dairy:  ['butter','eggs','milk','cream','cheese','yogurt','water','whipped_cream','garlic_butter','chowder_base'],
+  sweet:  ['sugar','brown_sugar','cocoa','vanilla','nuts','raisins','coconut','honey','maple_syrup','cinnamon','strawberry','chocolate','berry_jam','honey_glaze','berry_cream','choc_ganache'],
+  savory: ['rice','pasta_dry','tomato','garlic','herbs','oil','salt','soy_sauce','vinegar','lettuce','mushroom','tomato_sauce','fresh_pasta','broth','pizza_base','herb_pasta','seasoned_rice'],
+  fiery:  ['beef','chicken','bacon','chili','spices','mustard','ginger','burger_patty','roast_chicken','chili_oil','melted_patty','spicy_patty','fiesta_meat'],
+  ocean:  ['fish','shrimp','lemon','fish_fillet','glazed_salmon','garlic_shrimp'],
 };
 for (const [fam, list] of Object.entries(ITEM_FAMILIES)) {
   for (const id of list) if (ITEMS[id]) ITEMS[id].family = fam;
@@ -1389,10 +1471,10 @@ function resolveCraft(slotIds) {
   const hasAnyStage2Plus = slotIds.some(id => (ITEMS[id]?.stage || 1) >= 2);
   const outStage = hasAnyStage2Plus ? 3 : 2;
 
-  const LIQUIDS = new Set(['water', 'oil', 'milk', 'broth']);
-  const RICH_SET = new Set(['butter', 'cream', 'cheese', 'honey', 'chocolate', 'garlic_butter', 'choc_ganache', 'honey_glaze', 'whipped_cream']);
-  const SWEET_SET = new Set(['sugar', 'cocoa', 'chocolate', 'strawberry', 'berry_jam', 'berry_cream', 'choc_ganache', 'whipped_cream']);
-  const CLASH_SAVORY = new Set(['fish', 'fish_fillet', 'garlic', 'garlic_butter', 'garlic_bread', 'chili', 'chili_oil', 'chowder_base']);
+  const LIQUIDS = new Set(['water', 'oil', 'milk', 'broth', 'soy_sauce', 'vinegar']);
+  const RICH_SET = new Set(['butter', 'cream', 'cheese', 'honey', 'maple_syrup', 'chocolate', 'brown_sugar', 'vanilla', 'bacon', 'garlic_butter', 'choc_ganache', 'honey_glaze', 'whipped_cream']);
+  const SWEET_SET = new Set(['sugar', 'brown_sugar', 'cocoa', 'vanilla', 'raisins', 'coconut', 'cinnamon', 'chocolate', 'strawberry', 'berry_jam', 'berry_cream', 'choc_ganache', 'whipped_cream']);
+  const CLASH_SAVORY = new Set(['fish', 'shrimp', 'fish_fillet', 'garlic_shrimp', 'garlic', 'garlic_butter', 'garlic_bread', 'chili', 'chili_oil', 'mustard', 'soy_sauce', 'vinegar', 'chowder_base']);
 
   const liquidCnt = slotIds.filter(id => LIQUIDS.has(id)).length;
   const richCnt = slotIds.filter(id => RICH_SET.has(id)).length;
@@ -1426,10 +1508,13 @@ function resolveCraft(slotIds) {
     return arr[h % arr.length];
   };
 
+  const yuckWord = (h % 2 === 0) ? 'Yuck!' : 'Gross!!';
   const makeDyn = (label, stage, quality, icon, family, tags, reason) => {
+    let safeLabel = (typeof label === 'string' && label.trim() && !label.includes('undefined')) ? label.trim() : yuckWord;
+    if (quality === 'bad' && !/^(Yuck!|Gross!!)/i.test(safeLabel)) safeLabel = `${yuckWord} ${safeLabel}`;
     const id = 'dyn_' + h.toString(36);
-    const short = label.length > 12 ? label.split(' ').map(w => w.slice(0, 5)).join(' ').slice(0, 12) : label;
-    const spec = { id, label, short, stage, quality, fixed: false, icon, family, tags: [...new Set(tags)], reason };
+    const short = safeLabel.length > 13 ? safeLabel.replace(/^(Yuck!|Gross!!) /, '').slice(0, 12) : safeLabel;
+    const spec = { id, label: safeLabel, short, stage, quality, fixed: false, icon, family, tags: [...new Set(tags)], reason };
     registerDynamicItem(spec);
     return spec;
   };
@@ -1474,13 +1559,13 @@ function resolveCraft(slotIds) {
     }
   }
 
-  // 2C. General Overload / Imbalance Detection (Bad quality!)
+  // 2C. General Overload / Imbalance Detection (Bad quality -> Yuck! / Gross!!)
   const BAD_NOUNS = { bakery: 'Dough', dairy: 'Curd', sweet: 'Syrup', savory: 'Mash', fiery: 'Paste', ocean: 'Slush' };
   if (liquidCnt >= 3) {
     return makeDyn(`Runny ${BAD_NOUNS[domFam] || 'Mix'}`, outStage, 'bad', 'broth', domFam, topTags.slice(0, 1), 'Too watery/runny — try balancing with solids!');
   }
   if (maxSame >= 4) {
-    return makeDyn(`Overloaded ${ITEMS[uniq[0]].short}`, outStage, 'bad', pickIcon(domFam), domFam, topTags.slice(0, 1), 'Too much of one ingredient!');
+    return makeDyn(`Overloaded ${ITEMS[uniq[0]]?.short || 'Goo'}`, outStage, 'bad', pickIcon(domFam), domFam, topTags.slice(0, 1), 'Too much of one ingredient!');
   }
   if (saltCnt >= 3) {
     return makeDyn(`Oversalted ${BAD_NOUNS[domFam] || 'Mix'}`, outStage, 'bad', pickIcon(domFam), domFam, ['savory'], 'Way too salty!');
@@ -1492,7 +1577,7 @@ function resolveCraft(slotIds) {
     return makeDyn(`Funky ${BAD_NOUNS[domFam] || 'Fusion'}`, outStage, 'bad', pickIcon(domFam), domFam, topTags.slice(0, 2), 'Sweet and fishy/garlicky flavors clashed!');
   }
 
-  // 3. Universal Dynamic Creation (Balanced Tasty or Rich!)
+  // 3. Universal Dynamic Creation (Balanced Tasty or Rich — using unsigned >>> shift so NEVER undefined!)
   const isRich = richCnt >= 2 && liquidCnt <= 1;
   const ADJS = {
     bakery: ['Golden', 'Toasted', 'Artisan', 'Flaky'],
@@ -1510,10 +1595,13 @@ function resolveCraft(slotIds) {
     fiery:  ['Grill', 'Roast', 'Skillet', 'Filling'],
     ocean:  ['Catch', 'Fillet', 'Bisque', 'Glaze'],
   };
-  const adj = isRich ? 'Rich' : (ADJS[domFam] || ADJS.savory)[h % 4];
-  const noun = (NOUNS[domFam] || NOUNS.savory)[(h >> 3) % 4];
+  const adjArr = ADJS[domFam] || ADJS.savory;
+  const nounArr = NOUNS[domFam] || NOUNS.savory;
+  const adj = isRich ? 'Rich' : adjArr[(h >>> 0) % adjArr.length];
+  const noun = nounArr[(h >>> 3) % nounArr.length];
+  const finalName = (adj && noun) ? `${adj} ${noun}` : yuckWord;
   const tags = isRich ? [...topTags, 'rich'] : topTags;
-  return makeDyn(`${adj} ${noun}`, outStage, isRich ? 'rich' : 'good', pickIcon(domFam), domFam, tags, isRich ? 'Rich custom creation!' : 'Tasty custom craft!');
+  return makeDyn(finalName, outStage, isRich ? 'rich' : 'good', pickIcon(domFam), domFam, tags, isRich ? 'Rich custom creation!' : 'Tasty custom craft!');
 }
 
 
@@ -2693,9 +2781,9 @@ function renderDrawer() {
   $('drawer-modal').className = `modal ${id}`;
   $('drawer-bg').className = `shelf-bg ${id}`;
   const titles = {
-    pantry:    ['Pantry — Core Dry Goods & Spices', 'Grab Water, Yeast, Flour, Tomato, Garlic, Herbs & more to craft!'],
-    fridges:   ['Fridges — Fresh Core Ingredients', 'Grab Butter, Eggs, Milk, Cream, Cheese, Beef, Fish & Berries!'],
-    cupboards: ['Cupboards — Quick-Grab Basics', 'Handy backup shelf for everyday kitchen basics!'],
+    pantry:    ['Pantry — Dry Goods, Grains & Baking (14 unique)', 'Flours, Yeast, Oats, Rice, Sugars, Cocoa, Nuts & Baking Goods!'],
+    fridges:   ['Fridges — Fresh Dairy, Meats, Seafood & Produce (16 unique)', 'Butter, Eggs, Milk, Cheese, Beef, Chicken, Bacon, Fish, Shrimp & Veggies!'],
+    cupboards: ['Cupboards — Oils, Liquids, Spices & Jars (14 unique)', 'Water, Olive Oil, Salt, Garlic, Herbs, Spices, Honey, Maple & Sauces!'],
   };
   $('drawer-title').textContent = titles[id][0];
   $('drawer-sub').textContent = titles[id][1];
@@ -2793,7 +2881,8 @@ function renderMemoryTab() {
     if (memFilter === 'guest') return (m.tags || []).some(t => likes.has(t));
     return true;
   });
-  filtered.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.quality === 'rich' ? 1 : 0) - (a.quality === 'rich' ? 1 : 0) || (b.usedCount || 0) - (a.usedCount || 0));
+  const memRankScore = m => (m.quality === 'rich' ? 30 : 15) + (m.stage || 2) * 12 + Math.min(12, (m.usedCount || 1) * 2) + (m.pinned ? 100 : 0);
+  filtered.sort((a, b) => memRankScore(b) - memRankScore(a));
 
   if (filtered.length === 0) {
     listEl.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:18px;color:var(--st-l);font-size:11.5px;">${
@@ -2804,16 +2893,18 @@ function renderMemoryTab() {
     return;
   }
 
-  filtered.forEach(m => {
+  filtered.forEach((m, idx) => {
     const it = ITEMS[m.outId] || m;
     const fam = it.family ? ` fam-${it.family}` : '';
     const card = document.createElement('div');
     card.className = 'mem-card' + fam + (m.pinned ? ' pinned' : '');
-    const qBadge = m.quality === 'rich' ? '<span class="q-tag rich">✨ Rich</span>' : `<span class="q-tag good">S${m.stage}</span>`;
+    const rankNum = idx + 1;
+    const tierStars = (m.stage === 3 && m.quality === 'rich') ? '★★★' : ((m.stage === 3 || m.quality === 'rich') ? '★★☆' : '★☆☆');
+    const qBadge = m.quality === 'rich' ? `<span class="q-tag rich">✨ Rich ${tierStars}</span>` : `<span class="q-tag good">S${m.stage} ${tierStars}</span>`;
     const iconUrl = ATLAS.items_ui[m.outId] || ATLAS.items_ui[m.icon] || '';
     const inputsHtml = m.inputs.map(id => `<img class="px" src="${ATLAS.items_ui[id] || ''}" title="${ITEMS[id]?.label || id}"><span>${ITEMS[id]?.short || id}</span>`).join('<span>+</span>');
     card.innerHTML =
-      `<div class="mem-top"><img class="px" src="${iconUrl}" alt="${m.label}"><strong style="flex:1;">${m.label}</strong>${qBadge}</div>` +
+      `<div class="mem-top"><span class="mem-rank${rankNum === 1 ? ' r1' : ''}">${rankNum === 1 ? '👑 #1' : '#' + rankNum}</span><img class="px" src="${iconUrl}" alt="${m.label}"><strong style="flex:1;">${m.label}</strong>${qBadge}</div>` +
       `<div class="mem-inputs">${inputsHtml}</div>`;
     const btns = document.createElement('div'); btns.className = 'mem-btns';
     const pinBtn = document.createElement('button');
@@ -3547,6 +3638,19 @@ function advanceAfterWin() {
   if (activeReplay) startOrder(saveData.orderIdx, false);
   else startOrder((recipeIdx + 1) % RECIPES.length, false);
 }
+let ellieEasterTimeout = null;
+function triggerElliesGameBanner() {
+  unlockAudio(); sfx.bell();
+  spawnBurst(ellie.x, ellie.y, '#fae588', 14, 1.8);
+  const el = $('ellie-easter');
+  $('ellie-easter-img').src = ATLAS.chef_ellie_ui.cheer;
+  el.classList.add('show');
+  if (ellieEasterTimeout) clearTimeout(ellieEasterTimeout);
+  ellieEasterTimeout = setTimeout(() => el.classList.remove('show'), 2600);
+  if (mode === 'playing') showToast("✨ This is Ellie's Game! ✨", 'good', 2.8, 'ellie');
+}
+$('btn-brand-banner').onclick = triggerElliesGameBanner;
+$('btn-title-banner').onclick = triggerElliesGameBanner;
 $('btn-start').onclick = () => { unlockAudio(); startOrder(saveData.orderIdx, false); };
 $('btn-title-bosses').onclick = () => { unlockAudio(); openBossBoard(); };
 $('btn-title-scores').onclick = () => { unlockAudio(); openHighScores(); };

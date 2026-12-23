@@ -32,14 +32,21 @@ CRAFT_ICONS = [
     "water", "yeast", "sugar", "salt", "oil",
     "tomato", "garlic", "cornmeal", "cocoa", "spices",
     "cream", "mushroom", "lemon",
+    # Expanded Unique-Station Core Ingredients (v4.5)
+    "oats", "pasta_dry", "brown_sugar", "vanilla", "breadcrumbs",
+    "nuts", "raisins", "coconut",
+    "yogurt", "chicken", "bacon", "shrimp",
+    "maple_syrup", "soy_sauce", "vinegar", "mustard", "cinnamon", "ginger",
     # New Stage 2 Crafted Ingredients
     "bread", "batter", "pastry_dough", "fresh_pasta", "garlic_butter",
     "burger_patty", "berry_jam", "fish_fillet", "chili_oil", "honey_glaze", "broth",
+    "granola", "roast_chicken",
     # New Stage 3 Final-Stage Ingredients
     "pizza_base", "garlic_bread", "golden_pancakes", "crispy_waffle",
     "berry_cream", "choc_ganache", "melted_patty", "spicy_patty",
     "herb_pasta", "chowder_base", "glazed_salmon", "tart_shell",
     "seasoned_rice", "fiesta_meat",
+    "garlic_shrimp", "breakfast_stack",
 ]
 
 
@@ -379,6 +386,172 @@ def draw_craft_icon(s, name: str) -> None:
         s.px(12, 12, GLD_B)
         s.px(15, 11, GRN_B)
         s.px(10, 13, RED_L)
+
+    # --- EXPANDED UNIQUE CORE INGREDIENTS (v4.5) ---
+    elif name == "oats":
+        bm.rrect(s, 5, 6, 18, 20, WD_B, cut=2)
+        bm.rrect(s, 6, 7, 17, 19, CREAM_M, cut=2)
+        s.rect(6, 10, 17, 15, GLD_M, fill=True)
+        s.px(9, 12, CREAM_L)
+        s.px(12, 13, CREAM_L)
+        s.px(14, 11, CREAM_L)
+
+    elif name == "pasta_dry":
+        bm.rrect(s, 6, 5, 17, 20, RED_M, cut=2)
+        bm.rrect(s, 7, 6, 16, 19, RED_B, cut=2)
+        s.rect(8, 8, 15, 17, CREAM_L, fill=True)
+        for lx in (9, 11, 13, 15):
+            s.line(lx, 9, lx, 16, GLD_B)
+
+    elif name == "brown_sugar":
+        bm.rrect(s, 5, 6, 18, 20, WD_M, cut=2)
+        bm.rrect(s, 6, 7, 17, 19, WD_B, cut=2)
+        s.rect(7, 10, 16, 16, GLD_D, fill=True)
+        s.px(9, 12, GLD_B)
+        s.px(13, 14, GLD_L)
+        s.px(11, 13, CREAM_L)
+
+    elif name == "vanilla":
+        s.rect(10, 3, 13, 6, WD_D, fill=True)
+        bm.rrect(s, 7, 7, 16, 20, WD_D, cut=2)
+        bm.rrect(s, 8, 8, 15, 19, WD_M, cut=2)
+        s.rect(8, 11, 15, 16, CREAM_L, fill=True)
+        s.px(11, 13, GLD_B)
+        s.px(12, 14, GLD_M)
+
+    elif name == "breadcrumbs":
+        s.ellipse(3, 11, 20, 19, WD_D, fill=True)
+        s.ellipse(4, 9, 19, 16, GLD_M, fill=True)
+        s.px(7, 11, GLD_L)
+        s.px(11, 10, CREAM_L)
+        s.px(14, 12, GLD_L)
+        s.px(9, 13, GLD_B)
+        s.px(16, 11, GLD_B)
+
+    elif name == "nuts":
+        s.ellipse(4, 11, 12, 18, WD_M, fill=True)
+        s.ellipse(5, 11, 11, 16, WD_L, fill=True)
+        s.ellipse(11, 8, 19, 16, WD_D, fill=True)
+        s.ellipse(12, 9, 18, 15, WD_B, fill=True)
+        s.px(7, 12, GLD_L)
+        s.px(14, 10, GLD_B)
+
+    elif name == "raisins":
+        bm.rrect(s, 6, 6, 17, 20, RED_D, cut=2)
+        bm.rrect(s, 7, 7, 16, 19, RED_B, cut=2)
+        s.rect(8, 10, 15, 16, CREAM_L, fill=True)
+        s.circle(10, 12, 1, BRY_D, fill=True)
+        s.circle(13, 14, 1, BRY_D, fill=True)
+        s.px(12, 11, BRY_M)
+
+    elif name == "coconut":
+        s.circle(11, 12, 7, WD_D, fill=True)
+        s.circle(11, 12, 6, WD_M, fill=True)
+        s.circle(12, 12, 5, CREAM_L, fill=True)
+        s.circle(12, 12, 3, ST_L, fill=True)
+
+    elif name == "yogurt":
+        s.polygon([(5, 8), (18, 8), (16, 20), (7, 20)], ST_M, fill=True)
+        s.polygon([(6, 9), (17, 9), (15, 19), (8, 19)], CREAM_L, fill=True)
+        s.rect(5, 6, 18, 9, AQUA, fill=True)
+        s.rect(8, 12, 15, 15, BRY_L, fill=True)
+
+    elif name == "chicken":
+        s.ellipse(5, 8, 17, 17, GLD_D, fill=True)
+        s.ellipse(6, 7, 16, 15, GLD_M, fill=True)
+        s.ellipse(7, 8, 15, 13, GLD_B, fill=True)
+        s.line(15, 14, 19, 18, CREAM_L)
+        s.circle(19, 18, 2, CREAM_L, fill=True)
+
+    elif name == "bacon":
+        s.polygon([(4, 15), (9, 7), (19, 8), (15, 17)], RED_D, fill=True)
+        s.polygon([(5, 14), (10, 8), (18, 9), (14, 16)], RED_B, fill=True)
+        s.line(7, 13, 15, 9, CREAM_L)
+        s.line(9, 15, 16, 11, RED_L)
+
+    elif name == "shrimp":
+        s.circle(11, 12, 6, RED_M, fill=True)
+        s.circle(11, 12, 5, RED_L, fill=True)
+        s.circle(11, 13, 2, CREAM_L, fill=True)
+        s.polygon([(14, 15), (19, 14), (18, 18)], RED_B, fill=True)
+        s.px(7, 10, CREAM_L)
+        s.px(10, 8, CREAM_L)
+
+    elif name == "maple_syrup":
+        s.rect(10, 3, 13, 6, RED_B, fill=True)
+        bm.rrect(s, 6, 7, 17, 20, WD_D, cut=3)
+        bm.rrect(s, 7, 8, 16, 19, GLD_D, cut=3)
+        s.rect(9, 11, 14, 16, GLD_B, fill=True)
+        s.px(11, 13, RED_B)
+        s.px(12, 13, RED_B)
+
+    elif name == "soy_sauce":
+        s.rect(10, 3, 13, 6, RED_B, fill=True)
+        s.polygon([(9, 6), (14, 6), (17, 20), (6, 20)], DARK, fill=True)
+        s.polygon([(9, 7), (14, 7), (16, 19), (7, 19)], SHADOW, fill=True)
+        s.rect(8, 12, 15, 16, RED_B, fill=True)
+        s.line(9, 14, 14, 14, GLD_L)
+
+    elif name == "vinegar":
+        s.rect(10, 3, 13, 6, WD_B, fill=True)
+        bm.rrect(s, 7, 8, 16, 20, BRY_D, cut=2)
+        bm.rrect(s, 8, 9, 15, 19, BRY_M, cut=2)
+        s.rect(8, 12, 15, 16, CREAM_L, fill=True)
+        s.px(11, 14, BRY_L)
+
+    elif name == "mustard":
+        s.polygon([(10, 3), (13, 3), (14, 7), (9, 7)], GLD_M, fill=True)
+        bm.rrect(s, 7, 7, 16, 20, GLD_M, cut=2)
+        bm.rrect(s, 8, 8, 15, 19, GLD_L, cut=2)
+        s.rect(8, 12, 15, 16, CREAM_L, fill=True)
+        s.line(9, 14, 14, 14, RED_B)
+
+    elif name == "cinnamon":
+        s.polygon([(5, 16), (15, 6), (18, 9), (8, 19)], WD_D, fill=True)
+        s.polygon([(6, 16), (15, 7), (17, 9), (8, 18)], WD_B, fill=True)
+        s.line(8, 15, 15, 8, WD_L)
+        s.px(16, 8, CREAM_M)
+
+    elif name == "ginger":
+        s.ellipse(4, 10, 15, 18, GLD_D, fill=True)
+        s.ellipse(5, 10, 14, 16, GLD_B, fill=True)
+        s.ellipse(12, 7, 19, 14, GLD_M, fill=True)
+        s.ellipse(13, 8, 18, 13, GLD_L, fill=True)
+        s.line(7, 13, 11, 13, GLD_D)
+
+    # --- NEW STAGE 2 & STAGE 3 CRAFTED ICONS (v4.5) ---
+    elif name == "granola":
+        s.ellipse(3, 11, 20, 19, ST_D, fill=True)
+        s.ellipse(4, 9, 19, 16, GLD_M, fill=True)
+        s.px(7, 11, GLD_L)
+        s.px(10, 12, WD_D)
+        s.px(13, 10, CREAM_L)
+        s.px(15, 13, BRY_M)
+        s.px(9, 13, GLD_L)
+
+    elif name == "roast_chicken":
+        s.ellipse(3, 11, 20, 19, CREAM_L, fill=True)
+        s.ellipse(5, 8, 18, 16, WD_M, fill=True)
+        s.ellipse(6, 7, 17, 14, GLD_D, fill=True)
+        s.line(8, 9, 14, 9, GLD_B)
+        s.px(11, 11, GRN_B)
+        s.px(15, 10, GRN_L)
+
+    elif name == "garlic_shrimp":
+        s.ellipse(3, 11, 20, 19, ST_D, fill=True)
+        s.ellipse(4, 9, 19, 16, GLD_L, fill=True)
+        s.circle(9, 12, 3, RED_L, fill=True)
+        s.circle(14, 12, 3, RED_L, fill=True)
+        s.px(11, 10, GRN_B)
+        s.px(16, 11, GRN_L)
+
+    elif name == "breakfast_stack":
+        s.ellipse(2, 14, 21, 20, CREAM_L, fill=True)
+        bm.rrect(s, 5, 13, 18, 18, GLD_M, cut=2)
+        s.rect(6, 11, 17, 13, RED_B, fill=True)
+        s.ellipse(6, 7, 17, 12, CREAM_L, fill=True)
+        s.circle(11, 9, 2, GLD_B, fill=True)
+        s.px(11, 8, GLD_L)
 
     bm.apply_selout(s, DARK)
 
