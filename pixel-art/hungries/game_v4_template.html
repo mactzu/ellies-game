@@ -122,6 +122,7 @@
   button.hud-btn.hint { border-color: var(--gld-b); background: var(--wd-m); color: var(--gld-l); }
   button.hud-btn.book { border-color: var(--grn-l); background: var(--grn-d); color: var(--cream-l); }
   button.hud-btn.recipe { border-color: var(--st-l); background: #2d5f78; color: var(--cream-l); }
+  button.hud-btn.scores { border-color: var(--gld-l); background: linear-gradient(180deg, #9a6c1e, #664212); color: var(--cream-l); }
   button.hud-btn.newgame { border-color: var(--red-l); background: var(--red-d); color: var(--cream-l); }
   button.hud-btn.view { border-color: var(--bry-l); background: var(--bry-d); color: var(--cream-l); }
   a.hud-link.v1 { border-color: var(--wd-l); background: var(--wd-d); color: var(--cream-m); }
@@ -627,6 +628,49 @@
     color: var(--cream-l); font-size: 11px; font-weight: 900; line-height: 1; padding: 0; cursor: pointer;
   }
   .dish-slot { position: relative; min-height: 66px; justify-content: center; }
+
+  /* v4.2 Hall of Fame & Dish Polaroid Snapshot Gallery CSS */
+  .hof-summary {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;
+    background: rgba(240,190,70,0.12); border: 2px solid var(--gld-b); border-radius: 8px;
+    padding: 8px 12px; margin-bottom: 10px; font-size: 12px; font-weight: 800; color: var(--cream-l);
+  }
+  .hof-summary strong { color: var(--gld-l); }
+  .hof-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 10px; max-height: 54vh; overflow-y: auto; padding-right: 4px;
+  }
+  .hof-card {
+    background: #f7f3e8; color: #1a1c2c; border-radius: 9px; border: 3px solid var(--gld-b);
+    padding: 8px 8px 10px; box-shadow: 0 4px 0 rgba(0,0,0,0.45);
+    display: flex; flex-direction: column; gap: 6px; position: relative;
+  }
+  .hof-card.rank1 { border-color: #fae588; box-shadow: 0 0 0 2px #d1892e, 0 5px 14px rgba(240,190,70,0.35); }
+  .hof-rank {
+    align-self: flex-start; background: #1a1c2c; color: #fae588;
+    border: 2px solid #f0be46; border-radius: 6px; padding: 1px 7px; font-size: 10px; font-weight: 900;
+  }
+  .hof-snap {
+    width: 100%; aspect-ratio: 240 / 176; border-radius: 5px; border: 2px solid #3d221f;
+    background: #2b2a42; display: block; image-rendering: pixelated;
+  }
+  .hof-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; font-weight: 900; }
+  .hof-sub { font-size: 9.5px; color: #4a302d; font-weight: 700; display: flex; justify-content: space-between; gap: 4px; }
+  .hof-dl {
+    margin-top: 2px; padding: 4px 8px; border-radius: 5px; border: 2px solid #217a59;
+    background: #36ab6e; color: #f7f3e8; font-size: 10px; font-weight: 900; cursor: pointer; align-self: flex-end;
+  }
+  .hof-dl:hover { background: #217a59; }
+  .win-hi-badge {
+    display: inline-block; background: linear-gradient(180deg, #fae588, #d1892e); color: #1a1c2c;
+    border: 2px solid #1a1c2c; border-radius: 99px; padding: 2px 10px; font-size: 11px;
+    font-weight: 900; margin-bottom: 6px; letter-spacing: 0.3px;
+  }
+  .win-snap-wrap { display: flex; justify-content: center; margin: 4px 0 6px; }
+  .win-snap {
+    width: 240px; height: 176px; border-radius: 7px; border: 3px solid var(--gld-l);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.5); image-rendering: pixelated; background: #2b2a42;
+  }
   .st-pick span { font-size: 8.5px; font-weight: 800; text-align: center; }
 
   .ellie-bubble {
@@ -691,6 +735,7 @@
         <span class="pill stars" id="hud-stars">★ 0 / 30</span>
         <button class="hud-btn boss" id="btn-bosses">⚡ Bosses</button>
         <button class="hud-btn recipe" id="btn-recipe" title="View VIP/Boss cravings [R]">📋 Craving</button>
+        <button class="hud-btn scores" id="btn-scores" title="View High Score Dish Gallery [L]">🏆 Scores</button>
         <button class="hud-btn book" id="btn-book">[C] Book</button>
         <button class="hud-btn hint" id="btn-hint">[H] Hint</button>
         <button class="hud-btn" id="btn-undo">[Z] Undo</button>
@@ -743,6 +788,7 @@
     <div class="title-actions">
       <button class="btn-primary" id="btn-start">Play Hungries 3D!</button>
       <button class="btn-cook" id="btn-title-bosses">⚡ Challenge Bosses!</button>
+      <button class="btn-secondary" id="btn-title-scores">🏆 High Scores</button>
       <button class="btn-secondary" id="btn-title-book">Cookbook</button>
       <button class="btn-secondary" id="btn-title-reset" hidden>New Game</button>
     </div>
@@ -858,16 +904,38 @@
 
 <!-- Celebration / Tasting Score Overlay -->
 <div class="overlay" id="ov-win">
-  <div class="modal win" style="max-width:540px;">
+  <div class="modal win" style="max-width:560px;">
+    <div id="win-hi-badge" class="win-hi-badge" hidden>🏆 NEW HIGH SCORE! Dish Snapshot Saved!</div>
     <h2 id="win-title" style="margin:0;font-size:19px;color:var(--gld-l);">Tasting Score!</h2>
     <div class="win-stars" id="win-stars">★★★</div>
+    <div class="win-snap-wrap" id="win-snap-wrap" hidden><img id="win-snap-img" class="win-snap" alt="Recorded dish snapshot"></div>
     <div class="win-cast" id="win-cast"></div>
     <div class="score-box" id="win-score-box"></div>
     <p class="win-msg" id="win-msg"></p>
     <div class="title-actions">
       <button class="btn-secondary" id="btn-try-again">↺ Cook Again</button>
       <button class="btn-primary" id="btn-next-order">Next Guest!</button>
-      <button class="btn-secondary" id="btn-win-book">Crafting Book</button>
+      <button class="btn-secondary" id="btn-win-scores">🏆 Hall of Fame</button>
+      <button class="btn-secondary" id="btn-win-savepic" hidden>📷 Save Pic</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hall of Fame / High Score Dish Gallery Overlay -->
+<div class="overlay" id="ov-scores">
+  <div class="modal" style="max-width:780px;">
+    <div class="modal-head">
+      <div>
+        <h2>🏆 Hall of Fame — High-Scoring Dishes</h2>
+        <div class="modal-sub">Every top creation gets a recorded pixel-art polaroid snapshot showing the dish &amp; exact ingredients!</div>
+      </div>
+      <button class="close-btn" id="scores-close">Close [Esc]</button>
+    </div>
+    <div class="hof-summary" id="hof-summary"></div>
+    <div class="hof-grid" id="hof-grid"></div>
+    <div class="drawer-note" style="margin-top:10px;">
+      <span>Top 10 dishes auto-save in your browser with their polaroid photos.</span>
+      <button class="close-btn" id="btn-hof-clear">Clear Gallery</button>
     </div>
   </div>
 </div>
@@ -1399,7 +1467,7 @@ const sfx = {
 // ===========================================================================
 const SAVE_KEY = 'ellies-game:hungries:v4';
 const SKIP_SAVE = location.hash.includes('seed=') || location.search.includes('nosave=1');
-const defaultSave = () => ({ orderIdx: 0, stars: {}, scores: {}, encore: 0, muted: false, discovered: [] });
+const defaultSave = () => ({ orderIdx: 0, stars: {}, scores: {}, encore: 0, muted: false, discovered: [], hallOfFame: [] });
 function loadSave() {
   if (SKIP_SAVE) return defaultSave();
   try {
@@ -1412,6 +1480,7 @@ function loadSave() {
       encore: Number(raw.encore) || 0,
       muted: !!raw.muted,
       discovered: Array.isArray(raw.discovered) ? raw.discovered : [],
+      hallOfFame: Array.isArray(raw.hallOfFame) ? raw.hallOfFame.slice(0, 10) : [],
     };
   } catch { return defaultSave(); }
 }
@@ -1432,7 +1501,8 @@ let tray = []; // up to 8 carried items
 let craftedBag = {}; // unlimited Stage 2 & Stage 3 items crafted this order
 let craftSlots = []; // 0-3 items loaded into Crafting Bench
 let dishAdded = [];
-let lastTasting = null;  // items placed into current order's Dish Bowl (4-8)
+let lastTasting = null;
+let lastSnapshotUrl = null;  // items placed into current order's Dish Bowl (4-8)
 let wbTab = 'craft'; // 'craft' | 'dish'
 let completedSteps = [];
 let mistakes = 0;
@@ -2170,7 +2240,7 @@ function setStoveBubble(text, kind = 'good', kicker = 'Chef Ellie says') {
 }
 function setOverlay(nextMode) {
   mode = nextMode;
-  for (const id of ['title', 'drawer', 'stove', 'book', 'bosses', 'recipe', 'newgame', 'win', 'help']) {
+  for (const id of ['title', 'drawer', 'stove', 'book', 'bosses', 'recipe', 'scores', 'newgame', 'win', 'help']) {
     $(`ov-${id}`).classList.toggle('show', id === nextMode);
   }
   labelsLayer.classList.toggle('hidden', nextMode !== 'playing');
@@ -2537,20 +2607,181 @@ function finishDishReady() {
   showToast(`Your "${lastTasting.pres.name}" is ready! Serve it to ${currentRecipe().vipName} at the Green Counter!`, 'good', 5.0);
 }
 
+function loadImageEl(src) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+async function renderDishSnapshot(g, res, itemsUsed) {
+  const W = 240, H = 176;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const c = cv.getContext('2d');
+  c.imageSmoothingEnabled = false;
+
+  // Cozy Hungries backdrop + subtle wallpaper stripes
+  c.fillStyle = g.isBoss ? '#3a1c36' : '#2b2a42';
+  c.fillRect(0, 0, W, H);
+  c.fillStyle = g.isBoss ? 'rgba(207,78,65,0.14)' : 'rgba(240,190,70,0.08)';
+  for (let x = 0; x < W; x += 16) c.fillRect(x, 0, 8, 108);
+
+  // Wooden counter & green serving placemat
+  c.fillStyle = '#693b2c'; c.fillRect(0, 102, W, 34);
+  c.fillStyle = '#995d3e'; c.fillRect(0, 102, W, 4);
+  c.fillStyle = '#217a59'; c.fillRect(62, 104, 116, 26);
+  c.fillStyle = '#36ab6e'; c.fillRect(66, 106, 108, 22);
+  c.fillStyle = '#f7f3e8'; c.fillRect(86, 109, 68, 16);
+
+  // Top header ribbon
+  c.fillStyle = g.isBoss ? '#a83739' : '#1a1c2c';
+  c.fillRect(0, 0, W, 24);
+  c.fillStyle = '#f0be46'; c.fillRect(0, 23, W, 2);
+  c.font = 'bold 10px monospace';
+  c.fillStyle = '#fae588';
+  c.textAlign = 'left';
+  const titleTxt = res.pres.name.length > 24 ? res.pres.name.slice(0, 23) + '…' : res.pres.name;
+  c.fillText(titleTxt, 6, 15);
+  c.textAlign = 'right';
+  c.fillStyle = '#88d47c';
+  c.fillText(`${res.total}/100 ${'★'.repeat(res.stars)}`, W - 6, 15);
+
+  // Load pixel sprites
+  const [vipImg, ellieImg, dishImg, ...ingImgs] = await Promise.all([
+    loadImageEl(allUiCast[g.vipKey]),
+    loadImageEl(ATLAS.chef_ellie_ui.cheer),
+    loadImageEl(ATLAS.items_ui[res.pres.icon]),
+    ...itemsUsed.slice(0, 8).map(id => loadImageEl(ATLAS.items_ui[id])),
+  ]);
+
+  // Subtle golden glow behind hero dish
+  c.fillStyle = 'rgba(250,229,136,0.22)';
+  c.beginPath(); c.arc(120, 86, 32, 0, Math.PI * 2); c.fill();
+
+  // Draw VIP/Boss (left), Hero Dish (center), Chef Ellie (right)
+  if (vipImg) c.drawImage(vipImg, 12, g.isBoss ? 28 : 34, g.isBoss ? 54 : 48, g.isBoss ? 78 : 72);
+  if (ellieImg) c.drawImage(ellieImg, W - 62, 34, 50, 68);
+  if (dishImg) c.drawImage(dishImg, 96, 66, 48, 48);
+
+  // Sparkle stars around dish
+  c.fillStyle = '#fae588';
+  for (const [sx, sy] of [[84, 58], [154, 56], [88, 96], [152, 92], [120, 44]]) {
+    c.fillRect(sx - 1, sy, 3, 1); c.fillRect(sx, sy - 1, 1, 3);
+  }
+
+  // Bottom ingredient Polaroid strip (shows exact 4-8 crafted ingredients!)
+  c.fillStyle = '#1a1c2c'; c.fillRect(0, 134, W, 42);
+  c.fillStyle = '#f0be46'; c.fillRect(0, 134, W, 2);
+  const n = Math.min(8, ingImgs.length);
+  const step = Math.min(27, Math.floor((W - 12) / Math.max(1, n)));
+  const startX = Math.floor((W - n * step) / 2);
+  for (let i = 0; i < n; i++) {
+    const x = startX + i * step;
+    const im = ingImgs[i];
+    if (im) c.drawImage(im, x, 138, 22, 22);
+    const st = ITEMS[itemsUsed[i]]?.stage || 1;
+    c.fillStyle = st === 3 ? '#fae588' : (st === 2 ? '#6bc7ff' : '#88d47c');
+    c.fillRect(x + 4, 161, 14, 2);
+  }
+
+  // Tiny footer caption
+  c.font = 'bold 8px monospace';
+  c.textAlign = 'center';
+  c.fillStyle = '#c9e0ea';
+  c.fillText(`${g.vipName} • Taste ${res.tasteScore}/50 • Complex ${res.complexityScore}/50`, W / 2, 173);
+
+  return cv.toDataURL('image/png');
+}
+
+function recordHallOfFame(g, res, itemsUsed, snapshotUrl) {
+  const prevGuestBest = saveData.scores[g.id] || 0;
+  const entry = {
+    id: `${g.id}_${Date.now()}`,
+    guestId: g.id,
+    vipName: g.vipName,
+    isBoss: !!g.isBoss,
+    dishName: res.pres.name,
+    score: res.total,
+    taste: res.tasteScore,
+    complexity: res.complexityScore,
+    stars: res.stars,
+    items: [...itemsUsed],
+    snapshot: snapshotUrl,
+    date: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+  };
+  const hof = Array.isArray(saveData.hallOfFame) ? [...saveData.hallOfFame] : [];
+  const prevMin = hof.length < 10 ? 0 : hof[hof.length - 1].score;
+  const madeBoard = hof.length < 10 || entry.score >= prevMin;
+  const isNewRecord = entry.score > prevGuestBest || (hof.length > 0 && entry.score > hof[0].score) || hof.length === 0;
+  if (madeBoard) {
+    hof.push(entry);
+    hof.sort((a, b) => b.score - a.score || b.complexity - a.complexity);
+    saveData.hallOfFame = hof.slice(0, 10);
+  }
+  return { isNewRecord, madeBoard };
+}
+
+function downloadSnapshot(dataUrl, filename) {
+  if (!dataUrl) return;
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function openHighScores() {
+  sfx.open();
+  const hof = saveData.hallOfFame || [];
+  const best = hof[0];
+  const totalPts = Object.values(saveData.scores || {}).reduce((a, b) => a + b, 0);
+  const guestsServed = Object.keys(saveData.stars || {}).length;
+  $('hof-summary').innerHTML =
+    `<span>🏆 Top Dish: <strong>${best ? `${best.dishName} (${best.score}/100)` : 'Cook a dish to record!'}</strong></span>` +
+    `<span>Guests Served: <strong>${guestsServed}/${RECIPES.length}</strong> &bull; Total Best Pts: <strong>${totalPts}</strong></span>`;
+  const grid = $('hof-grid'); grid.innerHTML = '';
+  if (hof.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--st-l);font-size:13px;">No dishes photographed yet! Invent a 4–8 ingredient dish and serve a VIP or Boss at the Green Counter to capture your first Polaroid!</div>';
+  } else {
+    hof.forEach((e, idx) => {
+      const card = document.createElement('div');
+      card.className = 'hof-card' + (idx === 0 ? ' rank1' : '');
+      const rankLabel = idx === 0 ? '👑 #1' : `#${idx + 1}`;
+      card.innerHTML =
+        `<span class="hof-rank">${rankLabel} &bull; ${e.score}/100</span>` +
+        `<img class="hof-snap" src="${e.snapshot}" alt="${e.dishName}">` +
+        `<div class="hof-meta"><span>${e.dishName}</span><span style="color:#b87616;">${'★'.repeat(e.stars)}${'☆'.repeat(3 - e.stars)}</span></div>` +
+        `<div class="hof-sub"><span>For ${e.vipName}${e.isBoss ? ' (BOSS)' : ''}</span><span>${e.date || ''}</span></div>` +
+        `<div class="hof-sub"><span>❤️ ${e.taste}/50 &bull; ⚗ ${e.complexity}/50</span><span>${(e.items || []).length} items</span></div>`;
+      const dlBtn = document.createElement('button');
+      dlBtn.type = 'button'; dlBtn.className = 'hof-dl'; dlBtn.textContent = '📷 Save Pic';
+      dlBtn.onclick = () => downloadSnapshot(e.snapshot, `hungries-${e.dishName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${e.score}.png`);
+      card.appendChild(dlBtn);
+      grid.appendChild(card);
+    });
+  }
+  setOverlay('scores');
+}
+
 function serveDish() {
   const g = currentRecipe();
   const res = lastTasting || scoreDish(g, dishAdded);
+  const itemsUsed = [...dishAdded];
   dishServed = true; bellTimer = 2.0; ellie.facing = -1;
   sfx.win();
   spawnBurst(288, 108, '#fae588', 18, 1.8);
   spawnBurst(238, 120, '#88d47c', 12, 2.0);
   spawnBurst(328, 120, '#ed8068', 12, 2.0);
 
+  const prevBest = saveData.scores[g.id] || 0;
   saveData.stars[g.id] = Math.max(saveData.stars[g.id] || 0, res.stars);
-  saveData.scores[g.id] = Math.max(saveData.scores[g.id] || 0, res.total);
+  saveData.scores[g.id] = Math.max(prevBest, res.total);
   const allDone = RECIPES.every(r => (saveData.stars[r.id] || 0) > 0);
   if (!activeReplay && recipeIdx === RECIPES.length - 1 && allDone) saveData.encore = (saveData.encore || 0) + 1;
-  persistSave(); renderHud();
 
   $('win-title').textContent = `${res.pres.name} — ${res.total} / 100!`;
   $('win-stars').textContent = '★'.repeat(res.stars) + '☆'.repeat(3 - res.stars);
@@ -2563,13 +2794,33 @@ function serveDish() {
   $('win-score-box').innerHTML = `
     <div class="sc-row"><span class="sc-lbl">❤️ Taste Match</span><span class="sc-bar taste"><i style="width:${res.tasteScore * 2}%"></i></span><span class="sc-val">${res.tasteScore} / 50</span></div>
     <div class="sc-row"><span class="sc-lbl">⚗ Complexity</span><span class="sc-bar comp"><i style="width:${res.complexityScore * 2}%"></i></span><span class="sc-val">${res.complexityScore} / 50</span></div>
-    <div class="sc-total">Total Score: ${res.total} / 100 <span style="font-size:11px;color:var(--st-l);">(${dishAdded.length} items • S2:${res.s2} • S3:${res.s3})</span></div>
+    <div class="sc-total">Total Score: ${res.total} / 100 <span style="font-size:11px;color:var(--st-l);">(${itemsUsed.length} items • S2:${res.s2} • S3:${res.s3})</span></div>
     <div class="sc-notes">${noteHtml}</div>
     ${res.bossTip ? `<div style="text-align:center;font-size:10.5px;color:#ffd4ce;margin-top:6px;font-weight:800;">${res.bossTip}</div>` : ''}`;
 
   $('win-msg').textContent = `${g.vipName}: "${res.reaction}"`;
   $('btn-next-order').textContent = activeReplay ? 'Continue Guests!' : (recipeIdx === RECIPES.length - 1 ? 'Start Encore Mode!' : 'Next Guest!');
+  $('win-hi-badge').hidden = true;
+  $('win-snap-wrap').hidden = true;
+  $('btn-win-savepic').hidden = true;
+  persistSave(); renderHud();
   setOverlay('win');
+
+  // Capture crisp Polaroid dish snapshot & record into Hall of Fame!
+  renderDishSnapshot(g, res, itemsUsed).then(snapUrl => {
+    lastSnapshotUrl = snapUrl;
+    const { isNewRecord, madeBoard } = recordHallOfFame(g, res, itemsUsed, snapUrl);
+    persistSave();
+    $('win-snap-img').src = snapUrl;
+    $('win-snap-wrap').hidden = false;
+    $('win-cast').innerHTML = ''; // Snapshot already shows VIP, Dish, Ellie & Ingredients!
+    $('btn-win-savepic').hidden = false;
+    $('btn-win-savepic').onclick = () => downloadSnapshot(snapUrl, `hungries-${res.pres.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${res.total}.png`);
+    if (isNewRecord || madeBoard) {
+      $('win-hi-badge').textContent = isNewRecord ? '🏆 NEW HIGH SCORE! Dish Snapshot Recorded!' : '📸 Saved to Hall of Fame!';
+      $('win-hi-badge').hidden = false;
+    }
+  });
 }
 
 function startOrder(idx, isReplay = false) {
@@ -2642,6 +2893,53 @@ function openCookbook() {
   setOverlay('book');
 }
 
+// ===========================================================================
+// INPUT: KEYBOARD + 3D RAYCAST POINT-AND-CLICK / TAP-TO-WALK
+// ===========================================================================
+const pointer = new THREE.Vector2();
+const raycaster = new THREE.Raycaster();
+const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+
+function updatePointer(e) {
+  const r = canvas.getBoundingClientRect();
+  pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+  pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+}
+function raycastStation() {
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(interactiveMeshes, true);
+  if (hits.length > 0) {
+    const sid = hits[0].object.userData.stationId;
+    if (sid) return STATIONS.find(s => s.id === sid) || null;
+  }
+  return null;
+}
+
+canvas.addEventListener('pointermove', e => {
+  if (mode !== 'playing') { hoverStation = null; return; }
+  updatePointer(e);
+  hoverStation = raycastStation();
+});
+
+canvas.addEventListener('pointerdown', e => {
+  if (mode !== 'playing') return;
+  unlockAudio(); updatePointer(e);
+  const st = raycastStation();
+  if (st) {
+    if (Math.hypot(ellie.x - st.ix, ellie.y - st.iy) <= 18) openStation(st.id);
+    else { ellie.path = bfsPath(ellie.x, ellie.y, st.ix, st.iy); ellie.targetStation = st.id; }
+  } else {
+    raycaster.setFromCamera(pointer, camera);
+    const pt = new THREE.Vector3();
+    if (raycaster.ray.intersectPlane(groundPlane, pt)) {
+      const lx = Math.max(20, Math.min(368, toLogX(pt.x)));
+      const ly = Math.max(40, Math.min(200, toLogY(pt.z)));
+      ellie.path = bfsPath(ellie.x, ellie.y, lx, ly);
+      ellie.targetStation = null;
+    }
+  }
+});
+
 function getNearestStation(maxDist = 30) {
   let best = null, bestD = maxDist;
   for (const st of STATIONS) {
@@ -2656,7 +2954,7 @@ window.addEventListener('keydown', e => {
   if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
   unlockAudio();
   if (mode === 'title') { if (k === 'enter' || k === ' ') startOrder(saveData.orderIdx, false); return; }
-  if (k === 'escape') { if (['drawer','stove','book','bosses','recipe','newgame','help'].includes(mode)) setOverlay('playing'); return; }
+  if (k === 'escape') { if (['drawer','stove','book','bosses','recipe','scores','newgame','help'].includes(mode)) setOverlay('playing'); return; }
   if (k === 'm') { saveData.muted = !saveData.muted; persistSave(); renderHud(); return; }
   if (k === 'v') { highCam = !highCam; renderHud(); return; }
   if (mode === 'drawer') {
@@ -2675,12 +2973,13 @@ window.addEventListener('keydown', e => {
     return;
   }
   if (mode === 'win') { if (k === 'enter' || k === ' ') advanceAfterWin(); return; }
-  if (mode === 'book' || mode === 'help' || mode === 'recipe' || mode === 'newgame' || mode === 'bosses') return;
+  if (mode === 'book' || mode === 'help' || mode === 'recipe' || mode === 'scores' || mode === 'newgame' || mode === 'bosses') return;
   held.add(k);
   if (k === ' ' || k === 'enter') { const near = getNearestStation(30); if (near) openStation(near.id); }
   else if (k === 'h') { sfx.open(); showToast(getHintMessage(), 'hint', 4.4); }
   else if (k === 'z') undoLastStoveStep();
   else if (k === 'r') openRecipeRequest();
+  else if (k === 'l') openHighScores();
   else if (k === 'c') openCookbook();
   else if (k === '?' || k === '/') setOverlay('help');
 });
@@ -2693,6 +2992,10 @@ function advanceAfterWin() {
 }
 $('btn-start').onclick = () => { unlockAudio(); startOrder(saveData.orderIdx, false); };
 $('btn-title-bosses').onclick = () => { unlockAudio(); openBossBoard(); };
+$('btn-title-scores').onclick = () => { unlockAudio(); openHighScores(); };
+$('btn-scores').onclick = () => { unlockAudio(); mode === 'scores' ? setOverlay('playing') : openHighScores(); };
+$('scores-close').onclick = () => setOverlay('playing');
+$('btn-hof-clear').onclick = () => { saveData.hallOfFame = []; persistSave(); openHighScores(); };
 $('btn-bosses').onclick = () => { unlockAudio(); mode === 'bosses' ? setOverlay('playing') : openBossBoard(); };
 $('btn-recipe').onclick = () => { unlockAudio(); mode === 'recipe' ? setOverlay('playing') : openRecipeRequest(); };
 $('recipe-close').onclick = () => setOverlay('playing');
@@ -2751,7 +3054,7 @@ $('btn-stove-hint').onclick = () => { sfx.open(); setStoveBubble(getHintMessage(
 $('btn-cook').onclick = () => tryCookAtStove();
 $('btn-try-again').onclick = () => startOrder(recipeIdx, activeReplay);
 $('btn-next-order').onclick = () => advanceAfterWin();
-$('btn-win-book').onclick = () => openCookbook();
+$('btn-win-scores').onclick = () => openHighScores();
 $('btn-book-reset').onclick = () => { saveData = defaultSave(); persistSave(); renderHud(); openCookbook(); };
 
 function initTitleScreen() {
